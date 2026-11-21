@@ -14,23 +14,24 @@ import {
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { Portal } from '@gorhom/portal'
 
-import { useTheme } from '@/context/ThemeContext'
 import { AreaMenuOptionValue } from '@/data/area'
-
-import Button from './Button'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 
 export default function DropdownMenu({
 	options,
 	onClick,
 	iconColor,
-	pressedColor,
+	triggerBackground,
 }: {
 	options: AreaMenuOptionValue[]
 	onClick: (option: AreaMenuOptionValue) => void
 	iconColor?: string
-	pressedColor?: string
+	triggerBackground?: string
 }) {
 	const [isExpanded, setIsExpanded] = useState(false)
+	const [pressedValue, setPressedValue] = useState<AreaMenuOptionValue | null>(
+		null,
+	)
 	const [anchor, setAnchor] = useState<{
 		x: number
 		y: number
@@ -42,7 +43,7 @@ export default function DropdownMenu({
 	const [menuWidth, setMenuWidth] = useState<number | null>(null)
 
 	const wrapperRef = useRef<View | null>(null)
-	const theme = useTheme()
+	const { colors, mode, rippleColor } = useMaterialTheme()
 	const windowWidth = Dimensions.get('window').width
 	const windowHeight = Dimensions.get('window').height
 
@@ -179,20 +180,30 @@ export default function DropdownMenu({
 	return (
 		<View>
 			<View
-				ref={(r) => (wrapperRef.current = r)}
+				ref={(r) => {
+					wrapperRef.current = r
+				}}
 				onLayout={onWrapperLayout}
 				collapsable={false}
 			>
-				<Button
-					variant="tertiary"
-					modifier={['iconOnly']}
-					isSubmenuOpen={isExpanded}
+				<Pressable
+					accessibilityRole="button"
+					accessibilityLabel="More options"
 					onPress={openMenu}
-					icon="dots-vertical"
-					iconColor={iconColor ?? theme.colors.textPrimary}
-					pressedColor={pressedColor}
-					hapticFeedback={false}
-				/>
+					android_ripple={{ color: rippleColor }}
+					className="h-12 w-12 items-center justify-center overflow-hidden rounded-full"
+					style={
+						triggerBackground
+							? { backgroundColor: triggerBackground }
+							: undefined
+					}
+				>
+					<MaterialCommunityIcons
+						name="dots-vertical"
+						size={24}
+						color={iconColor ?? colors.onBackground}
+					/>
+				</Pressable>
 			</View>
 
 			{isExpanded && (
@@ -215,9 +226,12 @@ export default function DropdownMenu({
 									left: menuLeft,
 									top: menuTop,
 									zIndex: 1001,
-									backgroundColor: theme.colors.surfaceRaised,
-									borderRadius: theme.radius.dropdown,
-									paddingVertical: theme.space.sm,
+									backgroundColor:
+										mode === 'dark'
+											? colors.surfaceContainer
+											: colors.surfaceContainerLowest,
+									borderRadius: 8,
+									paddingVertical: 8,
 									overflow: 'hidden',
 									shadowColor: '#000',
 									shadowOffset: { width: 0, height: 2 },
@@ -236,7 +250,7 @@ export default function DropdownMenu({
 									alignSelf: 'flex-start',
 									flexShrink: 0,
 									flexGrow: 0,
-									maxWidth: windowWidth - theme.space.lg,
+									maxWidth: windowWidth - 16,
 								}}
 								onLayout={onMenuLayout}
 							>
@@ -247,15 +261,18 @@ export default function DropdownMenu({
 												closeMenu()
 												onClick(value)
 											}}
-											style={({ pressed }) => ({
-												backgroundColor: pressed
-													? theme.colors.accentTint
-													: 'transparent',
-												paddingHorizontal: theme.space.xl,
-												height: theme.space.buttonSize,
+											onPressIn={() => setPressedValue(value)}
+											onPressOut={() => setPressedValue(null)}
+											style={{
+												backgroundColor:
+													pressedValue === value
+														? colors.primaryContainer
+														: 'transparent',
+												paddingHorizontal: 16,
+												height: 48,
 												justifyContent: 'center',
 												alignItems: 'flex-start',
-											})}
+											}}
 											hitSlop={8}
 										>
 											<View
@@ -263,7 +280,7 @@ export default function DropdownMenu({
 													flexDirection: 'row',
 													alignItems: 'center',
 													flexShrink: 0,
-													gap: theme.space.sm,
+													gap: 8,
 												}}
 											>
 												<View
@@ -277,53 +294,56 @@ export default function DropdownMenu({
 													{value === AreaMenuOptionValue.Edit ? (
 														<MaterialCommunityIcons
 															name="pencil-outline"
-															size={28}
-															color={theme.colors.textPrimary}
+															size={24}
+															color={colors.onBackground}
 														/>
 													) : value === AreaMenuOptionValue.Unlink ? (
 														<MaterialCommunityIcons
 															name="link-off"
-															size={28}
-															color={theme.colors.textPrimary}
+															size={24}
+															color={colors.onBackground}
 														/>
 													) : value === AreaMenuOptionValue.Reboot ? (
 														<MaterialCommunityIcons
 															name="restart"
-															size={28}
-															color={theme.colors.textPrimary}
+															size={24}
+															color={colors.onBackground}
 														/>
 													) : value === AreaMenuOptionValue.Connectivity ? (
 														<MaterialCommunityIcons
 															name="wifi"
 															size={24}
-															color={theme.colors.textPrimary}
+															color={colors.onBackground}
 														/>
 													) : value === AreaMenuOptionValue.OTAUpdate ? (
 														<MaterialCommunityIcons
 															name="file-upload-outline"
-															size={28}
-															color={theme.colors.textPrimary}
+															size={24}
+															color={colors.onBackground}
 														/>
 													) : value === AreaMenuOptionValue.Logs ? (
 														<MaterialCommunityIcons
 															name="file-document-outline"
-															size={28}
-															color={theme.colors.textPrimary}
+															size={24}
+															color={colors.onBackground}
 														/>
 													) : null}
 												</View>
 
 												<View
 													style={{
-														marginLeft: theme.space.x3s,
+														marginLeft: 4,
 														flexShrink: 0,
 													}}
 												>
 													<Text
 														style={{
-															color: theme.colors.textPrimary,
-															fontSize: theme.font.base,
-															fontWeight: theme.fontWeight.medium,
+															color: colors.onBackground,
+															// MD3 label-large: 14/20, tracking 0.1
+															fontSize: 14,
+															lineHeight: 20,
+															letterSpacing: 0.1,
+															fontWeight: '500',
 															flexShrink: 0,
 														}}
 													>

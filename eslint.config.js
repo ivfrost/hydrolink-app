@@ -19,6 +19,13 @@ module.exports = defineConfig([
 		},
 	},
 	{
+		files: ['app/_layout.tsx'],
+		rules: {
+			// NativeWind's global.css is imported for its side effects only.
+			'import/no-unresolved': ['error', { ignore: ['\\.css$'] }],
+		},
+	},
+	{
 		ignores: ['dist/*'],
 	},
 ])

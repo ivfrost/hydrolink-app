@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import * as Burnt from 'burnt'
@@ -9,8 +9,9 @@ import KeyboardAwareScrollView from '@/components/layout/KeyboardAwareScrollView
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import { Picker } from '@/components/ui/Picker'
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
+import { t } from '@/i18n'
 
 // The ESP exposes its configuration API on the AP (captive portal) address.
 const ESP_BASE_URL = 'http://192.168.4.1'
@@ -56,13 +57,7 @@ async function fetchEspJson<T>(
 }
 
 export default function Connectivity() {
-	const theme = useTheme()
-
-	const styles = StyleSheet.create({
-		content: {
-			gap: theme.space.md,
-		},
-	})
+	const { colors, semantic } = useMaterialTheme()
 	const { key } = useLocalSearchParams() as { key: string }
 
 	const [reachable, setReachable] = useState<boolean | null>(null)
@@ -164,48 +159,26 @@ export default function Connectivity() {
 				value: n.ssid,
 				icon: networkIcon(n.secure),
 				iconColor:
-					n.secure === 'secure'
-						? theme.colors.accent
-						: theme.colors.textSecondary,
+					n.secure === 'secure' ? colors.primary : colors.onSurfaceVariant,
 			})),
 	]
 
 	const statusColor = reachable
-		? theme.colors.online
+		? semantic.online
 		: reachable === null
-			? theme.colors.textMuted
-			: theme.colors.fault
+			? semantic.textMuted
+			: semantic.fault
 
 	return (
 		<KeyboardAwareScrollView>
-			<View style={styles.content}>
+			<View className="gap-3">
 				<View
-					style={{
-						alignItems: 'flex-start',
-						gap: theme.space.sm,
-						marginTop: theme.space.sm,
-						paddingEnd: theme.space.md,
-						paddingStart: theme.space.md,
-						paddingVertical: theme.space.sm,
-						borderRadius: theme.radius.boxInCard,
-						backgroundColor: theme.colors.surfaceRaised,
-					}}
+					className="mt-2 items-start gap-2 rounded-md3-sm px-3 py-2"
+					style={{ backgroundColor: semantic.surfaceRaised }}
 				>
-					<View
-						style={{
-							flexDirection: 'row',
-							alignItems: 'center',
-							gap: theme.space.sm,
-						}}
-					>
+					<View className="flex-row items-center gap-2">
 						<MaterialCommunityIcons name="wifi" size={20} color={statusColor} />
-						<Text
-							style={{
-								fontSize: theme.font.base,
-								fontWeight: theme.fontWeight.semibold,
-								color: theme.colors.textPrimary,
-							}}
-						>
+						<Text className="text-body-large font-medium text-on-background">
 							{reachable === null
 								? 'Checking device…'
 								: reachable
@@ -215,13 +188,7 @@ export default function Connectivity() {
 					</View>
 
 					{reachable && (
-						<Text
-							style={{
-								marginTop: theme.space.sm,
-								fontSize: theme.font.sm,
-								color: theme.colors.textSecondary,
-							}}
-						>
+						<Text className="mt-2 text-body-medium text-on-surface-variant">
 							{currentNetwork?.ssid
 								? `Currently connected to ${currentNetwork.ssid}${
 										currentNetwork.connected ? '' : ' (not connected)'
@@ -230,29 +197,20 @@ export default function Connectivity() {
 						</Text>
 					)}
 					{!reachable && (
-						<Text
-							style={{
-								marginTop: theme.space.sm,
-								fontSize: theme.font.sm,
-								color: theme.colors.textSecondary,
-							}}
-						>
-							Connect to the{' '}
-							<Text style={{ fontWeight: theme.fontWeight.semibold }}>
-								{key}
-							</Text>{' '}
+						<Text className="mt-2 text-body-medium text-on-surface-variant">
+							Connect to the <Text style={{ fontWeight: '500' }}>{key}</Text>{' '}
 							network first, then refresh the status.
 						</Text>
 					)}
 
 					<Button
-						label="Refresh status"
+						label={t('areas.refreshStatus')}
 						variant="secondary"
 						modifier={['full']}
 						icon="refresh"
 						loading={isRefreshing}
 						onPress={refreshStatus}
-						extraStyles={{ marginTop: theme.space.md }}
+						extraStyles={{ marginTop: 12 }}
 					/>
 				</View>
 
@@ -267,7 +225,7 @@ export default function Connectivity() {
 
 				{networks.length > 0 && (
 					<Picker
-						label="Network"
+						label={t('areas.network')}
 						options={pickerOptions}
 						selectedValue={selectedSsid}
 						onValueChange={setSelectedSsid}
@@ -277,20 +235,20 @@ export default function Connectivity() {
 
 				{selectedSsid && selectedSsidSecure ? (
 					<Input
-						label="Password"
+						label={t('auth.password')}
 						value={password}
 						onChangeText={setPassword}
 						secureTextEntry
 						autoCapitalize="none"
 						autoCorrect={false}
-						labelBackground={theme.colors.surface}
+						labelBackground={colors.surface}
 						placeholder="Enter the Wi-Fi password"
-						placeholderTextColor={theme.colors.textMuted}
+						placeholderTextColor={colors.outline}
 					/>
 				) : null}
 				{selectedSsid && (!selectedSsidSecure || password.length > 0) ? (
 					<Button
-						label="Connect device to this network"
+						label={t('areas.connectDeviceToNetwork')}
 						modifier={['full', 'tall']}
 						icon="lan-connect"
 						loading={saving}

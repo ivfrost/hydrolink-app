@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { useHeaderHeight } from 'expo-router/build/react-navigation'
 
-import { useTheme } from '@/context/ThemeContext'
+import { spacing } from '@/theme'
 
 export interface KeyboardAwareScrollViewProps extends React.ComponentProps<
 	typeof RNKeyboardAwareScrollView
@@ -20,7 +20,6 @@ export default function KeyboardAwareScrollView({
 	headerTransparent = false,
 	...props
 }: KeyboardAwareScrollViewProps) {
-	const theme = useTheme()
 	const insets = useSafeAreaInsets()
 	const headerHeight = useHeaderHeight()
 	return (
@@ -30,12 +29,10 @@ export default function KeyboardAwareScrollView({
 				contentContainerStyle={[
 					{
 						flexGrow: 1,
-						marginHorizontal: theme.space.lg,
-						paddingBottom:
-							theme.space.xl +
-							Math.max(theme.space.stickyBarHeight, insets.bottom),
-						paddingTop: headerTransparent ? headerHeight + theme.space.x3l : 0,
-						gap: theme.space.xl,
+						marginHorizontal: spacing.lg,
+						paddingBottom: spacing.xl + Math.max(90, insets.bottom),
+						paddingTop: headerTransparent ? headerHeight + spacing.xxxl : 0,
+						gap: spacing.xl,
 						justifyContent: 'center',
 					},
 					extraStyles,

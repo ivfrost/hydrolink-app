@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as Burnt from 'burnt'
@@ -8,12 +7,12 @@ import { useRouter } from 'expo-router'
 
 import ChangePasswordIllustration from '@/assets/images/profile/undraw_enter-password_1kl4.svg'
 import KeyboardAwareScrollView from '@/components/layout/KeyboardAwareScrollView'
-import { StickyActionButtons } from '@/components/layout/StickyActionButtons'
 import { CredentialChangeHeader } from '@/components/profile/CredentialChangeHeader'
 import { EditableProfileInfoCard } from '@/components/profile/EditableProfileInfoCard'
 import SectionTitle from '@/components/ui/SectionTitle'
 import { tanstackKeys } from '@/constants'
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
+import { t } from '@/i18n'
 import { profileUpdateFn } from '@/mutations/profile'
 import { profileQueryFn } from '@/queries/profile'
 import { AppError } from '@/types/api'
@@ -25,10 +24,9 @@ type ErrorState = {
 }
 
 export default function ChangePasswordScreen() {
-	const theme = useTheme()
+	const { colors } = useMaterialTheme()
 	const router = useRouter()
 	const queryClient = useQueryClient()
-	const insets = useSafeAreaInsets()
 
 	const [inputState, setInputState] = useState<Partial<ProfileUpdatePayload>>({
 		password: '',
@@ -36,8 +34,8 @@ export default function ChangePasswordScreen() {
 	})
 	const [errorState, setErrorState] = useState<ErrorState>({})
 
-	// Query for fetching user's profile data to preserve unchanged fields on save
-	const { data: profile } = useQuery({
+	// Warm the profile cache so the settings screen stays in sync after saving.
+	useQuery({
 		queryKey: tanstackKeys.PROFILE,
 		queryFn: profileQueryFn,
 	})
@@ -51,7 +49,17 @@ export default function ChangePasswordScreen() {
 			if (error.code === 'BAD_CREDENTIALS') {
 				setErrorState((prev) => ({
 					...prev,
-					currentPassword: 'Current password is incorrect',
+					currentPassword: t('credentials.currentPasswordIncorrect'),
+				}))
+				return
+			}
+
+			// Never surface the server's password-policy detail for a rejected
+			// new password; just mark the field as invalid.
+			if (error.code === 'VALIDATION_FAILED') {
+				setErrorState((prev) => ({
+					...prev,
+					password: t('credentials.passwordNotValid'),
 				}))
 				return
 			}
@@ -60,14 +68,14 @@ export default function ChangePasswordScreen() {
 			Burnt.toast({
 				title:
 					error.code === 'UNKNOWN_ERROR'
-						? 'An unknown error occurred'
+						? t('credentials.unknownError')
 						: error.message,
 				preset: 'error',
 			})
 		},
 		onSuccess: async (updatedUser: User) => {
 			Burnt.toast({
-				title: 'Password updated successfully',
+				title: t('credentials.passwordUpdated'),
 				preset: 'done',
 			})
 			// Instantly overwrite the local query data cache with the updated user
@@ -111,18 +119,12 @@ export default function ChangePasswordScreen() {
 		if (isPasswordSameAsCurrent) {
 			setErrorState((prev) => ({
 				...prev,
-				password: 'New password cannot be the same as your current password',
+				password: t('credentials.samePassword'),
 			}))
 			return
 		}
 
 		mutate(payload)
-	}
-
-	const handleDiscard = () => {
-		if (!profile) return
-		setInputState({ password: '', currentPassword: '' })
-		setErrorState({})
 	}
 
 	// Effect to show error when passwords are the same
@@ -132,57 +134,42 @@ export default function ChangePasswordScreen() {
 		if (inputState.password === inputState.currentPassword) {
 			setErrorState((prev) => ({
 				...prev,
-				password: 'New password cannot be the same as your current password',
+				password: t('credentials.samePassword'),
 			}))
 		} else {
 			setErrorState((prev) => ({ ...prev, password: '' }))
 		}
 	}, [inputState.password, inputState.currentPassword])
 
-	// Button state management logic
-	const hasErrors = Object.values(errorState).some((msg) => !!msg)
-	const hasChanges =
-		inputState.password && inputState.currentPassword !== inputState.password
-	const hasEmptyFields = !inputState.password || !inputState.currentPassword
-	const isButtonDisabled = hasErrors || !hasChanges || hasEmptyFields
-
 	return (
-		<>
-			<KeyboardAwareScrollView bottomOffset={theme.space.stickyBarHeight}>
-				<View
-					style={{
-						justifyContent: 'center',
-						alignItems: 'center',
-					}}
-				>
-					<ChangePasswordIllustration
-						height={160}
-						color={theme.colors.accent}
-					/>
-				</View>
-				<CredentialChangeHeader
-					title="Change Password"
-					description="Enter your new password. Your current password is required for security verification."
-				/>
-				<View>
-					<SectionTitle text="Password Details" />
-					<EditableProfileInfoCard
-						password={inputState.password}
-						currentPassword={inputState.currentPassword}
-						onInfoChange={handleInputChange}
-						isCredentialChanging={true}
-						errorState={errorState}
-					/>
-				</View>
-			</KeyboardAwareScrollView>
-
-			<StickyActionButtons
-				disabled={isButtonDisabled}
-				onSave={handleSave}
-				onDiscard={handleDiscard}
-				isLoading={isProfileUpdating}
-				bottomInset={insets.bottom}
+		<KeyboardAwareScrollView>
+			<View className="items-center justify-center">
+				<ChangePasswordIllustration height={160} color={colors.primary} />
+			</View>
+			<CredentialChangeHeader
+				title={t('credentials.changePasswordTitle')}
+				description={t('credentials.changePasswordDescription')}
 			/>
-		</>
+			<View>
+				<SectionTitle text={t('credentials.passwordDetails')} />
+				<EditableProfileInfoCard
+					password={inputState.password}
+					currentPassword={inputState.currentPassword}
+					onInfoChange={handleInputChange}
+					isCredentialChanging={true}
+					errorState={errorState}
+					initialValues={{ password: '' }}
+					onFieldConfirm={() => handleSave()}
+					confirmingField={isProfileUpdating ? 'password' : null}
+					fieldValidity={{
+						password:
+							!!inputState.password &&
+							!!inputState.currentPassword &&
+							!errorState.password &&
+							inputState.password !== inputState.currentPassword,
+					}}
+				/>
+			</View>
+		</KeyboardAwareScrollView>
 	)
 }

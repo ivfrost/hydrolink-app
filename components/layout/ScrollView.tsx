@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { useHeaderHeight } from 'expo-router/build/react-navigation'
 
-import { useTheme } from '@/context/ThemeContext'
+import { spacing } from '@/theme'
 
 export interface ScrollViewProps extends RNScrollViewProps {
 	refreshControl?: React.ReactElement<RefreshControlProps>
@@ -20,6 +20,7 @@ export interface ScrollViewProps extends RNScrollViewProps {
 	children: React.ReactNode
 	flexDirection?: 'column' | 'row'
 	fab?: React.ReactNode
+	tabScreen?: boolean
 }
 
 export default function ScrollView({
@@ -29,11 +30,14 @@ export default function ScrollView({
 	children,
 	fab,
 	flexDirection = 'column',
+	tabScreen = false,
 	...props
 }: ScrollViewProps) {
-	const theme = useTheme()
 	const headerHeight = useHeaderHeight()
 	const insets = useSafeAreaInsets()
+	const bottomClearance = tabScreen
+		? insets.bottom + spacing.xl
+		: spacing.xl + Math.max(90, insets.bottom)
 	return (
 		<View style={{ flex: 1 }}>
 			<RNScrollView
@@ -42,12 +46,10 @@ export default function ScrollView({
 				contentInsetAdjustmentBehavior="automatic"
 				contentContainerStyle={[
 					{
-						gap: theme.space.xl,
-						marginHorizontal: theme.space.lg,
-						paddingBottom:
-							theme.space.xl +
-							Math.max(theme.space.stickyBarHeight, insets.bottom),
-						paddingTop: headerTransparent ? headerHeight + theme.space.x3l : 0,
+						gap: spacing.xxl,
+						marginHorizontal: spacing.lg,
+						paddingBottom: bottomClearance,
+						paddingTop: headerTransparent ? headerHeight + spacing.xxxl : 0,
 						flexGrow: 1,
 						flexDirection,
 					},
@@ -57,7 +59,7 @@ export default function ScrollView({
 				{children}
 			</RNScrollView>
 			{fab && (
-				<View style={{ position: 'absolute', bottom: 24, right: 20 }}>
+				<View style={{ position: 'absolute', bottom: 16, right: 16 }}>
 					{fab}
 				</View>
 			)}

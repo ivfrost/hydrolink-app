@@ -3,7 +3,9 @@ import { RefreshControl, ScrollView, Text, View } from 'react-native'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 
 import Button from '@/components/ui/Button'
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
+import { t } from '@/i18n'
+import { spacing } from '@/theme'
 
 import Subtitle from '../ui/Subtitle'
 import Title from '../ui/Title'
@@ -15,10 +17,13 @@ export interface StatusScreenProps {
 	variant?: 'network-error' | 'missing-data'
 	customContent?: React.ReactNode
 	onButtonPress?: () => void
-	onRefresh: () => void
-	isRefreshing: boolean
+	/** Optional; when omitted the screen has no pull-to-refresh. */
+	onRefresh?: () => void
+	isRefreshing?: boolean
 	buttonIcon?: React.ReactNode
 	buttonLabel?: string
+	/** Overrides the default status glyph; use a domain icon for domain empty states. */
+	icon?: keyof typeof MaterialCommunityIcons.glyphMap
 }
 
 export default function StatusScreen({
@@ -32,74 +37,71 @@ export default function StatusScreen({
 	isRefreshing,
 	buttonIcon,
 	buttonLabel,
+	icon,
 }: StatusScreenProps) {
-	const theme = useTheme()
+	const { colors, semantic } = useMaterialTheme()
 
 	return (
 		<ScrollView
 			contentContainerStyle={{
 				flex: 1,
-				paddingHorizontal: theme.space.x3l,
-				paddingBottom: theme.space.x3l,
+				paddingHorizontal: spacing.xxxl,
+				paddingBottom: spacing.xxxl,
 				justifyContent: 'center',
 				alignItems: 'center',
-				gap: theme.space.lg,
+				gap: spacing.lg,
 			}}
 			refreshControl={
-				<RefreshControl
-					refreshing={isRefreshing}
-					onRefresh={onRefresh}
-					progressBackgroundColor={theme.colors.surface}
-				/>
+				onRefresh ? (
+					<RefreshControl
+						refreshing={isRefreshing ?? false}
+						onRefresh={onRefresh}
+						progressBackgroundColor={colors.background}
+					/>
+				) : undefined
 			}
 		>
-			{variant === 'network-error' ? (
+			{icon || variant === 'network-error' || variant === 'missing-data' ? (
 				<MaterialCommunityIcons
-					name="server-off"
-					size={theme.space.iconSizeXl}
-					color={theme.colors.textMuted}
+					name={
+						icon ??
+						(variant === 'network-error' ? 'server-off' : 'database-off')
+					}
+					size={36}
+					color={semantic.textMuted}
 				/>
-			) : (
-				variant === 'missing-data' && (
-					<MaterialCommunityIcons
-						name="database-off"
-						size={theme.space.iconSizeXl}
-						color={theme.colors.textMuted}
-					/>
-				)
-			)}
+			) : null}
 			<View
 				style={{
 					alignItems: 'center',
-					gap: theme.space.x2l,
+					gap: spacing.xxl,
 				}}
 			>
-				<View style={{ alignItems: 'center', gap: theme.space.md }}>
+				<View style={{ alignItems: 'center', gap: spacing.md }}>
 					<Title text={title} />
 					{subtitle && <Subtitle text={subtitle} />}
 
 					{!customContent && hint && (
-						<Text
-							style={{
-								color: theme.colors.textMuted,
-								textAlign: 'center',
-								marginBottom: theme.space.md,
-								fontWeight: theme.fontWeight.regular,
-							}}
-						>
+						<Text className="mb-3 text-center text-body-medium font-normal text-outline">
 							{hint}
 						</Text>
 					)}
 					{!hint && !subtitle && customContent}
 				</View>
 
-				{buttonLabel && onButtonPress && (
+				{onButtonPress && buttonLabel ? (
 					<Button
 						icon={buttonIcon}
 						label={buttonLabel}
 						onPress={onButtonPress}
 					/>
-				)}
+				) : onRefresh ? (
+					<Button
+						label={t('common.retry')}
+						loading={isRefreshing}
+						onPress={onRefresh}
+					/>
+				) : null}
 			</View>
 		</ScrollView>
 	)

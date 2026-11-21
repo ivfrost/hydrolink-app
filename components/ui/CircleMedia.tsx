@@ -1,6 +1,7 @@
+import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 
 interface CircleMediaProps {
 	size?: number
@@ -15,31 +16,33 @@ export function CircleMedia({
 	ringColor,
 	children,
 }: CircleMediaProps) {
-	const theme = useTheme()
+	const { colors, mode } = useMaterialTheme()
+	const [pressed, setPressed] = useState(false)
 
 	const ringSize = size + 8
-	const ringCol = ringColor || theme.colors.accent
+	const ringCol = ringColor || colors.primary
+	const innerBackground =
+		mode === 'dark' ? colors.surfaceContainer : colors.surfaceContainerLowest
 
 	const content = (
 		<View
+			className="items-center justify-center"
 			style={{
 				width: ringSize,
 				height: ringSize,
 				borderRadius: ringSize / 2,
 				borderWidth: 2,
 				borderColor: ringCol,
-				justifyContent: 'center',
-				alignItems: 'center',
 				elevation: 4,
 			}}
 		>
 			<View
+				className="overflow-hidden"
 				style={{
 					width: size,
 					height: size,
 					borderRadius: size / 2,
-					overflow: 'hidden',
-					backgroundColor: theme.colors.surfaceRaised,
+					backgroundColor: innerBackground,
 				}}
 			>
 				{children}
@@ -52,10 +55,12 @@ export function CircleMedia({
 	return (
 		<Pressable
 			onPress={onPress}
-			style={({ pressed }) => ({
+			onPressIn={() => setPressed(true)}
+			onPressOut={() => setPressed(false)}
+			style={{
 				opacity: pressed ? 0.85 : 1,
 				transform: [{ scale: pressed ? 0.96 : 1 }],
-			})}
+			}}
 		>
 			{content}
 		</Pressable>

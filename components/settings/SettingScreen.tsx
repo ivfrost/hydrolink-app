@@ -1,9 +1,8 @@
-import { RefreshControl, View } from 'react-native'
+import { View } from 'react-native'
 
 import { MaterialIcons } from '@expo/vector-icons'
 import { useRouter } from 'expo-router'
 
-import { useTheme } from '@/context/ThemeContext'
 import { t } from '@/i18n'
 
 import Card from '../layout/Card'
@@ -28,8 +27,6 @@ export interface SettingSection {
 export interface SettingScreenProps {
 	profile: any
 	sections: SettingSection[]
-	isRefreshing: boolean
-	onRefresh: () => void
 	isOffline: boolean
 	hasServerError: boolean
 }
@@ -37,29 +34,20 @@ export interface SettingScreenProps {
 export default function SettingScreen({
 	profile,
 	sections,
-	isRefreshing,
-	onRefresh,
 	isOffline,
 	hasServerError,
 }: SettingScreenProps) {
 	const router = useRouter()
-	const theme = useTheme()
 	const serverUnavailable = isOffline || hasServerError
 
 	return (
-		<ScrollView
-			refreshControl={
-				<RefreshControl
-					refreshing={isRefreshing}
-					onRefresh={onRefresh}
-					colors={[theme.colors.accent]}
-				/>
-			}
-		>
+		<ScrollView tabScreen>
 			{serverUnavailable && (
 				<OfflineBanner
 					message={
-						isOffline ? t('settings.noInternet') : t('settings.serverUnavailable')
+						isOffline
+							? t('settings.noInternet')
+							: t('settings.serverUnavailable')
 					}
 				/>
 			)}
@@ -80,7 +68,7 @@ export default function SettingScreen({
 				sections.map((section) => (
 					<View key={section.title}>
 						<SectionTitle text={section.title} />
-						<Card elevation={0}>
+						<Card elevation={0} padded={false} overflow="hidden">
 							{section.rows.map((row) => {
 								const disabled = row.requiresServer && serverUnavailable
 

@@ -1,10 +1,8 @@
-import { useState } from 'react'
 import { View } from 'react-native'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 import { AreaUpdatePayload } from '@/types/area'
-import { getFormattedGPSCoordinates } from '@/utils/getFormattedGPSCoordinates'
 
 import EditableInfoCardItem from '../ui/EditableInfoCardItem'
 
@@ -22,32 +20,21 @@ interface EditableAreaInfoCardProps {
 export function EditableAreaInfoCard({
 	friendlyName,
 	locationLabel,
-	locationCoordinates,
 	description,
 	onInfoChange,
 	initialValues,
 	onFieldConfirm,
 	confirmingField,
 }: EditableAreaInfoCardProps) {
-	const theme = useTheme()
-	const [isFetchingLocation, setIsFetchingLocation] = useState(false)
-
-	const handleCaptureLocation = async () => {
-		setIsFetchingLocation(true)
-		const coords = await getFormattedGPSCoordinates()
-		if (coords) {
-			onInfoChange('locationCoordinates', coords)
-		}
-		setIsFetchingLocation(false)
-	}
+	const { colors, mode } = useMaterialTheme()
+	const raisedBackground =
+		mode === 'dark' ? colors.surfaceContainer : colors.surfaceContainerLowest
 
 	return (
 		<View
+			className="w-full overflow-hidden rounded-md3-lg"
 			style={{
-				borderRadius: theme.radius.card,
-				overflow: 'hidden',
-				backgroundColor: theme.colors.surfaceRaised,
-				width: '100%',
+				backgroundColor: raisedBackground,
 				elevation: 0,
 			}}
 		>
@@ -91,7 +78,7 @@ export function EditableAreaInfoCard({
 			)}
 
 			{locationLabel !== undefined && (
-				<View style={{ width: '100%' }}>
+				<View className="w-full">
 					<EditableInfoCardItem
 						label={t('profile.areaLocation')}
 						text={locationLabel}
@@ -108,62 +95,6 @@ export function EditableAreaInfoCard({
 						}
 						confirmLoading={confirmingField === 'locationLabel'}
 					/>
-
-					{/* <View
-						style={{
-							marginVertical: theme.space.md,
-							backgroundColor: theme.colors.outline,
-							height: 1,
-						}}
-					/>
-
-					{locationCoordinates ? (
-						<View
-							style={{
-								flexDirection: 'row',
-								alignItems: 'center',
-								justifyContent: 'space-between',
-								gap: theme.space.x3s,
-								paddingHorizontal: theme.space.md,
-								paddingLeft: theme.space.lg,
-								paddingBottom: theme.space.md,
-							}}
-						>
-							<Button
-								variant="tertiary"
-								modifier={['outlined', 'small']}
-								icon="crosshairs-gps"
-								iconSize={theme.space.iconSizeSm}
-								label={t('profile.pinLocation')}
-								loading={isFetchingLocation}
-								onPress={handleCaptureLocation}
-							/>
-						</View>
-					) : (
-						<View
-							style={{
-								flexDirection: 'row',
-								justifyContent: 'flex-end',
-								alignItems: 'center',
-								paddingHorizontal: theme.space.md,
-								paddingBottom: theme.space.md,
-							}}
-						>
-							<Button
-								variant="tertiary"
-								modifier={['outlined', 'small']}
-								icon="crosshairs-gps"
-								iconSize={theme.space.iconSizeSm}
-								label={
-									isFetchingLocation
-										? 'Acquiring GPS...'
-										: 'Set Current Coordinates'
-								}
-								loading={isFetchingLocation}
-								onPress={handleCaptureLocation}
-							/>
-						</View> 
-					)}*/}
 				</View>
 			)}
 		</View>

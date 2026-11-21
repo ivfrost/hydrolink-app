@@ -2,7 +2,7 @@ import { Text } from 'react-native'
 
 import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 
 import CardItem from './CardItem'
 
@@ -25,38 +25,25 @@ export default function SimpleCardItem({
 	onPress,
 	compact = false,
 }: SimpleCardItemProps) {
-	const theme = useTheme()
+	const { colors, semantic } = useMaterialTheme()
+	const isFault = modifiers?.includes('fault')
 
 	return (
 		<CardItem
 			title={label}
 			titleFontWeight="500"
-			titleColor={
-				modifiers?.includes('fault')
-					? theme.colors.fault
-					: theme.colors.textPrimary
-			}
+			titleColor={isFault ? semantic.fault : semantic.textPrimary}
 			icon={icon}
-			statusColor={
-				modifiers?.includes('fault') ? theme.colors.fault : theme.colors.accent
-			}
-			statusBg={
-				modifiers?.includes('fault')
-					? theme.colors.faultBg
-					: theme.colors.accentTint
-			}
+			statusColor={isFault ? semantic.fault : colors.primary}
+			statusBg={isFault ? semantic.faultBg : colors.primaryContainer}
 			rightElement={
 				disabled ? (
-					<Text
-						style={{ fontSize: theme.font.xs, color: theme.colors.textMuted }}
-					>
-						Unavailable
-					</Text>
+					<Text className="text-label-medium text-outline">Unavailable</Text>
 				) : (
 					<MaterialCommunityIcons
 						name="chevron-right"
-						size={theme.space.iconSize}
-						color={theme.colors.textMuted}
+						size={22}
+						color={semantic.textMuted}
 					/>
 				)
 			}

@@ -1,7 +1,5 @@
 import { Text } from 'react-native'
 
-import { useTheme } from '@/context/ThemeContext'
-
 export default function Subtitle({
 	text,
 	children,
@@ -11,16 +9,10 @@ export default function Subtitle({
 	textAlign?: 'left' | 'center' | 'right'
 	children?: React.ReactNode
 }) {
-	const theme = useTheme()
 	return (
 		<Text
-			style={{
-				fontSize: theme.font.base,
-				fontWeight: theme.fontWeight.regular,
-				color: theme.colors.textSecondary,
-				textAlign: textAlign,
-				paddingHorizontal: theme.space.x2s,
-			}}
+			className="px-1 text-body-large text-on-surface-variant"
+			style={{ textAlign }}
 		>
 			{children ?? text}
 		</Text>

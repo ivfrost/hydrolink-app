@@ -20,7 +20,7 @@ import SpiralSvg from '@/assets/images/spiral-30-svgrepo-com.svg'
 import KeyboardAwareScrollView from '@/components/layout/KeyboardAwareScrollView'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 
 type Step = 'signup' | 'confirm'
@@ -40,43 +40,43 @@ type ErrorState = Partial<Record<Field, string>>
 const signUpErrors: Record<string, { field: Field; message: string }> = {
 	UsernameExistsException: {
 		field: 'email',
-		message: 'An account with this email already exists',
+		message: t('auth.createAccountFailed'),
 	},
 	InvalidPasswordException: {
 		field: 'password',
-		message: 'Password does not meet the requirements',
+		message: t('auth.passwordNotValid'),
 	},
 	InvalidParameterException: {
 		field: 'email',
-		message: 'Please check your details and try again',
+		message: t('auth.checkDetails'),
 	},
 	LimitExceededException: {
 		field: 'password',
-		message: 'Too many attempts, try again shortly',
+		message: t('auth.tooManyAttempts'),
 	},
 	TooManyRequestsException: {
 		field: 'password',
-		message: 'Too many attempts, try again shortly',
+		message: t('auth.tooManyAttempts'),
 	},
 }
 
 const confirmErrors: Record<string, { field: Field; message: string }> = {
 	CodeMismatchException: {
 		field: 'confirmationCode',
-		message: 'Incorrect confirmation code',
+		message: t('auth.invalidCode'),
 	},
 	ExpiredCodeException: {
 		field: 'confirmationCode',
-		message: 'That code has expired, request a new one',
+		message: t('auth.expiredCode'),
 	},
 	TooManyRequestsException: {
 		field: 'confirmationCode',
-		message: 'Too many attempts, try again shortly',
+		message: t('auth.tooManyAttempts'),
 	},
 }
 
 export default function Register() {
-	const theme = useTheme()
+	const { colors, semantic } = useMaterialTheme()
 	const router = useRouter()
 	const [step, setStep] = useState<Step>('signup')
 	const [form, setForm] = useState<SignUpForm>({
@@ -111,7 +111,7 @@ export default function Register() {
 		onSuccess: ({ nextStep }) => {
 			if (nextStep.signUpStep === 'CONFIRM_SIGN_UP') {
 				Burnt.toast({
-					title: 'A confirmation code was sent to your email.',
+					title: t('auth.codeSent'),
 					preset: 'done',
 				})
 				setStep('confirm')
@@ -125,7 +125,7 @@ export default function Register() {
 				return
 			}
 			Burnt.toast({
-				title: 'Something went wrong, please try again',
+				title: t('auth.genericError'),
 				preset: 'error',
 			})
 		},
@@ -140,7 +140,7 @@ export default function Register() {
 		onSuccess: ({ isSignUpComplete }) => {
 			if (isSignUpComplete) {
 				Burnt.toast({
-					title: 'Account confirmed! You can now sign in.',
+					title: t('auth.accountConfirmed'),
 					preset: 'done',
 				})
 				router.replace('/(auth)/signin')
@@ -153,7 +153,7 @@ export default function Register() {
 				return
 			}
 			Burnt.toast({
-				title: 'Something went wrong, please try again',
+				title: t('auth.genericError'),
 				preset: 'error',
 			})
 		},
@@ -169,14 +169,14 @@ export default function Register() {
 		},
 		onSuccess: () => {
 			Burnt.toast({
-				title: 'A new code was sent to your email.',
+				title: t('auth.newCodeSent'),
 				preset: 'done',
 			})
 			setResendCooldown(60)
 		},
 		onError: () => {
 			Burnt.toast({
-				title: 'Could not resend the code, please try again',
+				title: t('auth.resendFailed'),
 				preset: 'error',
 			})
 		},
@@ -185,15 +185,15 @@ export default function Register() {
 	const handleSignUp = () => {
 		const nextErrors: ErrorState = {}
 		if (form.fullName.trim().length < 6) {
-			nextErrors.fullName = 'Full name must be at least 6 characters long'
+			nextErrors.fullName = t('auth.invalidFullName')
 		}
 		if (form.username.trim().length < 5) {
-			nextErrors.username = 'Username must be at least 5 characters'
+			nextErrors.username = t('auth.invalidUsername')
 		}
 		if (!form.email.trim() || !form.email.includes('@')) {
-			nextErrors.email = 'Enter a valid email'
+			nextErrors.email = t('auth.invalidEmail')
 		}
-		if (!form.password) nextErrors.password = 'Password is required'
+		if (!form.password) nextErrors.password = t('auth.passwordRequired')
 
 		if (Object.keys(nextErrors).length > 0) {
 			setErrorState(nextErrors)
@@ -218,7 +218,7 @@ export default function Register() {
 		if (!confirmationCode.trim()) {
 			setErrorState((prev) => ({
 				...prev,
-				confirmationCode: 'Enter the code from your email',
+				confirmationCode: t('auth.enterCode'),
 			}))
 			return
 		}
@@ -236,13 +236,7 @@ export default function Register() {
 
 	const errorText = (field: Field) =>
 		errorState[field] ? (
-			<Text
-				style={{
-					color: theme.colors.fault,
-					fontSize: theme.font.sm,
-					marginTop: theme.space.x2s,
-				}}
-			>
+			<Text className="mt-1 text-body-medium text-status-fault">
 				{errorState[field]}
 			</Text>
 		) : null
@@ -250,60 +244,38 @@ export default function Register() {
 	return (
 		<>
 			<KeyboardAwareScrollView>
-				<View
-					style={{
-						width: '100%',
-						alignItems: 'center',
-						marginBottom: theme.space.lg,
-					}}
-				>
+				<View className="mb-4 w-full items-center">
 					<View
+						className="mb-3 items-center justify-center rounded-md3-lg"
 						style={{
-							backgroundColor: theme.colors.accentTint,
-							borderRadius: theme.radius.card,
+							backgroundColor: colors.primaryContainer,
 							width: 68,
 							height: 68,
-							alignItems: 'center',
-							justifyContent: 'center',
-							marginBottom: theme.space.md,
 						}}
 					>
-						<SpiralSvg width={36} height={36} color={theme.colors.accent} />
+						<SpiralSvg width={36} height={36} color={colors.primary} />
 					</View>
-					<Text
-						style={{
-							fontSize: theme.font.lg,
-							fontWeight: theme.fontWeight.semibold,
-							textAlign: 'center',
-							color: theme.colors.textPrimary,
-						}}
-					>
-						{step === 'signup' ? 'Create your account' : 'Confirm your email'}
+					<Text className="text-center text-headline-small font-medium text-on-background">
+						{step === 'signup'
+							? t('auth.createYourAccount')
+							: t('auth.confirmYourEmail')}
 					</Text>
 					{step === 'confirm' && (
-						<Text
-							style={{
-								fontSize: theme.font.sm,
-								textAlign: 'center',
-								fontWeight: theme.fontWeight.regular,
-								color: theme.colors.textSecondary,
-								marginTop: theme.space.x2s,
-							}}
-						>
+						<Text className="mt-1 text-center text-body-medium text-on-surface-variant">
 							Enter the code we sent to {form.email}
 						</Text>
 					)}
 				</View>
 
 				{step === 'signup' ? (
-					<View style={{ width: '100%', gap: theme.space.x2l }}>
+					<View className="w-full gap-6">
 						<View>
 							<Input
 								label={t('auth.fullName')}
 								value={form.fullName}
 								autoCorrect={false}
 								onChangeText={(value) => handleInputChange('fullName', value)}
-								labelBackground={theme.colors.surfaceOverlay}
+								labelBackground={semantic.surfaceOverlay}
 							/>
 							{errorText('fullName')}
 						</View>
@@ -314,7 +286,7 @@ export default function Register() {
 								autoCapitalize="none"
 								autoCorrect={false}
 								onChangeText={(value) => handleInputChange('username', value)}
-								labelBackground={theme.colors.surfaceOverlay}
+								labelBackground={semantic.surfaceOverlay}
 							/>
 							{errorText('username')}
 						</View>
@@ -326,7 +298,7 @@ export default function Register() {
 								autoCapitalize="none"
 								autoCorrect={false}
 								onChangeText={(value) => handleInputChange('email', value)}
-								labelBackground={theme.colors.surfaceOverlay}
+								labelBackground={semantic.surfaceOverlay}
 							/>
 							{errorText('email')}
 						</View>
@@ -339,13 +311,13 @@ export default function Register() {
 								secureTextEntry
 								onChangeText={(value) => handleInputChange('password', value)}
 								onSubmitEditing={handleSignUp}
-								labelBackground={theme.colors.surfaceOverlay}
+								labelBackground={semantic.surfaceOverlay}
 							/>
 							{errorText('password')}
 						</View>
 					</View>
 				) : (
-					<View style={{ width: '100%', gap: theme.space.x2l }}>
+					<View className="w-full gap-6">
 						<View>
 							<Input
 								label={t('auth.confirmationCode')}
@@ -361,17 +333,17 @@ export default function Register() {
 									}))
 								}}
 								onSubmitEditing={handleConfirm}
-								labelBackground={theme.colors.surfaceOverlay}
+								labelBackground={semantic.surfaceOverlay}
 							/>
 							{errorText('confirmationCode')}
 						</View>
 						<Button
 							label={
 								resendPending
-									? 'Sending…'
+									? t('auth.sending')
 									: resendCooldown > 0
 										? `Resend in ${resendCooldown}s`
-										: 'Resend code'
+										: t('auth.resendCode')
 							}
 							variant="tertiary"
 							onPress={() => resendMutate(form.email)}
@@ -392,8 +364,8 @@ export default function Register() {
 						icon={
 							<MaterialIcons
 								name="arrow-forward"
-								size={theme.space.iconSize}
-								color={theme.colors.buttonPrimaryText}
+								size={22}
+								color={semantic.buttonPrimaryText}
 							/>
 						}
 					/>
@@ -409,8 +381,8 @@ export default function Register() {
 						icon={
 							<MaterialIcons
 								name="arrow-forward"
-								size={theme.space.iconSize}
-								color={theme.colors.buttonPrimaryText}
+								size={22}
+								color={semantic.buttonPrimaryText}
 							/>
 						}
 					/>

@@ -1,10 +1,5 @@
 import { t } from '@/i18n'
-import { StationType } from '@/types/area'
-
-export interface StationPickerOption {
-	label: string
-	value: StationType
-}
+import { Station, StationType } from '@/types/area'
 
 export const STATION_TYPE_LABEL: Record<StationType, string> = {
 	Solenoid: t('stations.solenoid'),
@@ -14,25 +9,24 @@ export const STATION_TYPE_LABEL: Record<StationType, string> = {
 	Unknown: t('stations.unknown'),
 }
 
-// Sensor stations are read-only (no start/stop action) and are grouped
-// separately from the actionable stations (solenoids and fertilizer pumps).
-export const SENSOR_STATION_TYPES: readonly StationType[] = [
-	'CaudalSensor',
-	'HumiditySensor',
-]
+/** Role is fixed by the SKU and is the behavioral contract. */
+export const isRelayStation = (station: Pick<Station, 'role'>): boolean =>
+	station.role === 'relay'
 
-export const isSensorStationType = (type: StationType): boolean =>
-	SENSOR_STATION_TYPES.includes(type)
+export const isSensorStation = (station: Pick<Station, 'role'>): boolean =>
+	station.role === 'sensor'
 
-export const isReadOnlyStationType = (type: StationType): boolean =>
-	type === 'Unknown' || isSensorStationType(type)
-
-export const STATION_PICKER_OPTIONS: StationPickerOption[] = (
-	Object.keys(STATION_TYPE_LABEL) as StationType[]
-).map((value) => ({
-	label: STATION_TYPE_LABEL[value],
-	value,
-}))
+export const groupStations = (stations: Station[]) => ({
+	relays: stations.filter(isRelayStation),
+	sensors: stations.filter(isSensorStation),
+	solenoids: stations.filter(
+		(station) => isRelayStation(station) && station.type === 'Solenoid',
+	),
+	fertilizers: stations.filter(
+		(station) => isRelayStation(station) && station.type === 'FertilizerPump',
+	),
+	unclassified: stations.filter((station) => station.role === 'unknown'),
+})
 
 export enum AreaMenuOptionValue {
 	Edit = 'edit',

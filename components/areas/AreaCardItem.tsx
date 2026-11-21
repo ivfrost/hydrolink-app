@@ -5,7 +5,7 @@ import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons'
 
 import Badge from '@/components/ui/Badge'
 import CardItem from '@/components/ui/CardItem'
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 import { Station, StationSchedule } from '@/types/area'
 import { formatRelativeFromEpochStr } from '@/utils/formatRelativeTime'
@@ -86,35 +86,28 @@ function ScheduleRow({
 	schedule: StationSchedule
 	active?: boolean
 }) {
-	const theme = useTheme()
+	const { colors, semantic, mode } = useMaterialTheme()
+	const raisedBackground =
+		mode === 'dark' ? colors.surfaceContainer : colors.surfaceContainerLowest
+
 	return (
 		<View
+			className="mt-3 flex-row items-center gap-2 rounded-md3-sm p-2"
 			style={{
-				flexDirection: 'row',
-				alignItems: 'center',
-				gap: theme.space.sm,
-				marginTop: theme.space.md,
-				padding: theme.space.sm,
-				backgroundColor: active
-					? theme.colors.scheduleActiveBg
-					: theme.colors.surfaceRaised,
+				backgroundColor: active ? semantic.scheduleActiveBg : raisedBackground,
 				borderWidth: active ? 1 : 0,
-				borderColor: active ? theme.colors.scheduleActiveBorder : 'transparent',
-				borderRadius: theme.radius.boxInCard,
+				borderColor: active ? semantic.scheduleActiveBorder : 'transparent',
 			}}
 		>
 			<MaterialCommunityIcons
 				name={icon}
 				size={16}
-				color={active ? theme.colors.scheduleActive : theme.colors.textMuted}
+				color={active ? semantic.scheduleActive : semantic.textMuted}
 			/>
 			<Text
+				className="flex-1 text-body-medium"
 				style={{
-					flex: 1,
-					color: active
-						? theme.colors.scheduleActive
-						: theme.colors.textSecondary,
-					fontSize: theme.font.sm,
+					color: active ? semantic.scheduleActive : semantic.textSecondary,
 					fontWeight: active ? '600' : '400',
 				}}
 			>
@@ -132,8 +125,10 @@ function RunningPill({
 	color: string
 	borderColor: string
 }) {
-	const theme = useTheme()
+	const { colors, mode } = useMaterialTheme()
 	const [opacity] = useState(() => new Animated.Value(1))
+	const raisedBackground =
+		mode === 'dark' ? colors.surfaceContainer : colors.surfaceContainerLowest
 
 	useEffect(() => {
 		const loop = Animated.loop(
@@ -156,27 +151,17 @@ function RunningPill({
 
 	return (
 		<Animated.View
+			className="flex-row items-center gap-1 rounded-md3-full border px-2 py-1"
 			style={{
 				opacity,
-				flexDirection: 'row',
-				alignItems: 'center',
-				gap: theme.space.x2s,
-				backgroundColor: theme.colors.surfaceRaised,
-				borderRadius: theme.radius.pill,
-				borderWidth: 1,
+				backgroundColor: raisedBackground,
 				borderColor,
-				paddingHorizontal: theme.space.sm,
-				paddingVertical: theme.space.x2s,
 			}}
 		>
 			<MaterialCommunityIcons name="play" size={11} color={color} />
 			<Text
-				style={{
-					color,
-					fontSize: theme.font.xs,
-					fontWeight: theme.fontWeight.bold,
-					paddingEnd: theme.space.x3s,
-				}}
+				className="text-label-medium font-medium"
+				style={{ color, paddingEnd: 4 }}
 			>
 				Running
 			</Text>
@@ -185,15 +170,8 @@ function RunningPill({
 }
 
 export function UpdatingLabel() {
-	const theme = useTheme()
 	return (
-		<Text
-			style={{
-				color: theme.colors.online,
-				fontSize: theme.font.sm,
-				fontWeight: theme.fontWeight.semibold,
-			}}
-		>
+		<Text className="text-body-medium font-medium text-status-online">
 			{t('status.updating')}
 		</Text>
 	)
@@ -211,7 +189,7 @@ export default function AreaCardItem({
 	local = false,
 	onPress,
 }: AreaCardItemProps) {
-	const theme = useTheme()
+	const { semantic } = useMaterialTheme()
 	const currentSchedule = schedules?.[1]
 	const pastSchedule = schedules?.[0]
 	const futureSchedule = schedules?.[2]
@@ -233,20 +211,20 @@ export default function AreaCardItem({
 	const accent =
 		activeSolenoid?.status.cause === 'Sensor'
 			? {
-					color: theme.colors.online,
-					bg: theme.colors.onlineBg,
-					border: theme.colors.onlineBorder,
+					color: semantic.online,
+					bg: semantic.onlineBg,
+					border: semantic.onlineBorder,
 				}
 			: activeSolenoid?.status.cause === 'Schedule'
 				? {
-						color: theme.colors.scheduled,
-						bg: theme.colors.scheduledBg,
-						border: theme.colors.scheduledBorder,
+						color: semantic.scheduled,
+						bg: semantic.scheduledBg,
+						border: semantic.scheduledBorder,
 					}
 				: {
-						color: theme.colors.running,
-						bg: theme.colors.runningBg,
-						border: theme.colors.runningBorder,
+						color: semantic.running,
+						bg: semantic.runningBg,
+						border: semantic.runningBorder,
 					}
 
 	// Manual runs carry a duration; derive progress + remaining for the bar.
@@ -279,45 +257,21 @@ export default function AreaCardItem({
 			icon={
 				updating ? 'update' : online ? 'map-marker-check' : 'map-marker-off'
 			}
-			statusColor={
-				updating
-					? theme.colors.online
-					: online
-						? theme.colors.online
-						: theme.colors.fault
-			}
-			statusBg={
-				updating
-					? theme.colors.onlineBg
-					: online
-						? theme.colors.onlineBg
-						: theme.colors.faultBg
-			}
+			statusColor={updating || online ? semantic.online : semantic.fault}
+			statusBg={updating || online ? semantic.onlineBg : semantic.faultBg}
 			onPress={onPress}
 			rightElement={
 				onPress && (
-					<View
-						style={{
-							flexDirection: 'row',
-							alignItems: 'center',
-							gap: theme.space.x2s,
-						}}
-					>
+					<View className="flex-row items-center gap-1">
 						{local && (
-							<Text
-								style={{
-									color: theme.colors.textMuted,
-									fontSize: theme.font.xs,
-									fontWeight: theme.fontWeight.semibold,
-								}}
-							>
+							<Text className="text-body-small font-medium text-outline">
 								{t('areas.local')}
 							</Text>
 						)}
 						<MaterialIcons
 							name="chevron-right"
-							size={theme.space.iconSize}
-							color={theme.colors.textMuted}
+							size={22}
+							color={semantic.textMuted}
 						/>
 					</View>
 				)
@@ -332,29 +286,12 @@ export default function AreaCardItem({
 						{activeSolenoid && (
 							<>
 								{/* Currently running solenoid */}
-								<View
-									style={{
-										borderRadius: theme.radius.boxInCard,
-										backgroundColor: theme.colors.surfaceSunken,
-										padding: theme.space.lg,
-									}}
-								>
-									<View
-										style={{
-											flexDirection: 'row',
-											alignItems: 'flex-start',
-											justifyContent: 'space-between',
-											gap: theme.space.md,
-										}}
-									>
+								<View className="rounded-md3-sm bg-surface-container p-4 dark:bg-surface-container-high">
+									<View className="flex-row items-start justify-between gap-3">
 										<Text
 											numberOfLines={1}
-											style={{
-												color: accent.color,
-												fontSize: theme.font.base,
-												fontWeight: theme.fontWeight.semibold,
-												flexShrink: 1,
-											}}
+											className="shrink text-body-large font-medium"
+											style={{ color: accent.color }}
 										>
 											{STATION_NAME(activeSolenoid)}
 										</Text>
@@ -363,14 +300,7 @@ export default function AreaCardItem({
 											borderColor={accent.border}
 										/>
 									</View>
-									<Text
-										style={{
-											color: theme.colors.textSecondary,
-											fontSize: theme.font.sm,
-											fontWeight: theme.fontWeight.regular,
-											marginTop: theme.space.x3s,
-										}}
-									>
+									<Text className="mt-1 text-body-medium text-on-surface-variant">
 										{causeLabel(activeSolenoid)}
 										{runningFor ? ` • Running for ${runningFor}` : ''}
 									</Text>
@@ -378,7 +308,7 @@ export default function AreaCardItem({
 									{manualOverride?.start &&
 										manualOverride.end &&
 										manualOverride.end > now && (
-											<View style={{ marginTop: theme.space.sm }}>
+											<View className="mt-2">
 												<View
 													style={{
 														height: 4,
@@ -396,13 +326,7 @@ export default function AreaCardItem({
 														}}
 													/>
 												</View>
-												<Text
-													style={{
-														marginTop: theme.space.x2s,
-														fontSize: theme.font.xs,
-														color: theme.colors.textSecondary,
-													}}
-												>
+												<Text className="mt-1 text-body-small text-on-surface-variant">
 													Ends in {formatElapsedDuration(remainingMs)}
 												</Text>
 											</View>
@@ -410,14 +334,7 @@ export default function AreaCardItem({
 								</View>
 								{/* Running fertilizers */}
 								{activeFertilizers && activeFertilizers.length > 0 && (
-									<View
-										style={{
-											flexDirection: 'row',
-											flexWrap: 'wrap',
-											gap: theme.space.sm,
-											marginTop: theme.space.md,
-										}}
-									>
+									<View className="mt-3 flex-row flex-wrap gap-2">
 										{activeFertilizers?.map((fertilizer) => (
 											<Badge
 												icon="sprout"
@@ -428,9 +345,9 @@ export default function AreaCardItem({
 												]
 													.filter(Boolean)
 													.join(' · ')}
-												color={theme.colors.running}
-												borderColor={theme.colors.runningBorder}
-												backgroundColor={theme.colors.runningBg}
+												color={semantic.running}
+												borderColor={semantic.runningBorder}
+												backgroundColor={semantic.runningBg}
 											/>
 										))}
 									</View>

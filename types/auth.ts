@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { t } from '@/i18n'
+
 import { TokenType } from '@/constants'
 
 import { ApiResponse } from './api'
@@ -18,13 +20,12 @@ export const registerSchema = userSchema
 	.extend({
 		password: z
 			.string()
-			.min(8, { message: 'Password must be at least 8 characters long' })
-			.max(42, { message: 'Password must be at most 42 characters long' })
+			.min(8, { message: t('validation.invalidPassword') })
+			.max(42, { message: t('validation.invalidPassword') })
 			.regex(
 				/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>_\-+=~`[\];'/\\]).+$/,
 				{
-					message:
-						'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character',
+					message: t('validation.invalidPassword'),
 				},
 			),
 	})

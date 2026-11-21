@@ -2,28 +2,21 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { LinearGradient } from 'expo-linear-gradient'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 
 export default function OnboardContainer({
 	children,
 }: {
 	children: React.ReactNode
 }) {
-	const theme = useTheme()
+	const { semantic } = useMaterialTheme()
 
 	return (
 		<LinearGradient
-			colors={[theme.colors.gradientStart, theme.colors.gradientEnd]}
+			colors={[semantic.gradientStart, semantic.gradientEnd]}
 			style={{ flex: 1 }}
 		>
-			<SafeAreaView
-				style={{
-					justifyContent: 'space-evenly',
-					alignItems: 'center',
-					flex: 1,
-					paddingHorizontal: theme.space.x3l,
-				}}
-			>
+			<SafeAreaView className="flex-1 items-center justify-evenly px-4">
 				{children}
 			</SafeAreaView>
 		</LinearGradient>

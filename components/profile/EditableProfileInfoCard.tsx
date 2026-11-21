@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 import { ProfileUpdatePayload } from '@/types/user'
 
@@ -23,6 +23,8 @@ interface EditableInfoCardProps {
 	onFieldConfirm?: (field: string, value: string) => void
 	/** Which field's confirm is currently saving (shows spinner). */
 	confirmingField?: string | null
+	/** Per-field validity; the confirm stays hidden while a value is invalid. */
+	fieldValidity?: Partial<Record<keyof ProfileUpdatePayload, boolean>>
 }
 
 export function EditableProfileInfoCard({
@@ -39,16 +41,17 @@ export function EditableProfileInfoCard({
 	initialValues,
 	onFieldConfirm,
 	confirmingField,
+	fieldValidity,
 }: EditableInfoCardProps) {
-	const theme = useTheme()
+	const { colors, mode } = useMaterialTheme()
+	const raisedBackground =
+		mode === 'dark' ? colors.surfaceContainer : colors.surfaceContainerLowest
 
 	return (
 		<View
+			className="w-full overflow-hidden rounded-md3-lg"
 			style={{
-				borderRadius: theme.radius.card,
-				overflow: 'hidden',
-				backgroundColor: theme.colors.surfaceRaised,
-				width: '100%',
+				backgroundColor: raisedBackground,
 				elevation: 0,
 			}}
 		>
@@ -65,6 +68,7 @@ export function EditableProfileInfoCard({
 						onFieldConfirm ? (v) => onFieldConfirm('fullName', v) : undefined
 					}
 					confirmLoading={confirmingField === 'fullName'}
+					isValid={fieldValidity?.fullName ?? true}
 				/>
 			)}
 
@@ -82,6 +86,7 @@ export function EditableProfileInfoCard({
 						onFieldConfirm ? (v) => onFieldConfirm('username', v) : undefined
 					}
 					confirmLoading={confirmingField === 'username'}
+					isValid={fieldValidity?.username ?? true}
 				/>
 			)}
 
@@ -100,6 +105,7 @@ export function EditableProfileInfoCard({
 						onFieldConfirm ? (v) => onFieldConfirm('email', v) : undefined
 					}
 					confirmLoading={confirmingField === 'email'}
+					isValid={fieldValidity?.email ?? true}
 				/>
 			)}
 
@@ -120,6 +126,7 @@ export function EditableProfileInfoCard({
 						onFieldConfirm ? (v) => onFieldConfirm('password', v) : undefined
 					}
 					confirmLoading={confirmingField === 'password'}
+					isValid={fieldValidity?.password ?? true}
 				/>
 			)}
 
@@ -152,6 +159,7 @@ export function EditableProfileInfoCard({
 						onFieldConfirm ? (v) => onFieldConfirm('phoneNumber', v) : undefined
 					}
 					confirmLoading={confirmingField === 'phoneNumber'}
+					isValid={fieldValidity?.phoneNumber ?? true}
 				/>
 			)}
 
@@ -168,6 +176,7 @@ export function EditableProfileInfoCard({
 						onFieldConfirm ? (v) => onFieldConfirm('address', v) : undefined
 					}
 					confirmLoading={confirmingField === 'address'}
+					isValid={fieldValidity?.address ?? true}
 				/>
 			)}
 		</View>

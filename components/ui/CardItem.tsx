@@ -1,9 +1,9 @@
 import React from 'react'
-import { Text, TouchableOpacity, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 
 import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 
 import HeadingIcon from './HeadingIcon'
 
@@ -46,60 +46,34 @@ export default function CardItem({
 	verticalPadding,
 	hideTitle = false,
 }: CardItemProps) {
-	const theme = useTheme()
+	const { semantic, rippleColor } = useMaterialTheme()
+	const paddingVertical = verticalPadding ?? 16
+	const rowClassName = compact
+		? 'w-full flex-1 gap-2 px-4'
+		: 'w-full flex-1 gap-4 px-4'
 
-	return (
-		<TouchableOpacity
-			onPress={onPress}
-			disabled={!onPress || disabled}
-			activeOpacity={!!onPress ? 0.9 : 1}
-			style={{
-				flex: 1,
-				width: '100%',
-				paddingVertical:
-					verticalPadding ??
-					(compact
-						? theme.space.compactCardVerticalPadding
-						: multiline
-							? theme.space.multilineCardVerticalPadding
-							: theme.space.cardVerticalPadding),
-				gap: compact ? theme.space.sm : theme.space.lg,
-			}}
-		>
-			<View
-				style={{
-					flexDirection: 'row',
-					gap: theme.space.md,
-					alignItems: 'center',
-				}}
-			>
+	const content = (
+		<>
+			<View className="flex-row items-center gap-4">
 				{icon && (
 					<HeadingIcon
 						icon={icon}
-						iconSize={iconSize ?? theme.space.iconSize}
+						iconSize={iconSize ?? 22}
 						statusColor={statusColor}
 						statusBg={statusBg}
 					/>
 				)}
 
-				<View
-					style={{
-						flex: 1,
-						flexDirection: 'row',
-						justifyContent: 'space-between',
-						alignItems: 'center',
-					}}
-				>
-					<View style={{ flex: 1 }}>
+				<View className="flex-1 flex-row items-center justify-between">
+					<View className="flex-1">
 						{!hideTitle && (
 							<Text
+								className="text-body-large"
 								style={{
-									fontSize: theme.font.base,
 									fontWeight: titleFontWeight,
 									color: disabled
-										? theme.colors.buttonDisabledText
-										: (titleColor ?? theme.colors.textPrimary),
-									lineHeight: theme.lineHeight.cardTextTitle,
+										? semantic.buttonDisabledText
+										: (titleColor ?? semantic.textPrimary),
 								}}
 								numberOfLines={multiline ? 3 : 1}
 							>
@@ -109,12 +83,7 @@ export default function CardItem({
 						{subtitle &&
 							(typeof subtitle === 'string' ? (
 								<Text
-									style={{
-										fontSize: theme.font.sm,
-										fontWeight: theme.fontWeight.regular,
-										color: theme.colors.textSecondary,
-										lineHeight: theme.lineHeight.cardTextSubtitle,
-									}}
+									className="text-body-medium text-on-surface-variant"
 									numberOfLines={multiline ? 3 : 1}
 								>
 									{subtitle}
@@ -125,21 +94,36 @@ export default function CardItem({
 					</View>
 
 					{rightElement && (
-						<View
-							style={{
-								alignItems: 'flex-end',
-								justifyContent: 'center',
-								overflow: 'hidden',
-								paddingLeft: theme.space.md,
-							}}
-						>
+						<View className="items-end justify-center overflow-hidden pl-3">
 							{rightElement}
 						</View>
 					)}
 				</View>
 			</View>
 
-			{bottomElement && <View style={{ width: '100%' }}>{bottomElement}</View>}
-		</TouchableOpacity>
+			{bottomElement && <View className="w-full">{bottomElement}</View>}
+		</>
+	)
+
+	if (!onPress) {
+		return (
+			<View className={rowClassName} style={{ paddingVertical }}>
+				{content}
+			</View>
+		)
+	}
+
+	return (
+		<Pressable
+			onPress={onPress}
+			disabled={disabled}
+			accessibilityRole="button"
+			android_ripple={disabled ? undefined : { color: rippleColor }}
+			unstable_pressDelay={80}
+			className={rowClassName}
+			style={{ paddingVertical }}
+		>
+			{content}
+		</Pressable>
 	)
 }

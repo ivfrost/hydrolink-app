@@ -1,7 +1,5 @@
 import { Text, TouchableOpacity, View } from 'react-native'
 
-import { useTheme } from '@/context/ThemeContext'
-
 import { UserAvatar } from '../ui/UserAvatar'
 
 interface ProfileHeaderProps {
@@ -17,16 +15,8 @@ export function ProfileHeader({
 	imageUrl,
 	handleChooseImage,
 }: ProfileHeaderProps) {
-	const theme = useTheme()
-
 	return (
-		<View
-			style={{
-				flexDirection: 'row',
-				alignItems: 'center',
-				gap: theme.space.md,
-			}}
-		>
+		<View className="flex-row items-center gap-3">
 			<TouchableOpacity
 				activeOpacity={0.9}
 				hitSlop={10}
@@ -38,11 +28,7 @@ export function ProfileHeader({
 				{fullName && (
 					<Text
 						numberOfLines={1}
-						style={{
-							fontSize: theme.font.lg,
-							fontWeight: theme.fontWeight.semibold,
-							color: theme.colors.textPrimary,
-						}}
+						className="text-headline-small font-medium text-on-background"
 					>
 						{fullName}
 					</Text>
@@ -50,11 +36,7 @@ export function ProfileHeader({
 				{email && (
 					<Text
 						numberOfLines={1}
-						style={{
-							fontSize: theme.font.sm,
-							color: theme.colors.textSecondary,
-							marginTop: theme.space.x2s,
-						}}
+						className="mt-1 text-body-medium text-on-surface-variant"
 					>
 						{email}
 					</Text>

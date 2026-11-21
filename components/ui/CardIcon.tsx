@@ -2,7 +2,7 @@ import { View } from 'react-native'
 
 import { MaterialIcons } from '@expo/vector-icons'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 
 interface CardIconProps {
 	icon: React.ComponentProps<typeof MaterialIcons>['name']
@@ -17,23 +17,17 @@ export default function CardIcon({
 	color,
 	backgroundColor,
 }: CardIconProps) {
-	const theme = useTheme()
+	const { colors } = useMaterialTheme()
 
 	return (
 		<View
-			style={{
-				width: theme.space.x3l,
-				height: theme.space.x3l,
-				borderRadius: theme.radius.fab,
-				backgroundColor: backgroundColor ?? theme.colors.surface,
-				justifyContent: 'center',
-				alignItems: 'center',
-			}}
+			className="h-8 w-8 items-center justify-center rounded-md3-lg"
+			style={{ backgroundColor: backgroundColor ?? colors.surface }}
 		>
 			<MaterialIcons
 				name={icon}
 				size={iconSize}
-				color={color ?? theme.colors.accent}
+				color={color ?? colors.primary}
 			/>
 		</View>
 	)

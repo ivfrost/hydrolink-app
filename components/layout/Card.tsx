@@ -1,7 +1,7 @@
 import { Children, Fragment } from 'react'
 import { StyleProp, View, ViewStyle } from 'react-native'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 
 export interface CardProps {
 	flexDirection?: 'column' | 'row'
@@ -9,6 +9,8 @@ export interface CardProps {
 	elevation?: number
 	dividerDisabled?: boolean
 	overflow?: 'visible' | 'hidden'
+	/** Set false for row lists; the rows carry their own 16dp padding so the ripple is full-bleed. */
+	padded?: boolean
 	extraStyles?: StyleProp<ViewStyle>
 }
 
@@ -18,19 +20,22 @@ export default function Card({
 	elevation = 0,
 	dividerDisabled = false,
 	overflow = 'visible',
+	padded = true,
 	extraStyles,
 }: CardProps) {
-	const theme = useTheme()
+	const { colors, mode } = useMaterialTheme()
 	const items = Children.toArray(children)
+	const background =
+		mode === 'dark' ? colors.surfaceContainer : colors.surfaceContainerLowest
 
 	return (
 		<View
+			className="rounded-md3-lg"
 			style={[
 				{
 					flexDirection: flexDirection,
-					backgroundColor: theme.colors.surfaceRaised,
-					borderRadius: theme.radius.card,
-					paddingHorizontal: theme.space.lg,
+					backgroundColor: background,
+					paddingHorizontal: padded ? 16 : 0,
 					elevation: elevation,
 					overflow: overflow,
 				},
@@ -52,7 +57,7 @@ export default function Card({
 								width: flexDirection === 'row' ? 1 : '100%',
 								height: flexDirection === 'row' ? '100%' : 1,
 								marginVertical: 'auto',
-								backgroundColor: theme.colors.outline,
+								backgroundColor: colors.outlineVariant,
 							}}
 						/>
 					)}

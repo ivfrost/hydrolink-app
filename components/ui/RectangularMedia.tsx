@@ -1,6 +1,7 @@
+import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 
 interface RectangularMediaProps {
 	width?: number | '100%'
@@ -25,10 +26,13 @@ export function RectangularMedia({
 	elevation,
 	aspectRatio,
 }: RectangularMediaProps) {
-	const theme = useTheme()
+	const { colors, mode } = useMaterialTheme()
+	const [pressed, setPressed] = useState(false)
 
 	const ringPadding = 4
-	const ringCol = ringColor || theme.colors.accent
+	const ringCol = ringColor || colors.primary
+	const innerBackground =
+		mode === 'dark' ? colors.surfaceContainer : colors.surfaceContainerLowest
 
 	// Handle full-width calculation dynamically
 	const containerStyle = isFullWidth
@@ -63,14 +67,14 @@ export function RectangularMedia({
 				...(aspectRatio ? { aspectRatio } : { height }),
 				borderRadius,
 				overflow: 'hidden' as const,
-				backgroundColor: theme.colors.surfaceRaised,
+				backgroundColor: innerBackground,
 			}
 		: {
 				width: typeof width === 'number' ? width : 64,
 				...(aspectRatio ? { aspectRatio } : { height }),
 				borderRadius,
 				overflow: 'hidden' as const,
-				backgroundColor: theme.colors.surfaceRaised,
+				backgroundColor: innerBackground,
 			}
 
 	const content = (
@@ -84,11 +88,13 @@ export function RectangularMedia({
 	return (
 		<Pressable
 			onPress={onPress}
-			style={({ pressed }) => ({
+			onPressIn={() => setPressed(true)}
+			onPressOut={() => setPressed(false)}
+			style={{
 				width: isFullWidth ? '100%' : undefined,
 				opacity: pressed ? 0.85 : 1,
 				transform: [{ scale: pressed ? 0.96 : 1 }],
-			})}
+			}}
 		>
 			{content}
 		</Pressable>

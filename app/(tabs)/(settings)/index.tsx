@@ -10,7 +10,7 @@ import SettingScreen, {
 } from '@/components/settings/SettingScreen'
 import StatusScreen from '@/components/status/StatusScreen'
 import { useNetwork } from '@/context/NetworkContext'
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 import { t } from '@/i18n'
 import { profileQueryFn } from '@/queries/profile'
@@ -21,7 +21,7 @@ export default function SettingTabScreen() {
 	const queryClient = useQueryClient()
 	const setHasOnboarded = useOnboarding().setHasOnboarded
 	const router = useRouter()
-	const theme = useTheme()
+	const { colors } = useMaterialTheme()
 	const { isRefreshing, refresh } = usePullToRefresh()
 	const { isNetworkConnected, isInternetReachable } = useNetwork()
 	const isOffline = !isNetworkConnected || !isInternetReachable
@@ -65,16 +65,9 @@ export default function SettingTabScreen() {
 
 	if (isPending) {
 		return (
-			<View
-				style={{
-					flex: 1,
-					justifyContent: 'center',
-					alignItems: 'center',
-					gap: theme.space.md,
-				}}
-			>
-				<ActivityIndicator size="large" color={theme.colors.accent} />
-				<Text style={{ color: theme.colors.textSecondary }}>
+			<View className="flex-1 items-center justify-center gap-3">
+				<ActivityIndicator size="large" color={colors.primary} />
+				<Text className="text-body-medium text-on-surface-variant">
 					{t('common.loadingProfile')}
 				</Text>
 			</View>
@@ -153,8 +146,6 @@ export default function SettingTabScreen() {
 		<SettingScreen
 			profile={profile}
 			sections={sections}
-			isRefreshing={isRefreshing}
-			onRefresh={onRefresh}
 			isOffline={isOffline}
 			hasServerError={!!error}
 		/>

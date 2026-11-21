@@ -1,26 +1,28 @@
 import { z } from 'zod'
 
+import { t } from '@/i18n'
+
 export const userRolesSchema = z.enum(['ADMIN', 'USER'])
 export const userSchema = z.object({
 	id: z.string(),
 	email: z
-		.email({ message: 'Invalid email address' })
-		.min(5, { message: 'Invalid email address' })
-		.max(60, { message: 'Invalid email address' }),
+		.email({ message: t('validation.invalidEmail') })
+		.min(5, { message: t('validation.invalidEmail') })
+		.max(60, { message: t('validation.invalidEmail') }),
 	username: z
 		.string()
-		.min(5, { message: 'Username must be at least 5 characters long' })
-		.max(20, { message: 'Username must be at most 20 characters long' }),
+		.min(5, { message: t('validation.invalidUsername') })
+		.max(20, { message: t('validation.invalidUsername') }),
 	fullName: z
 		.string()
-		.min(6, { message: 'Full name must be at least 6 characters long' })
-		.max(40, { message: 'Full name must be at most 40 characters long' }),
+		.min(6, { message: t('validation.invalidFullName') })
+		.max(40, { message: t('validation.invalidFullName') }),
 	imageUrl: z
 		// Holds a signed presigned URL on reads (which can be long) or a stored
 		// object key on writes. Accept either; don't validate it as a URL.
 		.string()
 		.max(2048, {
-			message: 'Profile picture URL must be at most 2048 characters long',
+			message: t('validation.invalidImageUrl'),
 		})
 		.nullable()
 		.optional(),
@@ -59,17 +61,13 @@ export const profileUpdateSchema = userSchema
 	.extend({
 		password: z
 			.string()
-			.min(8, { message: 'Password must be at least 8 characters long' })
-			.max(42, { message: 'Password must be at most 42 characters long' })
+			.min(8, { message: t('validation.invalidPassword') })
+			.max(42, { message: t('validation.invalidPassword') })
 			.optional(),
 		currentPassword: z
 			.string()
-			.min(8, {
-				message: 'Current password must be at least 8 characters long',
-			})
-			.max(42, {
-				message: 'Current password must be at most 42 characters long',
-			})
+			.min(8, { message: t('validation.currentPasswordIncorrect') })
+			.max(42, { message: t('validation.currentPasswordIncorrect') })
 			.optional(),
 	})
 	.partial()

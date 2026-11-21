@@ -1,12 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-	ActivityIndicator,
-	Image,
-	RefreshControl,
-	StyleSheet,
-	Text,
-	View,
-} from 'react-native'
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
 import DraggableFlatList, {
 	RenderItemParams,
 	ScaleDecorator,
@@ -22,30 +15,31 @@ import { useLocalSearchParams } from 'expo-router'
 
 import { EditableAreaInfoCard } from '@/components/areas/EditableAreaInfoCard'
 import EditableStationCardItem from '@/components/areas/EditableStationCardItem'
-import { STATION_TYPE_ICON } from '@/components/areas/StationCardItem'
 import Card from '@/components/layout/Card'
 import ScrollView from '@/components/layout/ScrollView'
 import StatusScreen from '@/components/status/StatusScreen'
+import AuthenticatedImage from '@/components/ui/AuthenticatedImage'
 import Button from '@/components/ui/Button'
 import LoadingScreen from '@/components/ui/LoadingScreen'
 import { RectangularMedia } from '@/components/ui/RectangularMedia'
 import SectionTitle from '@/components/ui/SectionTitle'
 import { tanstackKeys } from '@/constants'
 import { useMqtt } from '@/context/MqttContext'
-import { useTheme } from '@/context/ThemeContext'
 import { useAreaMqttData } from '@/hooks/useAreaMqttData'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import useStationAction from '@/hooks/useStationAction'
 import useStationMqttUpdate from '@/hooks/useStationMqttUpdate'
+import { t } from '@/i18n'
 import { currentScreenMachine } from '@/machines/currentScreenMachine'
 import { areaUpdateMutationFn } from '@/mutations/areas'
 import { areaFileUploadFn } from '@/mutations/storage'
 import { AppError } from '@/types/api'
-import { AreaUpdatePayload, Station, StationType } from '@/types/area'
+import { AreaDbData, AreaUpdatePayload, Station } from '@/types/area'
 import { FileUploadPayload, UploadAreaImageVariables } from '@/types/storage'
 import resolveImageUrl from '@/utils/resolveImageUrl'
 
 export default function EditAreaScreen() {
-	const theme = useTheme()
+	const { colors, semantic } = useMaterialTheme()
 	const queryClient = useQueryClient()
 	const { key } = useLocalSearchParams() as { key: string }
 	const insets = useSafeAreaInsets()
@@ -66,7 +60,8 @@ export default function EditAreaScreen() {
 		description: '',
 	})
 
-	// Local state (type omitted, changes instantly on picker change)
+	// Local draft for editable station fields. Station type is fixed by the
+	// manufacturer and is never part of this draft.
 	const [areaFormState, setAreaFormState] = useState({
 		friendlyName: '',
 		locationLabel: '',
@@ -76,7 +71,6 @@ export default function EditAreaScreen() {
 		stations: [
 			{
 				id: 0,
-				type: 'Unknown' as StationType,
 				name: '',
 				description: '',
 				imageUrl: '',
@@ -100,12 +94,10 @@ export default function EditAreaScreen() {
 				})
 			},
 			onSuccess: (data) => {
-				// fileUrl is the object key now (not a presigned URL): persist the
-				// key and let the read endpoint mint a fresh URL when rendering.
-				setAreaFormState((prev) => ({
-					...prev,
-					imageUrl: data.fileUrl,
-				}))
+				// The upload returns an object key; keep a displayable URL in the
+				// form so the preview works before the area list refetches.
+				const imageUrl = resolveImageUrl(data.fileUrl) ?? data.fileUrl
+				setAreaFormState((prev) => ({ ...prev, imageUrl }))
 			},
 		})
 
@@ -170,7 +162,6 @@ export default function EditAreaScreen() {
 	// State machine derived area state (API data)
 	const {
 		areas: dbAreas,
-		pendingStationTypeChange,
 		pendingStationNameChange,
 		pendingStationDescriptionChange,
 		pendingStationImageUrlChange,
@@ -182,13 +173,11 @@ export default function EditAreaScreen() {
 
 	const changeSet = useMemo(() => {
 		return new Map<string, Record<number, string | undefined>>([
-			['type', pendingStationTypeChange],
 			['name', pendingStationNameChange],
 			['description', pendingStationDescriptionChange],
 			['imageUrl', pendingStationImageUrlChange],
 		])
 	}, [
-		pendingStationTypeChange,
 		pendingStationNameChange,
 		pendingStationDescriptionChange,
 		pendingStationImageUrlChange,
@@ -221,7 +210,6 @@ export default function EditAreaScreen() {
 			...prev,
 			stations: allStations.map((station) => ({
 				id: station.id,
-				type: station.type,
 				name: station.name || 'Station ' + (station.id + 1),
 				description: station.description || '',
 				imageUrl: station.imageUrl || '',
@@ -258,7 +246,7 @@ export default function EditAreaScreen() {
 	// Handler for updating station data in local state when the user edits a field
 	const handleStationDataChange = useCallback(
 		(
-			field: 'type' | 'name' | 'description' | 'imageUrl',
+			field: 'name' | 'description' | 'imageUrl',
 			stationId: number,
 			newValue: string,
 		) => {
@@ -350,15 +338,24 @@ export default function EditAreaScreen() {
 						} as FileUploadPayload,
 						areaId: dbArea.id,
 					})
-					// The upload response is the object key, not a URL. Store the key
-					// so it never expires; the read endpoint signs it on fetch.
-					const objectKey = uploadResult.fileUrl
+					// Persist a displayable URL (the upload only returns an object key),
+					// matching how profile images are saved, and inject it into the
+					// areas cache so the new image appears without waiting for a refetch.
+					const imageUrl =
+						resolveImageUrl(uploadResult.fileUrl) ?? uploadResult.fileUrl
 					await areaUpdateMutationFn({
 						key: dbArea.key,
-						imageUrl: objectKey,
+						imageUrl,
 					} as Partial<AreaUpdatePayload>)
+					queryClient.setQueryData(
+						tanstackKeys.AREAS,
+						(old: AreaDbData[] | undefined) =>
+							old?.map((area) =>
+								area.key === dbArea.key ? { ...area, imageUrl } : area,
+							),
+					)
 					queryClient.invalidateQueries({ queryKey: tanstackKeys.AREAS })
-					setAreaFormState((prev) => ({ ...prev, imageUrl: objectKey }))
+					setAreaFormState((prev) => ({ ...prev, imageUrl }))
 				}
 			} else {
 				Burnt.alert({
@@ -402,47 +399,36 @@ export default function EditAreaScreen() {
 							<RectangularMedia
 								aspectRatio={16 / 9}
 								isFullWidth
-								ringColor={theme.colors.outline}
+								ringColor={colors.outlineVariant}
 								elevation={0}
-								borderRadius={theme.radius.card}
+								borderRadius={16}
 							>
 								{displayUri ? (
-									<Image
-										source={{ uri: displayUri }}
+									<AuthenticatedImage
+										uri={displayUri}
 										style={StyleSheet.absoluteFill}
-										resizeMode="cover"
+										contentFit="cover"
 										onError={(e) =>
 											console.log(
 												'Failed to load image from URI:',
 												displayUri,
-												e.nativeEvent.error,
+												e,
 											)
 										}
 									/>
 								) : null}
 								{isUploadingImage && (
 									<View
+										className="items-center justify-center gap-2"
 										style={[
 											StyleSheet.absoluteFill,
 											{
-												backgroundColor: theme.colors.surfaceRaised,
-												justifyContent: 'center',
-												alignItems: 'center',
-												gap: theme.space.sm,
+												backgroundColor: semantic.surfaceRaised,
 											},
 										]}
 									>
-										<ActivityIndicator
-											color={theme.colors.accent}
-											size="large"
-										/>
-										<Text
-											style={{
-												fontSize: theme.font.sm + 2,
-												fontWeight: theme.fontWeight.medium,
-												color: theme.colors.textPrimary,
-											}}
-										>
+										<ActivityIndicator color={colors.primary} size="large" />
+										<Text className="text-body-large font-medium text-on-background">
 											Uploading...
 										</Text>
 									</View>
@@ -451,12 +437,12 @@ export default function EditAreaScreen() {
 							<View
 								style={{
 									position: 'absolute',
-									bottom: theme.space.md,
-									left: theme.space.md,
+									bottom: 12,
+									left: 12,
 								}}
 							>
 								<Button
-									label="Remove"
+									label={t('common.remove')}
 									variant="secondary"
 									icon="trash-can-outline"
 									modifier={['small']}
@@ -473,12 +459,12 @@ export default function EditAreaScreen() {
 							<View
 								style={{
 									position: 'absolute',
-									bottom: theme.space.md,
-									right: theme.space.md,
+									bottom: 12,
+									right: 12,
 								}}
 							>
 								<Button
-									label="Change"
+									label={t('common.change')}
 									variant="secondary"
 									icon="image-edit-outline"
 									modifier={['small']}
@@ -495,7 +481,7 @@ export default function EditAreaScreen() {
 						</View>
 					) : (
 						<Button
-							label="Add area image"
+							label={t('areas.addAreaImage')}
 							variant="primary"
 							icon="image-plus"
 							modifier={['full', 'tall']}
@@ -503,7 +489,7 @@ export default function EditAreaScreen() {
 						/>
 					)}
 
-					<View style={{ marginVertical: theme.space.x2l }} />
+					<View className="my-6" />
 					<SectionTitle text="Edit Area" />
 					<EditableAreaInfoCard
 						friendlyName={areaFormState.friendlyName}
@@ -518,44 +504,21 @@ export default function EditAreaScreen() {
 						confirmingField={confirmingField}
 					/>
 					{apiOnly ? (
-						<View
-							style={{
-								flexDirection: 'row',
-								alignItems: 'center',
-								gap: theme.space.sm,
-								marginVertical: theme.space.sm,
-							}}
-						>
+						<View className="my-2 flex-row items-center gap-2">
 							<MaterialCommunityIcons
 								name="information-variant-circle-outline"
 								size={16}
-								color={theme.colors.textMuted}
+								color={semantic.textMuted}
 							/>
-							<Text
-								style={{
-									flex: 1,
-									color: theme.colors.textMuted,
-									fontSize: theme.font.xs,
-								}}
-							>
-								MQTT data is unavailable. Only API editable data is shown.
-								Ensure your Hydrolink is powered on and connected to the
-								network. Pull to refresh.
+							<Text className="flex-1 text-body-small text-outline">
+								{t('areas.liveEditDataUnavailable')}
 							</Text>
 						</View>
 					) : null}
 				</View>
 			)
 		},
-		[
-			dbArea,
-			areaFormState,
-			savedAreaValues,
-			confirmingField,
-			theme.colors,
-			theme.font,
-			theme.space,
-		],
+		[dbArea, areaFormState, savedAreaValues, confirmingField, colors, semantic],
 	)
 
 	// Station render item for DraggableFlatList
@@ -566,9 +529,7 @@ export default function EditAreaScreen() {
 			const manualOverride = manualOverrides(dbArea.key, station.id)
 			// The ESP always publishes the state of manual overrides
 			if (!manualOverride) return null
-			const isTypeChangePending = !!pendingStationTypeChange[station.id]
-			const isStationLoading =
-				isTypeChangePending || isStationActionPending(station.id)
+			const isStationLoading = isStationActionPending(station.id)
 			const localStateMatch = areaFormState.stations.find(
 				(s) => s.id === station.id,
 			)
@@ -581,8 +542,8 @@ export default function EditAreaScreen() {
 						the spacer scales and animates atomically with the card, removing
 						layout recalculation pops.
           */}
-					<View style={{ marginBottom: theme.space.lg }}>
-						<Card>
+					<View className="mb-4">
+						<Card padded={false} overflow="hidden">
 							<EditableStationCardItem
 								station={mergedStation}
 								initialName={station.name ?? undefined}
@@ -599,18 +560,12 @@ export default function EditAreaScreen() {
 									)
 									if (committed) {
 										Burnt.toast({
-											title:
-												field === 'type' ? 'Role updated' : 'Station updated',
+											title: 'Station updated',
 											preset: 'done',
 										})
 									}
 								}}
 								isMqttEditable={isAreaOnline}
-								newLeadingIcon={
-									localStateMatch
-										? STATION_TYPE_ICON[localStateMatch.type]
-										: undefined
-								}
 							/>
 						</Card>
 					</View>
@@ -622,10 +577,8 @@ export default function EditAreaScreen() {
 			isAreaOnline,
 			manualOverrides,
 			isStationActionPending,
-			pendingStationTypeChange,
 			handleStationDataChange,
 			setNewValueForStation,
-			theme.space.lg,
 			areaFormState.stations,
 			reorderEnabled,
 		],
@@ -633,39 +586,30 @@ export default function EditAreaScreen() {
 
 	// Loading
 	if (currentScreenState.matches('loading')) {
-		return <LoadingScreen label="Loading area..." />
+		return <LoadingScreen label={t('areas.loadingArea')} />
 	}
 
 	// Waiting on MQTT data, but DB data is available
 	if (currentScreenState.matches('requestMqttData')) {
 		if (!dbArea?.key) {
-			return <LoadingScreen label="Loading area..." />
+			return <LoadingScreen label={t('areas.loadingArea')} />
 		}
 
 		return (
-			<ScrollView
-				refreshControl={
-					<RefreshControl
-						refreshing={currentScreenState.matches('loading')}
-						onRefresh={() => send({ type: 'RETRY' })}
-						progressViewOffset={theme.space.xl}
-						colors={[theme.colors.accent]}
-					/>
-				}
-			>
-				<LoadingScreen label="Connecting to MQTT..." />
+			<ScrollView>
+				<LoadingScreen label={t('areas.connectingMqtt')} />
 			</ScrollView>
 		)
 	}
 
 	// Saving
 	if (currentScreenState.matches('saving')) {
-		return <LoadingScreen label="Saving changes..." />
+		return <LoadingScreen label={t('areas.savingChanges')} />
 	}
 
 	// Syncing device
 	if (currentScreenState.matches('syncingDevice')) {
-		return <LoadingScreen label="Syncing changes to device..." />
+		return <LoadingScreen label={t('areas.syncingChanges')} />
 	}
 
 	// Failure
@@ -677,18 +621,7 @@ export default function EditAreaScreen() {
 		if (error?.code === 'MQTT_ERROR') {
 			return (
 				<>
-					<ScrollView
-						refreshControl={
-							<RefreshControl
-								refreshing={currentScreenState.matches('loading')}
-								onRefresh={() => send({ type: 'RETRY' })}
-								progressViewOffset={theme.space.xl}
-								colors={[theme.colors.accent]}
-							/>
-						}
-					>
-						{renderApiEditableData(true)}
-					</ScrollView>
+					<ScrollView>{renderApiEditableData(true)}</ScrollView>
 				</>
 			)
 		}
@@ -697,7 +630,7 @@ export default function EditAreaScreen() {
 		return (
 			<StatusScreen
 				variant="network-error"
-				title="Something went wrong"
+				title={t('areas.somethingWentWrong')}
 				subtitle={error?.message ?? 'Please try again.'}
 				hint="Only local area features are available."
 				onRefresh={() => send({ type: 'RETRY' })}
@@ -711,8 +644,8 @@ export default function EditAreaScreen() {
 		return (
 			<StatusScreen
 				variant="missing-data"
-				title="No areas found"
-				subtitle="Try adding one."
+				title={t('areas.noAreasFound')}
+				subtitle={t('areas.tryAddingOne')}
 				hint="Only local area features are available."
 				onRefresh={() => send({ type: 'RETRY' })}
 				isRefreshing={false}
@@ -727,8 +660,8 @@ export default function EditAreaScreen() {
 			return (
 				<StatusScreen
 					variant="missing-data"
-					title="Area not found"
-					subtitle="The requested area couldn't be found."
+					title={t('areas.areaNotFound')}
+					subtitle={t('areas.areaNotFoundBody')}
 					hint="Only local area features are available."
 					onRefresh={() => send({ type: 'RETRY' })}
 					isRefreshing={false}
@@ -739,18 +672,7 @@ export default function EditAreaScreen() {
 		if (!isAreaOnline) {
 			return (
 				<>
-					<ScrollView
-						refreshControl={
-							<RefreshControl
-								refreshing={currentScreenState.matches('loading')}
-								onRefresh={() => send({ type: 'RETRY' })}
-								progressViewOffset={theme.space.xl}
-								colors={[theme.colors.accent]}
-							/>
-						}
-					>
-						{renderApiEditableData(true)}
-					</ScrollView>
+					<ScrollView>{renderApiEditableData(true)}</ScrollView>
 				</>
 			)
 		}
@@ -758,14 +680,7 @@ export default function EditAreaScreen() {
 		// Normal area UI
 		return (
 			<>
-				<View
-					style={{
-						gap: theme.space.sm,
-						marginVertical: theme.space.sm,
-						marginHorizontal: theme.space.md,
-						flex: 1,
-					}}
-				>
+				<View className="my-2 mx-3 flex-1 gap-2">
 					<DraggableFlatList
 						data={allStations}
 						keyExtractor={(item) => item.id.toString()}
@@ -774,21 +689,10 @@ export default function EditAreaScreen() {
 						ListHeaderComponent={
 							<>
 								{renderApiEditableData()}
-								<View style={{ marginVertical: theme.space.x2l }} />
-								<View
-									style={{
-										flexDirection: 'row',
-										alignItems: 'center',
-										justifyContent: 'space-between',
-										gap: theme.space.md,
-									}}
-								>
+								<View className="my-6" />
+								<View className="flex-row items-center justify-between gap-3">
 									<SectionTitle text="Edit stations" />
-									<View
-										style={{
-											transform: [{ translateY: -theme.space.md }],
-										}}
-									>
+									<View style={{ transform: [{ translateY: -12 }] }}>
 										<Button
 											variant="tertiary"
 											modifier={['small', 'outlined']}
@@ -802,46 +706,23 @@ export default function EditAreaScreen() {
 						}
 						ListFooterComponent={
 							<View
-								style={{
-									gap: theme.space.x2l,
-									paddingBottom: insets.bottom + theme.space.x3l,
-								}}
+								className="gap-6"
+								style={{ paddingBottom: insets.bottom + 32 }}
 							>
-								<View
-									style={{
-										flexDirection: 'row',
-										alignItems: 'center',
-										gap: theme.space.md,
-										paddingHorizontal: theme.space.sm,
-									}}
-								>
+								<View className="flex-row items-center gap-3 px-2">
 									<MaterialCommunityIcons
 										name="information-variant-circle-outline"
 										size={16}
-										color={theme.colors.textMuted}
+										color={semantic.textMuted}
 									/>
-									<Text
-										style={{
-											flex: 1,
-											color: theme.colors.textMuted,
-											fontSize: theme.font.sm,
-										}}
-									>
+									<Text className="flex-1 text-body-medium text-outline">
 										{reorderEnabled
 											? 'Hold and drag stations up or down to change their display order.'
-											: 'Station names and roles can be edited here. Pin numbers identify the physical outputs and cannot be changed.'}{' '}
+											: 'Station names can be edited here. Station roles and pin directions are fixed by the device model and cannot be changed.'}{' '}
 										There can only ever be one solenoid active at a time.
 									</Text>
 								</View>
 							</View>
-						}
-						refreshControl={
-							<RefreshControl
-								refreshing={currentScreenState.matches('loading')}
-								onRefresh={() => send({ type: 'RETRY' })}
-								progressViewOffset={theme.space.xl}
-								colors={[theme.colors.accent]}
-							/>
 						}
 						onDragEnd={
 							reorderEnabled

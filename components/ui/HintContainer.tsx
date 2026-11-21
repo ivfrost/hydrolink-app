@@ -1,8 +1,8 @@
-import { View, Text, StyleSheet } from 'react-native'
+import { Text, View } from 'react-native'
 
 import { MaterialIcons } from '@expo/vector-icons'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 
 type HintVariant = 'info' | 'warning' | 'error' | 'success'
 
@@ -12,13 +12,13 @@ interface HydroHintProps {
 }
 
 export default function HydroHint({ text, variant = 'info' }: HydroHintProps) {
-	const theme = useTheme()
+	const { semantic } = useMaterialTheme()
 
 	const variantColor: Record<HintVariant, string> = {
-		info: theme.colors.textMuted,
-		warning: theme.colors.warning,
-		error: theme.colors.fault,
-		success: theme.colors.online,
+		info: semantic.textMuted,
+		warning: semantic.warning,
+		error: semantic.fault,
+		success: semantic.online,
 	}
 
 	const variantIcon: Record<HintVariant, keyof typeof MaterialIcons.glyphMap> =
@@ -31,30 +31,12 @@ export default function HydroHint({ text, variant = 'info' }: HydroHintProps) {
 
 	const color = variantColor[variant]
 
-	const styles = StyleSheet.create({
-		container: {
-			flexDirection: 'row',
-			alignItems: 'center',
-			marginTop: theme.space.md,
-			marginLeft: theme.space.xs,
-			gap: theme.space.xs,
-		},
-		text: {
-			fontSize: theme.font.xs,
-			fontWeight: theme.fontWeight.medium,
-			color,
-			flex: 1,
-		},
-	})
-
 	return (
-		<View style={styles.container}>
-			<MaterialIcons
-				name={variantIcon[variant]}
-				size={theme.space.iconSizeSm}
-				color={color}
-			/>
-			<Text style={styles.text}>{text}</Text>
+		<View className="ml-1 mt-3 flex-row items-center gap-1">
+			<MaterialIcons name={variantIcon[variant]} size={14} color={color} />
+			<Text className="flex-1 text-label-medium font-medium" style={{ color }}>
+				{text}
+			</Text>
 		</View>
 	)
 }

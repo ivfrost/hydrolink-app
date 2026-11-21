@@ -9,7 +9,6 @@ import { AppError } from '@/types/api'
 import { AreaDbData, AreaUpdatePayload } from '@/types/area'
 
 const fieldToContextKey = {
-	type: 'pendingStationTypeChange',
 	name: 'pendingStationNameChange',
 	description: 'pendingStationDescriptionChange',
 	imageUrl: 'pendingStationImageUrlChange',
@@ -27,7 +26,6 @@ export const currentScreenMachine = setup({
 			areas: AreaDbData[] | undefined
 			error: AppError | null
 			pendingSave: Partial<AreaUpdatePayload> | null
-			pendingStationTypeChange: Record<number, string | undefined>
 			pendingStationNameChange: Record<number, string | undefined>
 			pendingStationDescriptionChange: Record<number, string | undefined>
 			pendingStationImageUrlChange: Record<number, string | undefined>
@@ -43,7 +41,7 @@ export const currentScreenMachine = setup({
 			// context and then to the MQTT context.
 			| {
 					type: 'SET_STATION_FIELD'
-					field: 'type' | 'name' | 'description' | 'imageUrl'
+					field: 'name' | 'description' | 'imageUrl'
 					stationId: number
 					newValue: string
 			  }
@@ -51,7 +49,7 @@ export const currentScreenMachine = setup({
 			// clear pending changes from the state machine context.
 			| {
 					type: 'STATION_STATUS_UPDATE'
-					field: 'type' | 'name' | 'description' | 'imageUrl'
+					field: 'name' | 'description' | 'imageUrl'
 					stationId: number
 					newValue: string
 			  }
@@ -115,7 +113,6 @@ export const currentScreenMachine = setup({
 		areas: undefined,
 		error: null,
 		pendingSave: null,
-		pendingStationTypeChange: {},
 		pendingStationNameChange: {},
 		pendingStationDescriptionChange: {},
 		pendingStationImageUrlChange: {},
@@ -286,7 +283,6 @@ export const currentScreenMachine = setup({
 			always: {
 				target: 'ready',
 				guard: ({ context }) =>
-					Object.keys(context.pendingStationTypeChange).length === 0 &&
 					Object.keys(context.pendingStationNameChange).length === 0 &&
 					Object.keys(context.pendingStationDescriptionChange).length === 0 &&
 					Object.keys(context.pendingStationImageUrlChange).length === 0,

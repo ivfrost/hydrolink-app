@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, RefreshControl, Text, View } from 'react-native'
+import { ActivityIndicator, Text, View } from 'react-native'
 
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { useLinkAreaSheet } from '@/components/areas/LinkAreaSheetProvider'
 import AreaCard, { AreaCardProps } from '@/components/dashboard/AreaCard'
 import DashboardHeader from '@/components/dashboard/DashboardHeader'
 import ScrollView from '@/components/layout/ScrollView'
 import StatusScreen from '@/components/status/StatusScreen'
 import SectionTitle from '@/components/ui/SectionTitle'
 import { tanstackKeys } from '@/constants'
-import { useTheme } from '@/context/ThemeContext'
-import '@/global.css'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 import { t } from '@/i18n'
 import { areasQueryFn } from '@/queries/areas'
@@ -71,8 +71,8 @@ function resolveWindowStart(
 
 export default function DashboardTabScreen() {
 	const queryClient = useQueryClient()
-	const theme = useTheme()
-	const [weatherRefreshKey, setWeatherRefreshKey] = useState(0)
+	const { colors, semantic } = useMaterialTheme()
+	const { open: openLinkArea } = useLinkAreaSheet()
 	const [currentTime, setCurrentTime] = useState<number | null>(null)
 	const { isRefreshing, refresh } = usePullToRefresh()
 
@@ -184,7 +184,6 @@ export default function DashboardTabScreen() {
 			await queryClient.invalidateQueries({ queryKey: ['schedules'] })
 			// Name of the user might have changed, so refresh profile as well
 			await queryClient.invalidateQueries({ queryKey: ['profile'] })
-			setWeatherRefreshKey((key) => key + 1)
 		}).catch((error) => {
 			console.error('Error refreshing areas:', error)
 		})
@@ -192,17 +191,10 @@ export default function DashboardTabScreen() {
 	// --- Loading state ---
 	if (areasPending || profilePending) {
 		return (
-			<View
-				style={{
-					flex: 1,
-					justifyContent: 'center',
-					alignItems: 'center',
-					gap: theme.space.md,
-				}}
-			>
-				<ActivityIndicator size="large" color={theme.colors.accent} />
-				<Text style={{ color: theme.colors.textSecondary }}>
-					Loading dashboard…
+			<View className="flex-1 items-center justify-center gap-3">
+				<ActivityIndicator size="large" color={colors.primary} />
+				<Text className="text-body-medium text-on-surface-variant">
+					{t('dashboard.loading')}
 				</Text>
 			</View>
 		)
@@ -223,9 +215,9 @@ export default function DashboardTabScreen() {
 		return (
 			<StatusScreen
 				variant="network-error"
-				title="Dashboard Unavailable"
-				subtitle="We couldn't load your dashboard. Check your connection and try again."
-				hint="Only local area features area available."
+				title={t('dashboard.unavailableTitle')}
+				subtitle={t('dashboard.unavailableSubtitle')}
+				hint={t('dashboard.unavailableHint')}
 				onRefresh={onRefresh}
 				isRefreshing={isRefreshing}
 			/>
@@ -236,44 +228,45 @@ export default function DashboardTabScreen() {
 		return (
 			<StatusScreen
 				variant="missing-data"
-				title="Dashboard Data Unavailable"
-				subtitle="Some dashboard data couldn't be loaded."
-				hint="Only the local areas feature is available."
+				title={t('dashboard.dataUnavailableTitle')}
+				subtitle={t('dashboard.dataUnavailableSubtitle')}
+				hint={t('dashboard.dataUnavailableHint')}
 				onRefresh={onRefresh}
 				isRefreshing={isRefreshing}
 			/>
 		)
 	}
 
+	if (areas.length === 0) {
+		return (
+			<StatusScreen
+				icon="map-marker-off-outline"
+				title={t('dashboard.emptyTitle')}
+				customContent={
+					<Text className="text-center text-body-large text-on-surface-variant">
+						{t('dashboard.emptyBody')}
+					</Text>
+				}
+				buttonLabel={t('areas.linkArea')}
+				buttonIcon={
+					<MaterialCommunityIcons
+						name="link-plus"
+						size={22}
+						color={semantic.buttonPrimaryText}
+					/>
+				}
+				onButtonPress={openLinkArea}
+			/>
+		)
+	}
+
 	return (
-		<ScrollView
-			refreshControl={
-				<RefreshControl
-					refreshing={isRefreshing}
-					onRefresh={onRefresh}
-					progressViewOffset={20}
-					colors={[theme.colors.accent]}
-				/>
-			}
-		>
-			<View
-				style={{
-					borderRadius: theme.radius.viewOverImage,
-					overflow: 'hidden',
-				}}
-			>
-				<DashboardHeader
-					name={profile.fullName.split(' ')[0]}
-					weatherRefreshKey={weatherRefreshKey}
-				/>
+		<ScrollView tabScreen>
+			<View className="overflow-hidden rounded-md3-lg">
+				<DashboardHeader name={profile.fullName.split(' ')[0]} />
 			</View>
 
-			<View
-				style={{
-					flexDirection: 'row',
-					gap: theme.space.sm,
-				}}
-			>
+			<View className="flex-row gap-4">
 				{[
 					{
 						label: t('dashboard.areas'),
@@ -288,48 +281,20 @@ export default function DashboardTabScreen() {
 				].map((stat) => (
 					<View
 						key={stat.label}
-						style={{
-							flex: 1,
-							backgroundColor: theme.colors.surfaceRaised,
-							borderRadius: theme.radius.boxInCard,
-							paddingHorizontal: theme.space.lg,
-							paddingVertical: theme.space.md,
-							flexDirection: 'row',
-							alignItems: 'center',
-							gap: theme.space.sm,
-						}}
+						className="flex-1 flex-row items-center gap-2 rounded-md3-sm bg-surface-container-lowest p-4 dark:bg-surface-container"
 					>
-						<View
-							style={{
-								alignItems: 'center',
-								height: theme.space.x4l,
-								justifyContent: 'center',
-								width: theme.space.x4l,
-							}}
-						>
+						<View className="h-10 w-10 items-center justify-center">
 							<MaterialCommunityIcons
 								name={stat.icon}
-								size={theme.space.iconSize}
-								color={theme.colors.accent}
+								size={22}
+								color={colors.primary}
 							/>
 						</View>
-						<View style={{ flex: 1 }}>
-							<Text
-								style={{
-									color: theme.colors.textPrimary,
-									fontSize: theme.font.lg,
-									fontWeight: theme.fontWeight.semibold,
-								}}
-							>
+						<View className="flex-1">
+							<Text className="text-headline-small font-medium text-on-background">
 								{stat.value}
 							</Text>
-							<Text
-								style={{
-									color: theme.colors.textSecondary,
-									fontSize: theme.font.xs,
-									marginTop: theme.space.x3s,
-								}}
-							>
+							<Text className="mt-1 text-body-small text-on-surface-variant">
 								{stat.label}
 							</Text>
 						</View>
@@ -338,37 +303,25 @@ export default function DashboardTabScreen() {
 			</View>
 
 			<View>
-				<View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+				<View className="flex-row justify-between">
 					<SectionTitle text={t('dashboard.activeNow')} />
 				</View>
 				{activeAreaData.length > 0 ? (
 					<AreaCard areaData={activeAreaData} />
 				) : (
-					<Text
-						style={{
-							color: theme.colors.textSecondary,
-							fontSize: theme.font.sm,
-							paddingVertical: theme.space.md,
-						}}
-					>
+					<Text className="py-3 text-body-medium text-on-surface-variant">
 						{t('dashboard.noRunningStations')}
 					</Text>
 				)}
 			</View>
 			<View>
-				<View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+				<View className="flex-row justify-between">
 					<SectionTitle text={t('dashboard.incoming')} />
 				</View>
 				{incomingAreaData.length > 0 ? (
 					<AreaCard areaData={incomingAreaData} />
 				) : (
-					<Text
-						style={{
-							color: theme.colors.textSecondary,
-							fontSize: theme.font.sm,
-							paddingVertical: theme.space.md,
-						}}
-					>
+					<Text className="py-3 text-body-medium text-on-surface-variant">
 						{t('dashboard.noUpcomingStations')}
 					</Text>
 				)}

@@ -1,11 +1,5 @@
 import { useEffect, useState } from 'react'
-import {
-	ActivityIndicator,
-	Platform,
-	RefreshControl,
-	Text,
-	View,
-} from 'react-native'
+import { ActivityIndicator, Platform, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -22,7 +16,7 @@ import StatusScreen from '@/components/status/StatusScreen'
 import SectionTitle from '@/components/ui/SectionTitle'
 import SimpleCardItem from '@/components/ui/SimpleRowCard'
 import { tanstackKeys } from '@/constants'
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 import { t } from '@/i18n'
 import { profileUpdateFn } from '@/mutations/profile'
@@ -37,7 +31,7 @@ type ErrorState = Partial<Record<keyof ProfileUpdatePayload, string>>
 
 export default function ProfileScreen() {
 	const queryClient = useQueryClient()
-	const theme = useTheme()
+	const { colors } = useMaterialTheme()
 	const router = useRouter()
 	const { isRefreshing, refresh } = usePullToRefresh()
 	const insets = useSafeAreaInsets()
@@ -439,16 +433,9 @@ export default function ProfileScreen() {
 	// Loading state while fetching the profile data
 	if (loadProfilePending) {
 		return (
-			<View
-				style={{
-					flex: 1,
-					justifyContent: 'center',
-					alignItems: 'center',
-					gap: theme.space.md,
-				}}
-			>
-				<ActivityIndicator size="large" color={theme.colors.accent} />
-				<Text style={{ color: theme.colors.textSecondary }}>
+			<View className="flex-1 items-center justify-center gap-3">
+				<ActivityIndicator size="large" color={colors.primary} />
+				<Text className="text-body-medium text-on-surface-variant">
 					Loading profile…
 				</Text>
 			</View>
@@ -487,16 +474,8 @@ export default function ProfileScreen() {
 		<>
 			<KeyboardAwareScrollView
 				extraStyles={{
-					paddingTop: theme.space.lg,
+					paddingTop: 16,
 				}}
-				refreshControl={
-					<RefreshControl
-						refreshing={isRefreshing}
-						onRefresh={onRefresh}
-						progressViewOffset={theme.space.x2l}
-						colors={[theme.colors.accent]}
-					/>
-				}
 			>
 				<ProfileHeader
 					fullName={profile.fullName}
@@ -506,14 +485,14 @@ export default function ProfileScreen() {
 				/>
 
 				{isUploadingImage && (
-					<View style={{ alignItems: 'center', marginTop: theme.space.sm }}>
-						<Text style={{ color: theme.colors.textSecondary }}>
+					<View className="mt-2 items-center">
+						<Text className="text-body-medium text-on-surface-variant">
 							Uploading image...
 						</Text>
 					</View>
 				)}
 
-				<View style={{ gap: theme.space.x2l }}>
+				<View className="gap-6">
 					<View>
 						<SectionTitle text={t('profile.profile')} />
 						<EditableProfileInfoCard
@@ -536,7 +515,7 @@ export default function ProfileScreen() {
 
 					<View>
 						<SectionTitle text={t('profile.account')} />
-						<Card>
+						<Card padded={false} overflow="hidden">
 							<SimpleCardItem
 								label="Change email"
 								icon="email-outline"

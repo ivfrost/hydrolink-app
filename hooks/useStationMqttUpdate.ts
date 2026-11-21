@@ -40,7 +40,7 @@ export default function useStationMqttUpdate(
 	const setNewValueForStation = useCallback(
 		async (
 			stationId: number,
-			field: 'type' | 'name' | 'description' | 'imageUrl',
+			field: 'name' | 'description' | 'imageUrl',
 			newValue: string,
 		): Promise<boolean> => {
 			const currentValue = allStations?.find((s) => s.id === stationId)?.[
@@ -55,14 +55,9 @@ export default function useStationMqttUpdate(
 					: `Set${field[0].toUpperCase()}${field.slice(1)}`
 			try {
 				await sendDeviceCommand(areaKey, {
-					action: action as
-						| 'SetType'
-						| 'SetName'
-						| 'SetDescription'
-						| 'SetImage',
+					action: action as 'SetName' | 'SetDescription' | 'SetImage',
 					stationId,
 					cause: 'Manual',
-					...(field === 'type' ? { type: newValue } : {}),
 					...(field === 'name' ? { name: newValue } : {}),
 					...(field === 'description' ? { description: newValue } : {}),
 					...(field === 'imageUrl' ? { imageUrl: newValue } : {}),

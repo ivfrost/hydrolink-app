@@ -9,23 +9,30 @@ import OnboardTextWrapper from '@/components/onboard/OnboardTextWrapper'
 import Button from '@/components/ui/Button'
 import Subtitle from '@/components/ui/Subtitle'
 import Title from '@/components/ui/Title'
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 
 export default function AreaQRScan() {
 	const [permission, requestPermission] = useCameraPermissions()
 	const router = useRouter()
-	const theme = useTheme()
+	const { colors } = useMaterialTheme()
 	const origin = useLocalSearchParams<{ from?: string }>().from
 
-	// Get back to the origin screen with the scanned code as a query param
-	const handleScan = (code: string) => {
+	// Get back to the origin screen with the scanned code as a query param.
+	// The wizard's QR is a hydrolink:// deep link; extract the code from it so
+	// scanning with the in-app camera also works.
+	const handleScan = (raw: string) => {
+		let code = raw.trim()
+		const match = code.match(/[?&]scanned=([^&]+)/)
+		if (code.startsWith('hydrolink://') && match) {
+			code = decodeURIComponent(match[1])
+		}
 		router.dismissTo({
 			pathname:
 				origin === 'onboarding'
 					? '/onboarding/onboarding4'
-					: origin === 'areas'
-						? '/(tabs)/areas'
+					: origin === 'schedules'
+						? '/(tabs)/(schedules)'
 						: '/(tabs)/areas',
 			params: { scanned: code },
 		})
@@ -34,14 +41,8 @@ export default function AreaQRScan() {
 	if (!permission?.granted) {
 		return (
 			<OnboardContainer>
-				<View
-					style={{
-						justifyContent: 'center',
-						alignItems: 'center',
-						gap: theme.space.xl,
-					}}
-				>
-					<QrCodeIllustration height={240} color={theme.colors.accent} />
+				<View className="items-center justify-center gap-5">
+					<QrCodeIllustration height={240} color={colors.primary} />
 					<OnboardTextWrapper>
 						<Title text={t('areas.cameraAccessNeeded')} />
 						<Subtitle text={t('areas.cameraScanHint')} />

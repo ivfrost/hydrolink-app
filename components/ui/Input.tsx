@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Animated, TextInput, TextInputProps, View } from 'react-native'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 
 export interface InputProps extends TextInputProps {
 	label: string
@@ -16,7 +16,7 @@ export default function Input({
 	style,
 	...props
 }: InputProps) {
-	const theme = useTheme()
+	const { colors, mode } = useMaterialTheme()
 	const isTall = modifier?.includes('tall') ?? false
 	const [focused, setFocused] = useState(false)
 
@@ -26,7 +26,7 @@ export default function Input({
 		(toValue: number) => {
 			Animated.timing(labelAnim, {
 				toValue,
-				duration: theme.duration.fast,
+				duration: 150,
 				useNativeDriver: false,
 			}).start()
 		},
@@ -55,7 +55,7 @@ export default function Input({
 
 	const labelTop = labelAnim.interpolate({
 		inputRange: [0, 1],
-		outputRange: [14, -10],
+		outputRange: [16, -10],
 	})
 
 	const labelSize = labelAnim.interpolate({
@@ -63,38 +63,38 @@ export default function Input({
 		outputRange: [16, 12],
 	})
 
-	const labelColor = focused ? theme.colors.accent : theme.colors.textMuted
+	const labelColor = focused ? colors.primary : colors.outline
 
 	// Only render the hint/placeholder once the label has floated up, so the
 	// two never overlap while the label sits inside the field.
 	const showPlaceholder = focused || !!props.value
 
 	return (
-		<View style={{ width: '100%' }}>
+		<View className="w-full">
 			<View
 				style={{
 					borderWidth: 1.5,
-					borderColor: focused ? theme.colors.accent : theme.colors.outline,
-					borderRadius: theme.radius.input,
-					paddingHorizontal: theme.space.lg,
-					paddingVertical: isTall ? 0 : theme.space.lg,
-					...(isTall
-						? {
-								height: theme.space.tallButtonSize,
-								justifyContent: 'center' as const,
-							}
-						: {}),
+					borderColor: focused ? colors.primary : colors.outlineVariant,
+					borderRadius: 8,
+					paddingHorizontal: 16,
+					height: isTall ? 62 : 56,
+					justifyContent: 'center',
 				}}
 			>
 				<Animated.Text
 					style={{
 						position: 'absolute',
-						left: theme.space.lg,
+						left: 16,
 						top: labelTop,
 						fontSize: labelSize,
+						letterSpacing: 0.4,
 						color: labelColor,
-						backgroundColor: labelBackground ?? theme.colors.surfaceRaised,
-						paddingHorizontal: theme.space.x2s,
+						backgroundColor:
+							labelBackground ??
+							(mode === 'dark'
+								? colors.surfaceContainer
+								: colors.surfaceContainerLowest),
+						paddingHorizontal: 4,
 					}}
 				>
 					{label}
@@ -105,9 +105,14 @@ export default function Input({
 					onBlur={handleBlur}
 					style={[
 						{
-							fontSize: theme.font.base,
-							color: theme.colors.textPrimary,
+							// MD3 body-large size/tracking. Font padding is dropped so
+							// the glyphs center inside the fixed-height field.
+							fontSize: 16,
+							letterSpacing: 0.5,
+							color: colors.onBackground,
 							padding: 0,
+							includeFontPadding: false,
+							textAlignVertical: 'center',
 						},
 						style,
 					]}

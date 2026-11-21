@@ -1,8 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { AreaAction } from '@/types/card'
 import {
 	formatRelativeFromEpochStr,
@@ -27,38 +27,19 @@ export interface AreaCardProps {
 }
 
 export default function AreaCard({ areaData, actions }: AreaCardProps) {
-	const theme = useTheme()
-
-	const styles = StyleSheet.create({
-		timeBadge: {
-			flexDirection: 'row',
-			alignItems: 'center',
-			gap: theme.space.xs,
-			paddingHorizontal: theme.space.sm,
-			paddingVertical: theme.space.x2s,
-			borderRadius: theme.radius.pill,
-		},
-		timeBadgeText: {
-			fontSize: theme.font.xs,
-			fontWeight: theme.fontWeight.semibold,
-		},
-	})
+	const { semantic } = useMaterialTheme()
 
 	return (
-		<Card flexDirection="column" elevation={0}>
+		<Card flexDirection="column" elevation={0} padded={false} overflow="hidden">
 			{areaData.map((area: AreaItem, idx: number) => {
 				const station = area.activeStation
 				const incoming = isRelativeTimeInFuture(station.time)
-				const accentColor = !incoming
-					? theme.colors.online
-					: theme.colors.warning
-				const badgeBg = !incoming
-					? theme.colors.onlineBg
-					: theme.colors.warningBg
+				const accentColor = incoming ? semantic.warning : semantic.online
+				const badgeBg = incoming ? semantic.warningBg : semantic.onlineBg
 
-				const iconName: keyof typeof MaterialCommunityIcons.glyphMap = !incoming
-					? 'valve'
-					: 'valve-closed'
+				const iconName: keyof typeof MaterialCommunityIcons.glyphMap = incoming
+					? 'valve-closed'
+					: 'valve'
 
 				if (!station) return null
 
@@ -77,7 +58,10 @@ export default function AreaCard({ areaData, actions }: AreaCardProps) {
 								: undefined
 						}
 						rightElement={
-							<View style={[styles.timeBadge, { backgroundColor: badgeBg }]}>
+							<View
+								className="flex-row items-center gap-1 rounded-md3-full px-2 py-1"
+								style={{ backgroundColor: badgeBg }}
+							>
 								{!incoming ? (
 									<View
 										style={{
@@ -94,7 +78,10 @@ export default function AreaCard({ areaData, actions }: AreaCardProps) {
 										color={accentColor}
 									/>
 								)}
-								<Text style={[styles.timeBadgeText, { color: accentColor }]}>
+								<Text
+									className="text-label-medium font-medium"
+									style={{ color: accentColor }}
+								>
 									{formatRelativeFromEpochStr(station.time)}
 								</Text>
 							</View>

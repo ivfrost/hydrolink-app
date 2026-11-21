@@ -1,27 +1,30 @@
 import { Stack } from 'expo-router'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
+import { t } from '@/i18n'
 
 export default function SchedulesLayout() {
-	const theme = useTheme()
+	const { colors } = useMaterialTheme()
 
 	return (
 		<Stack
 			screenOptions={{
-				headerTintColor: theme.colors.textPrimary,
+				headerTintColor: colors.onBackground,
 			}}
 		>
 			<Stack.Screen
 				name="schedules/new"
-				options={{
+				options={({ route }) => ({
 					headerShown: true,
 					headerShadowVisible: false,
 					animation: 'slide_from_bottom',
-					headerTitle: 'New Schedule',
+					headerTitle: (route.params as { editDate?: string })?.editDate
+						? t('schedules.editScheduleTitle')
+						: t('schedules.newScheduleTitle'),
 					headerTransparent: true,
-					contentStyle: { backgroundColor: theme.colors.surface },
+					contentStyle: { backgroundColor: colors.background },
 					headerStyle: { backgroundColor: 'transparent' },
-				}}
+				})}
 			/>
 		</Stack>
 	)

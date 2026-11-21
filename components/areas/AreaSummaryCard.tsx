@@ -2,7 +2,7 @@ import { Text, View } from 'react-native'
 
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 import { formatRelativeFromEpochStr } from '@/utils/formatRelativeTime'
 
@@ -24,7 +24,7 @@ export default function AreaSummaryCard({
 	unclassifiedCount,
 	lastUpdatedStr,
 }: AreaSummaryCardProps) {
-	const theme = useTheme()
+	const { colors } = useMaterialTheme()
 
 	const stats: {
 		label: string
@@ -37,73 +37,52 @@ export default function AreaSummaryCard({
 			label: t('common.total'),
 			value: solenoidCount + fertilizerCount + sensorCount + unclassifiedCount,
 			icon: 'chart-box',
-			color: theme.colors.accent,
-			bg: theme.colors.accentTint,
+			color: colors.primary,
+			bg: colors.primaryContainer,
 		},
 		{
 			label: t('common.solenoids'),
 			value: solenoidCount,
 			icon: 'valve',
-			color: theme.colors.accent,
-			bg: theme.colors.accentTint,
+			color: colors.primary,
+			bg: colors.primaryContainer,
 		},
 		{
 			label: t('common.fertilizers'),
 			value: fertilizerCount,
 			icon: 'sprout',
-			color: theme.colors.accent,
-			bg: theme.colors.accentTint,
+			color: colors.primary,
+			bg: colors.primaryContainer,
 		},
 		{
 			label: t('common.sensors'),
 			value: sensorCount,
 			icon: 'thermometer-lines',
-			color: theme.colors.accent,
-			bg: theme.colors.accentTint,
+			color: colors.primary,
+			bg: colors.primaryContainer,
 		},
 		{
 			label: t('common.unknown'),
 			value: unclassifiedCount,
 			icon: 'help-circle',
-			color: theme.colors.accent,
-			bg: theme.colors.accentTint,
+			color: colors.primary,
+			bg: colors.primaryContainer,
 		},
 	]
 
 	return (
 		<>
 			<Card flexDirection="column" elevation={0}>
-				<View
-					style={{
-						flexDirection: 'row',
-						flexWrap: 'wrap',
-						gap: theme.space.xl,
-						paddingVertical: theme.space.xl,
-						paddingHorizontal: theme.space.xl,
-						justifyContent: 'flex-start',
-						width: '100%',
-					}}
-				>
+				<View className="w-full flex-row flex-wrap justify-start gap-5 p-4">
 					{stats.map((stat) => (
 						<View
 							key={stat.label}
-							style={{
-								alignItems: 'center',
-								flexDirection: 'row',
-								flexBasis: '45%',
-								paddingVertical: theme.space.x2s,
-								gap: theme.space.sm,
-							}}
+							className="flex-row items-center gap-2 py-1"
+							style={{ flexBasis: '45%' }}
 						>
 							<View
-								style={{
-									width: theme.space.x3l,
-									height: theme.space.x3l,
-									borderRadius: theme.radius.headingIcon,
-									backgroundColor: stat.bg,
-									justifyContent: 'center',
-									alignItems: 'center',
-								}}
+								className="h-8 w-8 items-center justify-center rounded-md3-md"
+								style={{ backgroundColor: stat.bg }}
 							>
 								<MaterialCommunityIcons
 									name={stat.icon}
@@ -111,28 +90,11 @@ export default function AreaSummaryCard({
 									color={stat.color}
 								/>
 							</View>
-							<View
-								style={{
-									alignItems: 'center',
-									gap: theme.space.x2s,
-									flexDirection: 'row',
-								}}
-							>
-								<Text
-									style={{
-										color: theme.colors.textPrimary,
-										fontSize: theme.font.base,
-										fontWeight: theme.fontWeight.medium,
-									}}
-								>
+							<View className="flex-row items-center gap-1">
+								<Text className="text-body-large font-medium text-on-background">
 									{stat.value}
 								</Text>
-								<Text
-									style={{
-										color: theme.colors.textMuted,
-										fontSize: theme.font.sm,
-									}}
-								>
+								<Text className="text-body-medium text-outline">
 									{stat.label}
 								</Text>
 							</View>

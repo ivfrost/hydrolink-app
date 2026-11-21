@@ -1,8 +1,6 @@
 import React, { useEffect, useReducer, useState } from 'react'
 import { Text, View } from 'react-native'
 
-import { useTheme } from '@/context/ThemeContext'
-
 import { Picker } from './Picker'
 
 export interface DurationControlProps {
@@ -24,7 +22,6 @@ export const DurationControl = React.memo(
 		onDurationChange,
 		disabled = false,
 	}: DurationControlProps) {
-		const theme = useTheme()
 		const [minutes, setMinutes] = useState(15)
 
 		// Forces a re-render once per second while counting down. remainingMs
@@ -58,13 +55,8 @@ export const DurationControl = React.memo(
 		if (endTimestamp && remainingMs > 0) {
 			const totalSeconds = Math.floor(remainingMs / 1000)
 			return (
-				<View style={{ justifyContent: 'center' }}>
-					<Text
-						style={{
-							fontWeight: theme.fontWeight.semibold,
-							color: theme.colors.textPrimary,
-						}}
-					>
+				<View className="justify-center">
+					<Text className="text-label-large font-medium text-on-background">
 						{Math.floor(totalSeconds / 60)}:
 						{(totalSeconds % 60).toString().padStart(2, '0')} remaining
 					</Text>

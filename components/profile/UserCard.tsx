@@ -1,15 +1,8 @@
-import {
-	Pressable,
-	StyleProp,
-	StyleSheet,
-	Text,
-	View,
-	ViewStyle,
-} from 'react-native'
+import { Pressable, StyleProp, Text, View, ViewStyle } from 'react-native'
 
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 
 import { UserAvatar } from '../ui/UserAvatar'
 
@@ -30,45 +23,32 @@ export function UserCard({
 	extraStyles,
 	onPress,
 }: UserCardProps) {
-	const theme = useTheme()
-	const styles = StyleSheet.create({
-		card: {
-			flexDirection: 'row',
-			alignItems: 'center',
-			backgroundColor: theme.colors.surfaceRaised,
-			borderRadius: theme.radius.card,
-			padding: theme.space.xl,
-			gap: theme.space.lg,
-			elevation: 0,
-		},
-		info: {
-			flex: 1,
-		},
-		name: {
-			fontSize: theme.font.md,
-			fontWeight: theme.fontWeight.semibold,
-			color: theme.colors.textPrimary,
-		},
-		email: {
-			fontSize: theme.font.sm,
-			fontWeight: theme.fontWeight.regular,
-			color: theme.colors.textSecondary,
-			marginTop: theme.space.x3s,
-		},
-	})
+	const { colors, mode, rippleColor } = useMaterialTheme()
+	const raisedBackground =
+		mode === 'dark' ? colors.surfaceContainer : colors.surfaceContainerLowest
 
 	return (
-		<Pressable style={[styles.card, extraStyles]} onPress={onPress}>
+		<Pressable
+			className="flex-row items-center gap-4 overflow-hidden rounded-md3-lg p-4"
+			style={[{ backgroundColor: raisedBackground, elevation: 0 }, extraStyles]}
+			onPress={onPress}
+			android_ripple={onPress ? { color: rippleColor } : undefined}
+			unstable_pressDelay={onPress ? 80 : undefined}
+		>
 			<UserAvatar imageUrl={imageUrl} seed={email} size={avatarSize} />
-			<View style={styles.info}>
-				<Text style={styles.name}>{name}</Text>
-				<Text style={styles.email}>{email}</Text>
+			<View className="flex-1">
+				<Text className="text-title-medium font-medium text-on-background">
+					{name}
+				</Text>
+				<Text className="mt-1 text-body-medium text-on-surface-variant">
+					{email}
+				</Text>
 			</View>
 			{onPress ? (
 				<MaterialCommunityIcons
 					name="chevron-right"
-					size={theme.space.iconSize}
-					color={theme.colors.textMuted}
+					size={22}
+					color={colors.outline}
 				/>
 			) : null}
 		</Pressable>

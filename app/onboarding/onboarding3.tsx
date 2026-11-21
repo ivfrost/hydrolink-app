@@ -10,11 +10,11 @@ import OnboardTextWrapper from '@/components/onboard/OnboardTextWrapper'
 import Button from '@/components/ui/Button'
 import Subtitle from '@/components/ui/Subtitle'
 import Title from '@/components/ui/Title'
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 
 export default function OnboardingStep3() {
-	const theme = useTheme()
+	const { semantic } = useMaterialTheme()
 	const router = useRouter()
 	const { recoveryCodes } = useLocalSearchParams()
 	const codes: string[] = recoveryCodes
@@ -90,26 +90,14 @@ export default function OnboardingStep3() {
 
 	return (
 		<OnboardContainer>
-			<View
-				style={{
-					justifyContent: 'space-evenly',
-					alignItems: 'center',
-					gap: theme.space.lg,
-					paddingVertical: theme.space.x3l,
-					flex: 1,
-					width: '100%',
-				}}
-			>
+			<View className="w-full flex-1 items-center justify-evenly gap-4 py-8">
 				<OnboardTextWrapper>
 					<Title text={t('onboarding.saveRecoveryCodesTitle')} />
 					<Subtitle>
 						These{' '}
 						<Text
-							style={{
-								fontVariant: ['small-caps'],
-								color: theme.colors.textPrimary,
-								fontWeight: theme.fontWeight.medium,
-							}}
+							className="font-medium text-on-background"
+							style={{ fontVariant: ['small-caps'] }}
 						>
 							Recovery Codes
 						</Text>{' '}
@@ -118,13 +106,8 @@ export default function OnboardingStep3() {
 					</Subtitle>
 				</OnboardTextWrapper>
 				<View
-					style={{
-						backgroundColor: theme.colors.surfaceRaised,
-						borderRadius: theme.radius.card,
-						gap: theme.space.md,
-						padding: theme.space.lg,
-						width: '100%',
-					}}
+					className="w-full gap-3 rounded-md3-lg p-4"
+					style={{ backgroundColor: semantic.surfaceRaised }}
 				>
 					{codes.map((code, idx) => {
 						// Break into 4-char chunks
@@ -132,17 +115,13 @@ export default function OnboardingStep3() {
 						return (
 							<View
 								key={idx}
-								style={{
-									padding: theme.space.sm,
-									backgroundColor: theme.colors.surfaceSunken,
-									borderRadius: theme.radius.boxInCard,
-									alignItems: 'center',
-								}}
+								className="items-center rounded-md3-sm p-2"
+								style={{ backgroundColor: semantic.surfaceSunken }}
 							>
 								<Text
+									className="text-body-large"
 									style={{
 										fontFamily: 'monospace',
-										fontSize: theme.font.base,
 										letterSpacing: 2,
 									}}
 								>
@@ -158,8 +137,8 @@ export default function OnboardingStep3() {
 						icon={
 							<MaterialIcons
 								name="download"
-								size={theme.space.iconSize}
-								color={theme.colors.buttonPrimaryText}
+								size={22}
+								color={semantic.buttonPrimaryText}
 							/>
 						}
 					/>
@@ -174,8 +153,8 @@ export default function OnboardingStep3() {
 					icon={
 						<MaterialIcons
 							name="arrow-forward"
-							size={theme.space.iconSize}
-							color={theme.colors.buttonSecondaryText}
+							size={22}
+							color={semantic.buttonSecondaryText}
 						/>
 					}
 				/>

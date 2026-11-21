@@ -1,9 +1,7 @@
 import React from 'react'
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Text, TouchableOpacity, View } from 'react-native'
 
 import { MaterialCommunityIcons } from '@expo/vector-icons'
-
-import { useTheme } from '@/context/ThemeContext'
 
 export interface CompoundListItemProps {
 	title: string
@@ -26,80 +24,44 @@ export default function CompoundListItem({
 	renderRightElement,
 	renderBottomElement,
 }: CompoundListItemProps) {
-	const theme = useTheme()
-
 	const ContainerElement = onPress ? TouchableOpacity : View
 	const containerProps = onPress ? { onPress, activeOpacity: 0.9 } : {}
 
-	const styles = StyleSheet.create({
-		container: {
-			flexDirection: 'row',
-			gap: theme.space.lg,
-			alignItems: 'center',
-			flex: 1,
-		},
-		iconBackdrop: {
-			width: theme.space.x3l,
-			height: theme.space.x3l,
-			borderRadius: theme.radius.fab,
-			backgroundColor: statusBg,
-			justifyContent: 'center',
-			alignItems: 'center',
-		},
-		contentWrapper: {
-			flex: 1,
-			flexDirection: 'row',
-			justifyContent: 'space-between',
-			alignItems: 'flex-start',
-		},
-		textStack: {
-			flex: 1,
-			gap: theme.space.x3s,
-		},
-		titleText: {
-			fontSize: theme.font.sm,
-			fontWeight: theme.fontWeight.semibold,
-			color: theme.colors.textPrimary,
-		},
-		subtitleText: {
-			fontSize: theme.font.xs,
-			fontWeight: theme.fontWeight.regular,
-			color: theme.colors.textSecondary,
-		},
-		rightElementContainer: {
-			alignItems: 'flex-end',
-			justifyContent: 'center',
-		},
-	})
-
 	return (
 		<ContainerElement {...containerProps}>
-			<View style={styles.container}>
-				<View style={styles.iconBackdrop}>
+			<View className="flex-1 flex-row items-center gap-4">
+				<View
+					className="h-8 w-8 items-center justify-center rounded-md3-lg"
+					style={{ backgroundColor: statusBg }}
+				>
 					<MaterialCommunityIcons name={icon} size={20} color={statusColor} />
 				</View>
 
-				<View style={styles.contentWrapper}>
-					<View style={styles.textStack}>
-						<Text style={styles.titleText} numberOfLines={1}>
+				<View className="flex-1 flex-row items-start justify-between">
+					<View className="flex-1 gap-1">
+						<Text
+							className="text-body-medium font-medium text-on-background"
+							numberOfLines={1}
+						>
 							{title}
 						</Text>
-						<Text style={styles.subtitleText} numberOfLines={1}>
+						<Text
+							className="text-body-small text-on-surface-variant"
+							numberOfLines={1}
+						>
 							{subtitle}
 						</Text>
 					</View>
 
 					{renderRightElement && (
-						<View style={styles.rightElementContainer}>
+						<View className="items-end justify-center">
 							{renderRightElement()}
 						</View>
 					)}
 				</View>
 			</View>
 			{renderBottomElement && (
-				<View style={{ marginTop: theme.space.sm }}>
-					{renderBottomElement()}
-				</View>
+				<View className="mt-2">{renderBottomElement()}</View>
 			)}
 		</ContainerElement>
 	)

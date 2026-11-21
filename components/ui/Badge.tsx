@@ -2,8 +2,6 @@ import { Text, View } from 'react-native'
 
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 
-import { useTheme } from '@/context/ThemeContext'
-
 export interface BadgeProps {
 	icon?: keyof typeof MaterialCommunityIcons.glyphMap
 	iconSize?: number
@@ -21,21 +19,13 @@ export default function Badge({
 	borderColor,
 	backgroundColor,
 }: BadgeProps) {
-	const theme = useTheme()
-
 	return (
 		<View
+			className="flex-row items-center justify-center gap-1 rounded-md3-full px-2 py-1"
 			style={{
-				flexDirection: 'row',
-				alignItems: 'center',
-				justifyContent: 'center',
-				gap: theme.space.x2s,
-				paddingHorizontal: theme.space.sm,
-				paddingVertical: theme.space.x2s,
-				borderRadius: theme.radius.pill,
-				backgroundColor: backgroundColor,
+				backgroundColor,
 				borderWidth: borderColor ? 1 : 0,
-				borderColor: borderColor || 'transparent',
+				borderColor: borderColor ?? 'transparent',
 			}}
 		>
 			{icon && (
@@ -43,12 +33,8 @@ export default function Badge({
 			)}
 			<View>
 				<Text
-					style={{
-						fontSize: theme.font.xs,
-						fontWeight: theme.fontWeight.bold,
-						color: color,
-						paddingEnd: icon ? theme.space.x3s : 0,
-					}}
+					className="text-label-medium font-medium"
+					style={{ color, paddingEnd: icon ? 4 : 0 }}
 				>
 					{text}
 				</Text>

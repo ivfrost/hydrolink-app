@@ -1,6 +1,6 @@
 import { Text } from 'react-native'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { RecentActivityEvent } from '@/types/card'
 import { formatRelativeFromEpochStr } from '@/utils/formatRelativeTime'
 
@@ -14,26 +14,26 @@ export interface RecentActivityCardProps {
 export default function RecentActivityCard({
 	events,
 }: RecentActivityCardProps) {
-	const theme = useTheme()
+	const { semantic } = useMaterialTheme()
 
 	const getStatusColors = (status: RecentActivityEvent['status']) => {
 		switch (status) {
 			case 'success':
-				return { color: theme.colors.online, bg: theme.colors.onlineBg }
+				return { color: semantic.online, bg: semantic.onlineBg }
 			case 'warning':
-				return { color: theme.colors.warning, bg: theme.colors.warningBg }
+				return { color: semantic.warning, bg: semantic.warningBg }
 			case 'fault':
-				return { color: theme.colors.fault, bg: theme.colors.faultBg }
+				return { color: semantic.fault, bg: semantic.faultBg }
 			default:
 				return {
-					color: theme.colors.accent,
-					bg: theme.colors.accentTint,
+					color: semantic.accent,
+					bg: semantic.accentTint,
 				}
 		}
 	}
 
 	return (
-		<Card flexDirection="column" elevation={0}>
+		<Card flexDirection="column" elevation={0} padded={false} overflow="hidden">
 			{events.map((event) => {
 				const { color, bg } = getStatusColors(event.status)
 				return (
@@ -45,13 +45,7 @@ export default function RecentActivityCard({
 						statusColor={color}
 						statusBg={bg}
 						rightElement={
-							<Text
-								style={{
-									fontSize: theme.font.xs,
-									color: theme.colors.textMuted,
-									fontWeight: theme.fontWeight.medium,
-								}}
-							>
+							<Text className="text-label-medium font-medium text-outline">
 								{formatRelativeFromEpochStr(event.time)}
 							</Text>
 						}

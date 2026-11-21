@@ -2,7 +2,7 @@ import { Pressable, Text, View } from 'react-native'
 
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 import type { Schedule, TimeWindowResponse } from '@/types/schedule'
 
@@ -29,7 +29,7 @@ function WindowRow({
 	stationName: (pin: number) => string
 	conflict: boolean
 }) {
-	const theme = useTheme()
+	const { semantic } = useMaterialTheme()
 	const isFixed = window.startType === 'FIXED'
 	const timing = isFixed
 		? `${t('schedules.at')} ${formatClock(window.fixedTime)}`
@@ -41,39 +41,29 @@ function WindowRow({
 
 	return (
 		<View
+			className="flex-row items-center gap-3 rounded-md3-sm p-3"
 			style={{
-				flexDirection: 'row',
-				alignItems: 'center',
-				gap: theme.space.md,
-				padding: theme.space.md,
-				borderRadius: theme.radius.boxInCard,
-				backgroundColor: conflict
-					? theme.colors.faultBg
-					: theme.colors.surfaceSunken,
+				backgroundColor: conflict ? semantic.faultBg : semantic.surfaceSunken,
 			}}
 		>
 			<MaterialCommunityIcons
 				name={isFixed ? 'clock-outline' : 'link-variant'}
 				size={18}
-				color={conflict ? theme.colors.fault : theme.colors.textMuted}
+				color={conflict ? semantic.fault : semantic.textMuted}
 			/>
-			<View style={{ flex: 1 }}>
+			<View className="flex-1">
 				<Text
 					numberOfLines={1}
-					style={{
-						color: theme.colors.textPrimary,
-						fontSize: theme.font.base,
-						fontWeight: theme.fontWeight.semibold,
-						lineHeight: theme.lineHeight.cardTextTitle,
-					}}
+					className="text-body-large font-medium"
+					style={{ color: semantic.textPrimary, lineHeight: 20 }}
 				>
 					{stationName(window.pin)}
 				</Text>
 				<Text
 					numberOfLines={1}
+					className="text-body-medium"
 					style={{
-						color: conflict ? theme.colors.fault : theme.colors.textSecondary,
-						fontSize: theme.font.sm,
+						color: conflict ? semantic.fault : semantic.textSecondary,
 					}}
 				>
 					{timing} · {window.durationMinutes} {t('schedules.minutes')}
@@ -84,7 +74,7 @@ function WindowRow({
 				<MaterialCommunityIcons
 					name="alert-circle-outline"
 					size={18}
-					color={theme.colors.fault}
+					color={semantic.fault}
 				/>
 			)}
 		</View>
@@ -100,67 +90,46 @@ export default function SchedulePreviewCard({
 	stationName: (pin: number) => string
 	onPress?: () => void
 }) {
-	const theme = useTheme()
+	const { colors, mode, rippleColor } = useMaterialTheme()
 	const conflictIds = new Set(schedule.conflictingWindowIds)
+	const raisedBackground =
+		mode === 'dark' ? colors.surfaceContainer : colors.surfaceContainerLowest
 
 	return (
 		<Pressable
 			onPress={onPress}
 			disabled={!onPress}
-			style={({ pressed }) => ({
-				opacity: pressed ? 0.9 : 1,
-			})}
+			android_ripple={onPress ? { color: rippleColor } : undefined}
+			unstable_pressDelay={80}
+			style={{ borderRadius: 16, overflow: 'hidden' }}
 		>
 			<View
-				style={{
-					borderRadius: theme.radius.card,
-					backgroundColor: theme.colors.surfaceRaised,
-					paddingHorizontal: theme.space.lg,
-					paddingVertical: theme.space.xl,
-					gap: theme.space.lg,
-				}}
+				className="gap-4 rounded-md3-lg px-4 py-4"
+				style={{ backgroundColor: raisedBackground }}
 			>
-				<View
-					style={{
-						flexDirection: 'row',
-						alignItems: 'center',
-						gap: theme.space.md,
-					}}
-				>
+				<View className="flex-row items-center gap-3">
 					<View
+						className="items-center justify-center rounded-md3-md"
 						style={{
 							width: 38,
 							height: 38,
-							borderRadius: theme.radius.headingIcon,
-							alignItems: 'center',
-							justifyContent: 'center',
-							backgroundColor: theme.colors.accentTint,
+							backgroundColor: colors.primaryContainer,
 						}}
 					>
 						<MaterialCommunityIcons
 							name="calendar-clock"
 							size={20}
-							color={theme.colors.accent}
+							color={colors.primary}
 						/>
 					</View>
-					<View style={{ flex: 1, gap: theme.space.x2s }}>
+					<View className="flex-1 gap-1">
 						<Text
 							numberOfLines={1}
-							style={{
-								color: theme.colors.textPrimary,
-								fontSize: theme.font.base,
-								fontWeight: theme.fontWeight.semibold,
-							}}
+							className="text-body-large font-medium text-on-background"
 						>
 							{formatDate(schedule.date)}
 						</Text>
-						<Text
-							style={{
-								color: theme.colors.textMuted,
-								fontSize: theme.font.sm,
-								lineHeight: theme.lineHeight.cardTextSubtitle,
-							}}
-						>
+						<Text className="text-body-medium text-outline">
 							{schedule.windows.length}{' '}
 							{schedule.windows.length === 1
 								? t('schedules.window')
@@ -170,16 +139,11 @@ export default function SchedulePreviewCard({
 				</View>
 
 				{schedule.windows.length === 0 ? (
-					<Text
-						style={{
-							color: theme.colors.textSecondary,
-							fontSize: theme.font.sm,
-						}}
-					>
+					<Text className="text-body-medium text-on-surface-variant">
 						{t('schedules.noWindowsForDay')}
 					</Text>
 				) : (
-					<View style={{ gap: theme.space.sm }}>
+					<View className="gap-2">
 						{schedule.windows.map((window) => (
 							<WindowRow
 								key={window.id}

@@ -2,11 +2,10 @@ import { Text, View } from 'react-native'
 
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 
 import Card from '../layout/Card'
-import CardItem from '../ui/CardItem'
 
 export type DashboardItemStatus =
 	| 'online'
@@ -60,50 +59,37 @@ function formatRelativeTime(iso: string) {
 }
 
 export default function DashboardItemCard({ items }: DashboardItemCardProps) {
-	const theme = useTheme()
+	const { semantic } = useMaterialTheme()
 
 	const statusStyle = (status: DashboardItemStatus) => {
 		switch (status) {
 			case 'online':
-				return { color: theme.colors.online, bg: theme.colors.onlineBg }
+				return { color: semantic.online, bg: semantic.onlineBg }
 			case 'warning':
-				return { color: theme.colors.warning, bg: theme.colors.warningBg }
+				return { color: semantic.warning, bg: semantic.warningBg }
 			case 'fault':
-				return { color: theme.colors.fault, bg: theme.colors.faultBg }
+				return { color: semantic.fault, bg: semantic.faultBg }
 			case 'scheduled':
-				return { color: theme.colors.scheduled, bg: theme.colors.scheduledBg }
+				return { color: semantic.scheduled, bg: semantic.scheduledBg }
 			default:
 				return {
-					color: theme.colors.textMuted,
-					bg: theme.colors.buttonSecondary,
+					color: semantic.textMuted,
+					bg: semantic.buttonSecondary,
 				}
 		}
 	}
 
 	return (
-		<Card flexDirection="column" elevation={0}>
+		<Card flexDirection="column" elevation={0} padded={false} overflow="hidden">
 			{items.map((item) => {
 				const { color, bg } = statusStyle(item.status)
 				return (
-					<CardItem key={item.id} flexDirection="row">
-						<View
-							style={{
-								flexDirection: 'row',
-								gap: theme.space.lg,
-								alignItems: 'center',
-								flex: 1,
-							}}
-						>
+					<View key={item.id} className="flex-row">
+						<View className="flex-1 flex-row items-center gap-4">
 							{/* Left-side status circle backdrop*/}
 							<View
-								style={{
-									width: theme.space.x3l,
-									height: theme.space.x3l,
-									borderRadius: theme.radius.fab,
-									backgroundColor: bg,
-									justifyContent: 'center',
-									alignItems: 'center',
-								}}
+								className="h-8 w-8 items-center justify-center rounded-md3-lg"
+								style={{ backgroundColor: bg }}
 							>
 								<MaterialCommunityIcons
 									name={item.icon}
@@ -113,48 +99,32 @@ export default function DashboardItemCard({ items }: DashboardItemCardProps) {
 							</View>
 
 							{/* Core descriptive text layout blocks */}
-							<View style={{ flex: 1, gap: theme.space.x3s }}>
-								<View
-									style={{
-										flexDirection: 'row',
-										justifyContent: 'space-between',
-										alignItems: 'center',
-									}}
-								>
+							<View className="flex-1 gap-1">
+								<View className="flex-row items-center justify-between">
 									<Text
-										style={{
-											fontSize: theme.font.sm,
-											fontWeight: theme.fontWeight.semibold,
-											color: theme.colors.textPrimary,
-										}}
+										className="text-body-medium font-medium text-on-background"
 										numberOfLines={1}
 									>
 										{item.title}
 									</Text>
 
 									<Text
-										style={{
-											fontSize: theme.font.xs,
-											fontWeight: theme.fontWeight.medium,
-											color: color,
-										}}
+										className="text-body-small font-medium"
+										style={{ color }}
 									>
 										{formatRelativeTime(item.time)}
 									</Text>
 								</View>
 
 								<Text
-									style={{
-										fontSize: theme.font.xs,
-										color: theme.colors.textSecondary,
-									}}
+									className="text-body-small text-on-surface-variant"
 									numberOfLines={1}
 								>
 									{item.subtitle}
 								</Text>
 							</View>
 						</View>
-					</CardItem>
+					</View>
 				)
 			})}
 		</Card>

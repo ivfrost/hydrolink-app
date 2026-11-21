@@ -4,13 +4,9 @@ import { Text, TouchableOpacity, View } from 'react-native'
 import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons'
 import * as Burnt from 'burnt'
 
-import { useTheme } from '@/context/ThemeContext'
+import { isRelayStation, STATION_TYPE_LABEL } from '@/data/area'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
-import {
-	isReadOnlyStationType,
-	STATION_PICKER_OPTIONS,
-	STATION_TYPE_LABEL,
-} from '@/data/area'
 import { ManualOverride, Station, StationType } from '@/types/area'
 
 import Badge from '../ui/Badge'
@@ -18,7 +14,6 @@ import Button from '../ui/Button'
 import CardItem from '../ui/CardItem'
 import DurationControl from '../ui/DurationControl'
 import Input from '../ui/Input'
-import { Picker } from '../ui/Picker'
 
 export const STATION_TYPE_ICON: Record<
 	StationType,
@@ -40,14 +35,14 @@ export interface StationCardItemProps {
 	onDrag?: () => void
 	onActionPress?: (action: 'Start' | 'Stop', durationMs: number) => void
 	onDataChange?: (
-		field: 'name' | 'description' | 'imageUrl' | 'type',
+		field: 'name' | 'description' | 'imageUrl',
 		stationId: number,
 		newValue: string,
 	) => void
 	/** Commits a field immediately (MQTT + state machine), used by the
-	 *  dropdown (on change) and the inline confirm button (on press). */
+	 *  inline confirm button (on press). */
 	onFieldCommit?: (
-		field: 'name' | 'description' | 'imageUrl' | 'type',
+		field: 'name' | 'description' | 'imageUrl',
 		value: string,
 	) => void | Promise<void>
 	/** Original name from the live station, used to show the confirm button only
@@ -55,7 +50,6 @@ export interface StationCardItemProps {
 	initialName?: string
 	isEditable?: boolean
 	isMqttEditable?: boolean
-	newLeadingIcon?: (typeof STATION_TYPE_ICON)[StationType]
 }
 
 export default function StationCardItem({
@@ -70,22 +64,12 @@ export default function StationCardItem({
 	onFieldCommit,
 	initialName,
 	isMqttEditable = false,
-	newLeadingIcon,
 }: StationCardItemProps) {
-	const theme = useTheme()
+	const { colors, semantic } = useMaterialTheme()
 	const [minutes, setMinutes] = useState(15)
-	const [selectedStationType, setSelectedStationType] = useState<StationType>(
-		station.type,
-	)
 
-	const handleTypeChange = (newType: StationType) => {
-		setSelectedStationType(newType)
-		onDataChange?.('type', station.id, newType)
-		onFieldCommit?.('type', newType)
-	}
-
-	// Sensors and unclassified stations are read-only: no start/stop or timer.
-	const isReadOnly = isReadOnlyStationType(station.type)
+	// Role is fixed by the SKU. Only relay stations get start/stop or a timer.
+	const isReadOnly = !isRelayStation(station)
 
 	const isRunning = station.status.state === 'Running'
 	// A manual override only counts as an active countdown while the station is
@@ -96,7 +80,20 @@ export default function StationCardItem({
 
 	const buttonVariant = isRunning ? 'destructive' : 'primary'
 	const actionIcon = isRunning ? 'stop' : 'play'
-	const headingIcon = newLeadingIcon ?? STATION_TYPE_ICON[station.type]
+	const headingIcon =
+		station.type !== 'Unknown'
+			? STATION_TYPE_ICON[station.type]
+			: station.role === 'sensor'
+				? 'gauge'
+				: 'valve'
+	const typeLabel =
+		station.type !== 'Unknown'
+			? STATION_TYPE_LABEL[station.type]
+			: station.role === 'sensor'
+				? t('stations.roleSensor')
+				: station.role === 'relay'
+					? t('stations.roleRelay')
+					: t('stations.unknown')
 	const isBlockedSolenoid =
 		station.type === 'Solenoid' && !isRunning && isActionDisabled
 
@@ -121,19 +118,17 @@ export default function StationCardItem({
 				onLongPress={onDrag}
 				disabled={isActive}
 				activeOpacity={0.9}
+				className="flex-row items-start gap-2"
 				style={{
-					flexDirection: 'row',
-					alignItems: 'flex-start',
-					marginLeft: onDrag ? -theme.space.xs : 0,
-					gap: theme.space.sm,
+					marginLeft: onDrag ? -4 : 0,
 				}}
 			>
 				{!!onDrag && (
 					<MaterialIcons
 						name="drag-indicator"
-						size={theme.space.iconSize}
-						color={theme.colors.textMuted}
-						style={{ marginRight: theme.space.x3s, marginTop: theme.space.x2l }}
+						size={22}
+						color={semantic.textMuted}
+						style={{ marginRight: 4, marginTop: 24 }}
 					/>
 				)}
 				<CardItem
@@ -141,7 +136,7 @@ export default function StationCardItem({
 						isMqttEditable ? stationLabel : station.name?.trim() || stationLabel
 					}
 					titleFontWeight="600"
-					verticalPadding={theme.space.compactCardVerticalPadding}
+					verticalPadding={16}
 					hideTitle={isMqttEditable}
 					subtitle={
 						isMqttEditable
@@ -151,35 +146,28 @@ export default function StationCardItem({
 					icon={headingIcon}
 					statusColor={
 						station.status.state === 'Running'
-							? theme.colors.running
-							: theme.colors.offline
+							? semantic.running
+							: semantic.offline
 					}
 					statusBg={
 						station.status.state === 'Running'
-							? theme.colors.runningBg
-							: theme.colors.offlineBg
+							? semantic.runningBg
+							: semantic.offlineBg
 					}
 					rightElement={
 						isMqttEditable ? (
-							<Picker
-								label={t('stations.role')}
-								options={STATION_PICKER_OPTIONS}
-								selectedValue={selectedStationType}
-								onValueChange={handleTypeChange}
-								isLoading={isLoading}
-								disabled={!isMqttEditable}
+							// Station type is fixed by the manufacturer for each SKU;
+							// it is shown here but cannot be changed from the app.
+							<Badge
+								text={typeLabel}
+								color={semantic.textSecondary}
+								backgroundColor={''}
+								borderColor={colors.outlineVariant}
 							/>
 						) : isReadOnly ? (
 							// Sensors are read-only; a live reading will be
 							// shown here in the future.
-							<Text
-								style={{
-									color: theme.colors.textMuted,
-									fontSize: theme.font.sm,
-								}}
-							>
-								—
-							</Text>
+							<Text className="text-body-medium text-outline">—</Text>
 						) : (
 							<Button
 								modifier={['iconOnly']}
@@ -192,9 +180,7 @@ export default function StationCardItem({
 										name={actionIcon}
 										size={26}
 										color={
-											isBlockedSolenoid
-												? theme.colors.buttonDisabledText
-												: 'white'
+											isBlockedSolenoid ? semantic.buttonDisabledText : 'white'
 										}
 									/>
 								}
@@ -204,19 +190,13 @@ export default function StationCardItem({
 					}
 					bottomElement={
 						isMqttEditable ? (
-							<View style={{ gap: theme.space.md }}>
-								<View
-									style={{
-										flexDirection: 'row',
-										alignItems: 'center',
-										gap: theme.space.xs,
-									}}
-								>
-									<View style={{ flex: 1 }}>
+							<View className="gap-3">
+								<View className="flex-row items-center gap-1">
+									<View className="flex-1">
 										<Input
 											label={t('stations.name')}
 											value={station.name ?? ''}
-											labelBackground={theme.colors.surfaceRaised}
+											labelBackground={semantic.surfaceRaised}
 											onChangeText={(text) =>
 												onDataChange?.('name', station.id, text)
 											}
@@ -232,19 +212,14 @@ export default function StationCardItem({
 							</View>
 						) : (
 							<View
-								style={{
-									flexDirection: 'row',
-									alignItems: 'flex-end',
-									justifyContent: 'space-between',
-									minHeight: theme.space.smallButtonSize,
-									gap: theme.space.sm,
-								}}
+								className="flex-row items-end justify-between gap-2"
+								style={{ minHeight: 38 }}
 							>
 								<Badge
-									text={STATION_TYPE_LABEL[station.type]}
-									color={theme.colors.textSecondary}
+									text={typeLabel}
+									color={semantic.textSecondary}
 									backgroundColor={''}
-									borderColor={theme.colors.outline}
+									borderColor={colors.outlineVariant}
 								/>
 
 								{!isReadOnly && !isActionDisabled && (

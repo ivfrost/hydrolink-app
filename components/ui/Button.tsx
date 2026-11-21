@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
 	ActivityIndicator,
 	Pressable,
@@ -12,7 +13,21 @@ import {
 import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
+
+const SMALL_BUTTON_SIZE = 38
+const FAB_BUTTON_SIZE = 56
+const ICON_ONLY_BUTTON_SIZE = 46
+const BUTTON_SIZE = 50
+const TALL_BUTTON_SIZE = 62
+const ICON_SIZE = 22
+const ICON_SIZE_SM = 14
+const SMALL_BUTTON_VERTICAL_PADDING = 8
+const SMALL_BUTTON_HORIZONTAL_PADDING = 12
+const BUTTON_VERTICAL_PADDING = 12
+const BUTTON_HORIZONTAL_PADDING = 24
+const TALL_BUTTON_VERTICAL_PADDING = 16
+const TALL_BUTTON_HORIZONTAL_PADDING = 24
 
 export interface ButtonProps extends TouchableOpacityProps {
 	ref?: React.Ref<View>
@@ -58,7 +73,7 @@ export default function Button({
 	hapticFeedback = true,
 	allowDisabledPress = false,
 }: ButtonProps) {
-	const theme = useTheme()
+	const { colors, semantic } = useMaterialTheme()
 
 	const isTall = modifier?.includes('tall') ?? false
 	const isFull = modifier?.includes('full') ?? false
@@ -80,34 +95,44 @@ export default function Button({
 	// --- Color lookups: single source of truth per variant ---
 	const bgColorByVariant = {
 		primary: {
-			base: theme.colors.buttonPrimary,
-			pressed: theme.colors.buttonPrimaryPressed,
+			base: semantic.buttonPrimary,
+			pressed: semantic.buttonPrimaryPressed,
 		},
 		secondary: {
-			base: theme.colors.buttonSecondary,
-			pressed: theme.colors.buttonSecondaryPressed,
+			base: semantic.buttonSecondary,
+			pressed: semantic.buttonSecondaryPressed,
 		},
 		tertiary: {
 			base: 'transparent',
-			pressed: theme.colors.buttonTertiaryPressed,
+			pressed: semantic.buttonTertiaryPressed,
 		},
 		destructive: {
-			base: theme.colors.buttonDestructive,
-			pressed: theme.colors.buttonDestructivePressed,
+			base: semantic.buttonDestructive,
+			pressed: semantic.buttonDestructivePressed,
 		},
 		confirm: {
-			base: theme.colors.accent,
-			pressed: theme.colors.accent,
+			base: colors.primary,
+			pressed: colors.primary,
 		},
 	} as const
 
 	const textColorByVariant = {
-		primary: theme.colors.buttonPrimaryText,
-		secondary: theme.colors.buttonSecondaryText,
-		tertiary: theme.colors.textSecondary,
-		destructive: theme.colors.buttonDestructiveText,
-		confirm: theme.colors.buttonPrimaryText,
+		primary: semantic.buttonPrimaryText,
+		secondary: semantic.buttonSecondaryText,
+		tertiary: semantic.textSecondary,
+		destructive: semantic.buttonDestructiveText,
+		confirm: semantic.buttonPrimaryText,
 	} as const
+
+	const [pressed, setPressed] = useState(false)
+	const isPressed = pressed && !isMuted
+	const bgColor = isMuted
+		? variant === 'tertiary'
+			? 'transparent'
+			: semantic.buttonDisabled
+		: isPressed || isSubmenuOpen
+			? (pressedColor ?? bgColorByVariant[variant].pressed)
+			: bgColorByVariant[variant].base
 
 	const sizeConfig = (() => {
 		if (variant === 'confirm') {
@@ -121,57 +146,53 @@ export default function Button({
 		}
 
 		if (isFab) {
-			const size = isSmall
-				? theme.space.smallButtonSize
-				: theme.space.fabButtonSize
+			const size = isSmall ? SMALL_BUTTON_SIZE : FAB_BUTTON_SIZE
 			return {
 				width: size,
 				height: size,
 				paddingVertical: 0,
 				paddingHorizontal: 0,
-				iconSize: isSmall ? theme.space.iconSizeSm : theme.space.iconSize,
+				iconSize: isSmall ? ICON_SIZE_SM : ICON_SIZE,
 			}
 		}
 
 		if (isIconOnly) {
-			const size = isSmall
-				? theme.space.smallButtonSize
-				: theme.space.iconOnlyButtonSize
+			const size = isSmall ? SMALL_BUTTON_SIZE : ICON_ONLY_BUTTON_SIZE
 			return {
 				width: size,
 				height: size,
 				paddingVertical: 0,
 				paddingHorizontal: 0,
-				iconSize: isSmall ? theme.space.iconSizeSm : theme.space.iconSize,
+				iconSize: isSmall ? ICON_SIZE_SM : ICON_SIZE,
 			}
 		}
 
 		if (isSmall) {
 			return {
 				width: isFull ? ('100%' as const) : ('auto' as const),
-				height: theme.space.smallButtonSize,
-				paddingVertical: theme.space.smallButtonVerticalPadding,
-				paddingHorizontal: theme.space.smallButtonHorizontalPadding,
-				iconSize: theme.space.iconSize,
+				height: SMALL_BUTTON_SIZE,
+				paddingVertical: SMALL_BUTTON_VERTICAL_PADDING,
+				paddingHorizontal: SMALL_BUTTON_HORIZONTAL_PADDING,
+				iconSize: ICON_SIZE,
 			}
 		}
 
 		if (isTall) {
 			return {
 				width: isFull ? ('100%' as const) : ('auto' as const),
-				height: theme.space.tallButtonSize,
-				paddingVertical: theme.space.tallButtonVerticalPadding,
-				paddingHorizontal: theme.space.tallButtonHorizontalPadding,
-				iconSize: theme.space.iconSize,
+				height: TALL_BUTTON_SIZE,
+				paddingVertical: TALL_BUTTON_VERTICAL_PADDING,
+				paddingHorizontal: TALL_BUTTON_HORIZONTAL_PADDING,
+				iconSize: ICON_SIZE,
 			}
 		}
 
 		return {
 			width: isFull ? ('100%' as const) : ('auto' as const),
-			height: theme.space.buttonSize,
-			paddingVertical: theme.space.buttonVerticalPadding,
-			paddingHorizontal: theme.space.buttonHorizontalPadding,
-			iconSize: theme.space.iconSize,
+			height: BUTTON_SIZE,
+			paddingVertical: BUTTON_VERTICAL_PADDING,
+			paddingHorizontal: BUTTON_HORIZONTAL_PADDING,
+			iconSize: ICON_SIZE,
 		}
 	})()
 
@@ -180,20 +201,14 @@ export default function Button({
 			flexDirection: 'row',
 			alignItems: 'center',
 			justifyContent: 'center',
-			gap: isSmall ? theme.space.xs : theme.space.sm,
+			gap: isSmall ? 4 : 8,
 			borderRadius:
-				variant === 'confirm'
-					? 16
-					: isFab
-						? theme.radius.fab
-						: isIconOnly
-							? theme.radius.headingIcon
-							: theme.radius.button,
+				variant === 'confirm' ? 16 : isFab ? 16 : isIconOnly ? 12 : 8,
 			borderWidth:
 				variant === 'tertiary' && isOutlined ? (outlineWidth ?? 1) : 0,
 			borderColor:
 				variant === 'tertiary' && isOutlined
-					? (outlineColor ?? theme.colors.outline)
+					? (outlineColor ?? semantic.outline)
 					: 'transparent',
 			...(isFab && {
 				shadowColor: '#000',
@@ -204,12 +219,15 @@ export default function Button({
 			}),
 		},
 		text: {
-			fontSize: isSmall ? theme.font.sm : theme.font.base,
-			fontWeight: theme.fontWeight.medium,
+			// MD3 label-large: 14/20, tracking 0.1, weight 500
+			fontSize: 14,
+			lineHeight: 20,
+			letterSpacing: 0.1,
+			fontWeight: '500',
 			textAlign: 'center',
 			flexShrink: 1,
 			color: isMuted
-				? theme.colors.buttonDisabledText
+				? semantic.buttonDisabledText
 				: textColorByVariant[variant],
 		},
 	})
@@ -222,8 +240,8 @@ export default function Button({
 						variant === 'primary' ||
 						variant === 'destructive' ||
 						variant === 'confirm'
-							? theme.colors.buttonDisabledText
-							: theme.colors.buttonSecondaryText
+							? semantic.buttonDisabledText
+							: semantic.buttonSecondaryText
 					}
 					size="small"
 				/>
@@ -233,7 +251,7 @@ export default function Button({
 		if (typeof effectiveIcon === 'string') {
 			const resolvedSize = iconSize || sizeConfig.iconSize
 			const resolvedColor = isMuted
-				? theme.colors.buttonDisabledText
+				? semantic.buttonDisabledText
 				: iconColor || textColorByVariant[variant]
 
 			if (effectiveIcon in MaterialCommunityIcons.glyphMap) {
@@ -264,32 +282,22 @@ export default function Button({
 		<Pressable
 			ref={ref}
 			onPress={handlePress}
+			onPressIn={() => setPressed(true)}
+			onPressOut={() => setPressed(false)}
 			disabled={disabled && !allowDisabledPress}
 			hitSlop={variant === 'confirm' ? 30 : 20}
-			style={({ pressed }) => {
-				const isPressed = pressed && !isMuted
-
-				const bgColor = isMuted
-					? variant === 'tertiary'
-						? 'transparent'
-						: theme.colors.buttonDisabled
-					: isPressed || isSubmenuOpen
-						? (pressedColor ?? bgColorByVariant[variant].pressed)
-						: bgColorByVariant[variant].base
-
-				return [
-					baseStyles.button,
-					extraStyles,
-					{
-						width: sizeConfig.width,
-						height: sizeConfig.height,
-						paddingVertical: sizeConfig.paddingVertical,
-						paddingHorizontal: sizeConfig.paddingHorizontal,
-						transform: [{ scale: isPressed ? 0.97 : 1 }],
-						backgroundColor: bgColor,
-					},
-				]
-			}}
+			style={[
+				baseStyles.button,
+				extraStyles,
+				{
+					width: sizeConfig.width,
+					height: sizeConfig.height,
+					paddingVertical: sizeConfig.paddingVertical,
+					paddingHorizontal: sizeConfig.paddingHorizontal,
+					transform: [{ scale: isPressed ? 0.97 : 1 }],
+					backgroundColor: bgColor,
+				},
+			]}
 		>
 			{iconPosition === 'left' && effectiveIcon && resolveIcon()}
 			{!isIconOnly && !isFab && label && (

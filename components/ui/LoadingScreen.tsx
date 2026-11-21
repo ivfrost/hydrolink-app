@@ -1,6 +1,6 @@
 import { ActivityIndicator, Text, View } from 'react-native'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 
 export interface LoadingScreenProps {
@@ -10,25 +10,11 @@ export interface LoadingScreenProps {
 export default function LoadingScreen({
 	label = t('common.loading'),
 }: LoadingScreenProps) {
-	const theme = useTheme()
+	const { colors } = useMaterialTheme()
 	return (
-		<View
-			style={{
-				flex: 1,
-				justifyContent: 'center',
-				alignItems: 'center',
-				gap: theme.space.md,
-			}}
-		>
-			<ActivityIndicator size="large" color={theme.colors.accent} />
-			<Text
-				style={{
-					color: theme.colors.textSecondary,
-					fontSize: theme.font.base,
-				}}
-			>
-				{label}
-			</Text>
+		<View className="flex-1 items-center justify-center gap-3">
+			<ActivityIndicator size="large" color={colors.primary} />
+			<Text className="text-body-large text-on-surface-variant">{label}</Text>
 		</View>
 	)
 }

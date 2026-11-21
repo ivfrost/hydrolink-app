@@ -1,7 +1,5 @@
 import { StyleProp, Text, TextStyle } from 'react-native'
 
-import { useTheme } from '@/context/ThemeContext'
-
 export default function SectionTitle({
 	text,
 	style,
@@ -9,20 +7,10 @@ export default function SectionTitle({
 	text: string
 	style?: StyleProp<TextStyle>
 }) {
-	const theme = useTheme()
-
 	return (
 		<Text
-			style={[
-				{
-					fontSize: theme.font.sm,
-					fontWeight: theme.fontWeight.semibold,
-					color: theme.colors.textSecondary,
-					marginBottom: theme.space.lg,
-					marginLeft: theme.space.x2s,
-				},
-				style,
-			]}
+			className="mb-4 ml-1 text-label-large font-medium text-on-surface-variant"
+			style={style}
 		>
 			{text}
 		</Text>

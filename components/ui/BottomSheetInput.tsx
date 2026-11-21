@@ -4,14 +4,14 @@ import { Animated, View } from 'react-native'
 import { BottomSheetTextInput } from '@gorhom/bottom-sheet'
 
 import { InputProps } from '@/components/ui/Input'
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 
 export default function BottomSheetInput({
 	label,
 	labelBackground,
 	...props
 }: InputProps) {
-	const theme = useTheme()
+	const { colors } = useMaterialTheme()
 	const [focused, setFocused] = useState(false)
 	const labelAnim = useRef(new Animated.Value(props.value ? 1 : 0)).current
 
@@ -19,7 +19,7 @@ export default function BottomSheetInput({
 		(toValue: number) => {
 			Animated.timing(labelAnim, {
 				toValue,
-				duration: theme.duration.fast,
+				duration: 150,
 				useNativeDriver: false,
 			}).start()
 		},
@@ -48,13 +48,13 @@ export default function BottomSheetInput({
 
 	const labelTop = labelAnim.interpolate({
 		inputRange: [0, 1],
-		outputRange: [14, -10],
+		outputRange: [16, -10],
 	})
 	const labelSize = labelAnim.interpolate({
 		inputRange: [0, 1],
 		outputRange: [16, 12],
 	})
-	const labelColor = focused ? theme.colors.accent : theme.colors.textMuted
+	const labelColor = focused ? colors.primary : colors.outline
 
 	// Only render the hint/placeholder once the label has floated up, so the
 	// two never overlap while the label sits inside the field.
@@ -62,25 +62,26 @@ export default function BottomSheetInput({
 
 	return (
 		<View
+			className="w-full"
 			style={{
-				width: '100%',
 				borderWidth: 1.5,
-				borderColor: focused ? theme.colors.accent : theme.colors.outline,
-				borderRadius: theme.radius.input,
-				paddingHorizontal: theme.space.lg,
-				paddingTop: theme.space.xl,
-				paddingBottom: theme.space.base,
+				borderColor: focused ? colors.primary : colors.outlineVariant,
+				borderRadius: 8,
+				paddingHorizontal: 16,
+				paddingTop: 20,
+				paddingBottom: 12,
 			}}
 		>
 			<Animated.Text
 				style={{
 					position: 'absolute',
-					left: theme.space.lg,
+					left: 16,
 					top: labelTop,
 					fontSize: labelSize,
+					letterSpacing: 0.4,
 					color: labelColor,
-					backgroundColor: labelBackground ?? theme.colors.surface,
-					paddingHorizontal: theme.space.x2s,
+					backgroundColor: labelBackground ?? colors.surface,
+					paddingHorizontal: 4,
 				}}
 			>
 				{label}
@@ -89,9 +90,14 @@ export default function BottomSheetInput({
 				onFocus={handleFocus}
 				onBlur={handleBlur}
 				style={{
-					fontSize: theme.font.base,
-					color: theme.colors.textPrimary,
+					// MD3 body-large size/tracking. Font padding is dropped so
+					// the glyphs center inside the fixed-height field.
+					fontSize: 16,
+					letterSpacing: 0.5,
+					color: colors.onBackground,
 					padding: 0,
+					includeFontPadding: false,
+					textAlignVertical: 'center',
 				}}
 				{...props}
 				placeholder={showPlaceholder ? props.placeholder : undefined}

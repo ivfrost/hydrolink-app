@@ -1,5 +1,5 @@
-import { RefObject, useCallback } from 'react'
-import { StyleProp, ViewStyle } from 'react-native'
+import { RefObject, useCallback, useEffect, useState } from 'react'
+import { BackHandler, Keyboard, StyleProp, ViewStyle } from 'react-native'
 
 import GorhomBottomSheet, {
 	BottomSheetProps as GorhomBottomSheetProps,
@@ -10,7 +10,8 @@ import GorhomBottomSheet, {
 import { BottomSheetDefaultBackdropProps } from '@gorhom/bottom-sheet/lib/typescript/components/bottomSheetBackdrop/types'
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
+import { spacing } from '@/theme'
 
 interface BottomSheetProps extends GorhomBottomSheetProps {
 	ref: RefObject<BottomSheetMethods | null>
@@ -22,8 +23,27 @@ export default function BottomSheet({
 	snapPoints = [200, 500],
 	children,
 	extraStyles,
+	onChange,
 }: BottomSheetProps) {
-	const theme = useTheme()
+	const { colors, mode } = useMaterialTheme()
+	const background =
+		mode === 'dark' ? colors.surfaceContainer : colors.surfaceContainerLowest
+	const [sheetIndex, setSheetIndex] = useState(-1)
+
+	// The non-modal gorhom sheet doesn't consume the hardware back button on
+	// Android, so the screen underneath would pop while the sheet stayed open.
+	// Close the sheet instead whenever it is visible.
+	useEffect(() => {
+		if (sheetIndex < 0) return
+		const subscription = BackHandler.addEventListener(
+			'hardwareBackPress',
+			() => {
+				ref.current?.close()
+				return true
+			},
+		)
+		return () => subscription.remove()
+	}, [ref, sheetIndex])
 
 	const animConfigs = useBottomSheetSpringConfigs({
 		mass: 1,
@@ -53,20 +73,25 @@ export default function BottomSheet({
 			keyboardBehavior="interactive"
 			keyboardBlurBehavior="restore"
 			backdropComponent={renderBackdrop}
-			backgroundStyle={{ backgroundColor: theme.colors.surfaceRaised }}
+			backgroundStyle={{ backgroundColor: background }}
 			handleIndicatorStyle={{
-				backgroundColor: theme.colors.textMuted,
+				backgroundColor: colors.outline,
 			}}
 			animationConfigs={animConfigs}
 			animateOnMount={false}
 			index={-1}
+			onChange={(index, position, type) => {
+				if (index < 0) Keyboard.dismiss()
+				setSheetIndex(index)
+				onChange?.(index, position, type)
+			}}
 		>
 			<BottomSheetView
 				style={[
 					{
-						marginHorizontal: theme.space.xl,
-						marginVertical: theme.space.xl,
-						gap: theme.space.lg,
+						marginHorizontal: spacing.lg,
+						marginVertical: spacing.lg,
+						gap: spacing.lg,
 					},
 					extraStyles,
 				]}

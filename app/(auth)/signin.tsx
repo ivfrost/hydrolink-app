@@ -16,7 +16,7 @@ import SpiralSvg from '@/assets/images/spiral-30-svgrepo-com.svg'
 import KeyboardAwareScrollView from '@/components/layout/KeyboardAwareScrollView'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 import { verifySyncFn } from '@/queries/auth'
 
@@ -31,26 +31,28 @@ const signInErrors: Record<
 	string,
 	{ field: keyof ErrorState; message: string }
 > = {
+	// Keep every credential failure identical so the screen never reveals
+	// whether an account exists for the address.
 	NotAuthorizedException: {
 		field: 'password',
-		message: 'Incorrect email or password',
+		message: t('auth.invalidCredentials'),
 	},
 	UserNotFoundException: {
-		field: 'username',
-		message: 'No account with that email',
+		field: 'password',
+		message: t('auth.invalidCredentials'),
 	},
 	UserNotConfirmedException: {
-		field: 'username',
-		message: 'Please verify your email before signing in',
+		field: 'password',
+		message: t('auth.invalidCredentials'),
 	},
 	TooManyRequestsException: {
 		field: 'password',
-		message: 'Too many attempts, try again shortly',
+		message: t('auth.tooManyAttempts'),
 	},
 }
 
 export default function SignIn() {
-	const theme = useTheme()
+	const { colors, semantic } = useMaterialTheme()
 	const router = useRouter()
 	const [form, setForm] = useState<SignInForm>({ username: '', password: '' })
 	const [errorState, setErrorState] = useState<ErrorState>({})
@@ -64,7 +66,7 @@ export default function SignIn() {
 		onSuccess: async ({ isSignedIn, nextStep }) => {
 			if (!isSignedIn || nextStep.signInStep !== 'DONE') {
 				setErrorState({
-					password: 'Sign-in requires an extra verification step',
+					password: t('auth.extraVerification'),
 				})
 				return
 			}
@@ -74,7 +76,7 @@ export default function SignIn() {
 				const idToken = tokens?.idToken?.toString()
 				if (!idToken) {
 					setErrorState({
-						password: 'Could not establish a session, please try again',
+						password: t('auth.sessionFailed'),
 					})
 					return
 				}
@@ -83,7 +85,7 @@ export default function SignIn() {
 				router.replace('/onboarding/onboarding4')
 			} catch {
 				setErrorState({
-					password: 'Could not establish a session, please try again',
+					password: t('auth.sessionFailed'),
 				})
 			}
 		},
@@ -95,7 +97,7 @@ export default function SignIn() {
 			}
 			setErrorState((prev) => ({
 				...prev,
-				password: 'Something went wrong, please try again',
+				password: t('auth.genericError'),
 			}))
 		},
 	})
@@ -108,9 +110,9 @@ export default function SignIn() {
 	const handleSignIn = () => {
 		const nextErrors: ErrorState = {}
 		if (!form.username.trim() || !form.username.includes('@')) {
-			nextErrors.username = 'Enter a valid email'
+			nextErrors.username = t('auth.invalidEmail')
 		}
-		if (!form.password) nextErrors.password = 'Password is required'
+		if (!form.password) nextErrors.password = t('auth.passwordRequired')
 
 		if (Object.keys(nextErrors).length > 0) {
 			setErrorState(nextErrors)
@@ -123,13 +125,7 @@ export default function SignIn() {
 
 	const errorText = (field: keyof ErrorState) =>
 		errorState[field] ? (
-			<Text
-				style={{
-					color: theme.colors.fault,
-					fontSize: theme.font.sm,
-					marginTop: theme.space.x2s,
-				}}
-			>
+			<Text className="mt-1 text-body-medium text-status-fault">
 				{errorState[field]}
 			</Text>
 		) : null
@@ -137,51 +133,26 @@ export default function SignIn() {
 	return (
 		<>
 			<KeyboardAwareScrollView>
-				<View
-					style={{
-						width: '100%',
-						alignItems: 'center',
-						marginBottom: theme.space.lg,
-						justifyContent: 'center',
-					}}
-				>
+				<View className="mb-4 w-full items-center justify-center">
 					<View
+						className="mb-3 items-center justify-center rounded-md3-lg"
 						style={{
-							backgroundColor: theme.colors.accentTint,
-							borderRadius: theme.radius.card,
+							backgroundColor: colors.primaryContainer,
 							width: 68,
 							height: 68,
-							alignItems: 'center',
-							justifyContent: 'center',
-							marginBottom: theme.space.md,
 						}}
 					>
-						<SpiralSvg width={36} height={36} color={theme.colors.accent} />
+						<SpiralSvg width={36} height={36} color={colors.primary} />
 					</View>
-					<Text
-						style={{
-							fontSize: theme.font.lg,
-							fontWeight: theme.fontWeight.semibold,
-							textAlign: 'center',
-							color: theme.colors.textPrimary,
-						}}
-					>
-						Welcome back
+					<Text className="text-center text-headline-small font-medium text-on-background">
+						{t('auth.welcomeBack')}
 					</Text>
-					<Text
-						style={{
-							fontSize: theme.font.sm,
-							textAlign: 'center',
-							fontWeight: theme.fontWeight.regular,
-							color: theme.colors.textSecondary,
-							marginTop: theme.space.x2s,
-						}}
-					>
-						Sign in to continue
+					<Text className="mt-1 text-center text-body-medium text-on-surface-variant">
+						{t('auth.signInToContinue')}
 					</Text>
 				</View>
 
-				<View style={{ width: '100%', gap: theme.space.x2l }}>
+				<View className="w-full gap-6">
 					<View>
 						<Input
 							label={t('auth.email')}
@@ -190,7 +161,7 @@ export default function SignIn() {
 							autoCapitalize="none"
 							autoCorrect={false}
 							onChangeText={(value) => handleInputChange('username', value)}
-							labelBackground={theme.colors.surfaceRaised}
+							labelBackground={semantic.surfaceRaised}
 						/>
 						{errorText('username')}
 					</View>
@@ -202,7 +173,7 @@ export default function SignIn() {
 							autoCorrect={false}
 							autoComplete="password"
 							onChangeText={(value) => handleInputChange('password', value)}
-							labelBackground={theme.colors.surfaceRaised}
+							labelBackground={semantic.surfaceRaised}
 							onSubmitEditing={handleSignIn}
 							textContentType="password"
 							secureTextEntry
@@ -220,8 +191,8 @@ export default function SignIn() {
 					icon={
 						<MaterialIcons
 							name="arrow-forward"
-							size={theme.space.iconSize}
-							color={theme.colors.buttonPrimaryText}
+							size={22}
+							color={semantic.buttonPrimaryText}
 						/>
 					}
 				/>

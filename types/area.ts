@@ -32,8 +32,14 @@ export const manualOverrideSchema = z.object({
 
 export type ManualOverride = z.infer<typeof manualOverrideSchema>
 
+/** Fixed by the SKU; never configured from the app. */
+export const stationRoleSchema = z
+	.enum(['relay', 'sensor', 'unknown'])
+	.catch('unknown')
+
 export const stationSchema = z.object({
 	id: z.number(),
+	role: stationRoleSchema,
 	type: z
 		.enum([
 			'Solenoid',
@@ -75,12 +81,15 @@ export type StationSchedule = z.infer<
 	typeof stationSchema.shape.schedules
 >[number]
 export type StationType = z.infer<typeof stationSchema.shape.type>
+export type StationRole = z.infer<typeof stationRoleSchema>
 export type Station = z.infer<typeof stationSchema>
 export const stationArrSchema = z.array(stationSchema)
 
 // MQTT area data structure
 export interface AreaMqttData {
 	key: string
+	/** Hardware model reported by the firmware, e.g. "SKU_A". */
+	sku?: string
 	// stations are keyed by station ID
 	stations: Record<number, Station>
 	lastUpdated: string
@@ -94,6 +103,7 @@ export const stationUpdateSchema = stationSchema.omit({
 	status: true,
 	schedules: true,
 	type: true,
+	role: true,
 })
 
 // Combined area data structure for editing

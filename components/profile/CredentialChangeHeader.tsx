@@ -1,6 +1,5 @@
 import { View, Text } from 'react-native'
 
-import { useTheme } from '@/context/ThemeContext'
 import { t } from '@/i18n'
 
 interface CredentialChangeHeaderProps {
@@ -16,35 +15,16 @@ export function CredentialChangeHeader({
 	currentValue,
 	currentLabel = t('common.current'),
 }: CredentialChangeHeaderProps) {
-	const theme = useTheme()
-
 	return (
-		<View style={{ gap: theme.space.xs }}>
-			<Text
-				style={{
-					fontSize: theme.font.lg,
-					fontWeight: theme.fontWeight.semibold,
-					color: theme.colors.textPrimary,
-				}}
-			>
+		<View className="gap-1">
+			<Text className="text-headline-small font-medium text-on-background">
 				{title}
 			</Text>
-			<Text
-				style={{
-					fontSize: theme.font.sm,
-					color: theme.colors.textSecondary,
-				}}
-			>
+			<Text className="text-body-medium text-on-surface-variant">
 				{description}
 			</Text>
 			{currentValue && (
-				<Text
-					style={{
-						fontSize: theme.font.sm,
-						color: theme.colors.textMuted,
-						marginTop: theme.space.x2s,
-					}}
-				>
+				<Text className="mt-1 text-body-medium text-outline">
 					{currentLabel}: {currentValue}
 				</Text>
 			)}

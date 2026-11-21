@@ -1,0 +1,100 @@
+const MATERIAL_ROLES = [
+	'primary',
+	'onPrimary',
+	'primaryContainer',
+	'onPrimaryContainer',
+	'inversePrimary',
+	'secondary',
+	'onSecondary',
+	'secondaryContainer',
+	'onSecondaryContainer',
+	'tertiary',
+	'onTertiary',
+	'tertiaryContainer',
+	'onTertiaryContainer',
+	'error',
+	'onError',
+	'errorContainer',
+	'onErrorContainer',
+	'background',
+	'onBackground',
+	'surface',
+	'onSurface',
+	'surfaceVariant',
+	'onSurfaceVariant',
+	'surfaceContainerLowest',
+	'surfaceContainerLow',
+	'surfaceContainer',
+	'surfaceContainerHigh',
+	'surfaceContainerHighest',
+	'inverseSurface',
+	'inverseOnSurface',
+	'outline',
+	'outlineVariant',
+	'scrim',
+]
+
+const STATUS_COLOR_KEYS = [
+	'running',
+	'runningBg',
+	'runningBorder',
+	'online',
+	'onlineBg',
+	'onlineBorder',
+	'warning',
+	'warningBg',
+	'warningBorder',
+	'fault',
+	'faultBg',
+	'faultBorder',
+	'offline',
+	'offlineBg',
+	'offlineBorder',
+	'scheduled',
+	'scheduledBg',
+	'scheduledBorder',
+	'scheduleActive',
+	'scheduleActiveBg',
+	'scheduleActiveBorder',
+]
+
+const BUTTON_COLOR_KEYS = [
+	'buttonPrimary',
+	'buttonPrimaryText',
+	'buttonPrimaryPressed',
+	'buttonSecondary',
+	'buttonSecondaryText',
+	'buttonSecondaryBorder',
+	'buttonSecondaryPressed',
+	'buttonTertiaryPressed',
+	'buttonDestructive',
+	'buttonDestructiveText',
+	'buttonDestructivePressed',
+	'buttonDisabled',
+	'buttonDisabledText',
+]
+
+const GRADIENT_COLOR_KEYS = ['gradientStart', 'gradientEnd']
+
+const TERMINAL_COLOR_KEYS = [
+	'bg',
+	'muted',
+	'text',
+	'debug',
+	'info',
+	'warning',
+	'error',
+	'critical',
+]
+
+const kebab = (key) =>
+	key.replace(/[A-Z]/g, (match) => `-${match.toLowerCase()}`)
+
+module.exports = {
+	MATERIAL_ROLES,
+	STATUS_COLOR_KEYS,
+	BUTTON_COLOR_KEYS,
+	GRADIENT_COLOR_KEYS,
+	TERMINAL_COLOR_KEYS,
+	kebab,
+}

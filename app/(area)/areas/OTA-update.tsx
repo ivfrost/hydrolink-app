@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useMutation } from '@tanstack/react-query'
@@ -10,31 +10,14 @@ import KeyboardAwareScrollView from '@/components/layout/KeyboardAwareScrollView
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import { Picker } from '@/components/ui/Picker'
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
+import { t } from '@/i18n'
 import { firmwareUploadFn } from '@/mutations/storage'
 import { AppError } from '@/types/api'
 import { FileUploadPayload } from '@/types/storage'
 
 export default function AdminBinUpload() {
-	const theme = useTheme()
-
-	const styles = StyleSheet.create({
-		content: {
-			gap: theme.space.md,
-		},
-		description: {
-			fontSize: theme.font.sm,
-			lineHeight: theme.lineHeight.sm,
-			marginBottom: theme.space.x2s,
-		},
-		fileSelector: {
-			gap: theme.space.sm,
-		},
-		forceHint: {
-			fontSize: theme.font.xs,
-			lineHeight: theme.lineHeight.cardTextSubtitle,
-		},
-	})
+	const { colors } = useMaterialTheme()
 	const [file, setFile] = useState<FileUploadPayload | null>(null)
 	const [version, setVersion] = useState('')
 	const [forceInstall, setForceInstall] = useState(false)
@@ -143,15 +126,13 @@ export default function AdminBinUpload() {
 
 	return (
 		<KeyboardAwareScrollView>
-			<View style={styles.content}>
-				<Text
-					style={[styles.description, { color: theme.colors.textSecondary }]}
-				>
+			<View className="gap-3">
+				<Text className="mb-1 text-body-medium text-on-surface-variant">
 					Upload a compiled firmware (.bin) for a hydrolink device. All devices
 					matching the technical name will be notified to download and flash it.
 				</Text>
 
-				<View style={styles.fileSelector}>
+				<View className="gap-2">
 					<Button
 						label={file ? file.name : 'Select firmware .bin file'}
 						variant="secondary"
@@ -162,7 +143,7 @@ export default function AdminBinUpload() {
 				</View>
 
 				<Picker
-					label="Technical Name"
+					label={t('areas.technicalName')}
 					options={technicalNameOptions}
 					selectedValue={technicalName}
 					onValueChange={setTechnicalName}
@@ -170,32 +151,32 @@ export default function AdminBinUpload() {
 				/>
 
 				<Input
-					label="Version"
+					label={t('areas.version')}
 					value={version}
 					keyboardType="decimal-pad"
 					onChangeText={setVersion}
 					autoCapitalize="none"
-					labelBackground={theme.colors.surface}
+					labelBackground={colors.surface}
 					placeholder="e.g. 2.1.0"
-					placeholderTextColor={theme.colors.textMuted}
+					placeholderTextColor={colors.outline}
 				/>
 
 				<Button
-					label="Force install"
+					label={t('areas.forceInstall')}
 					variant="tertiary"
 					modifier={['full']}
 					icon={
 						forceInstall ? (
 							<MaterialCommunityIcons
 								name="checkbox-marked"
-								size={theme.space.iconSize}
-								color={theme.colors.accent}
+								size={22}
+								color={colors.primary}
 							/>
 						) : (
 							<MaterialCommunityIcons
 								name="checkbox-blank-outline"
-								size={theme.space.iconSize}
-								color={theme.colors.textMuted}
+								size={22}
+								color={colors.outline}
 							/>
 						)
 					}
@@ -203,13 +184,13 @@ export default function AdminBinUpload() {
 					onPress={() => setForceInstall((prev) => !prev)}
 				/>
 
-				<Text style={[styles.forceHint, { color: theme.colors.textMuted }]}>
+				<Text className="text-body-small text-outline">
 					When enabled, devices will install the firmware even if the version is
 					the same or lower than the currently installed version.
 				</Text>
 
 				<Button
-					label="Upload firmware"
+					label={t('areas.uploadFirmware')}
 					modifier={['full', 'tall']}
 					icon="upload"
 					loading={isUploadingFirmware}

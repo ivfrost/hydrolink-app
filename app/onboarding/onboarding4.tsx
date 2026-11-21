@@ -17,7 +17,7 @@ import Button from '@/components/ui/Button'
 import Subtitle from '@/components/ui/Subtitle'
 import Title from '@/components/ui/Title'
 import { tanstackKeys } from '@/constants'
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 import { areaLinkMutationFn } from '@/mutations/areas'
 import { areasQueryFn } from '@/queries/areas'
@@ -26,7 +26,7 @@ import { AppError } from '@/types/api'
 
 export default function OnboardingStep4() {
 	const queryClient = useQueryClient()
-	const theme = useTheme()
+	const { colors, semantic } = useMaterialTheme()
 	const bottomSheetRef = useRef<BottomSheet>(null)
 	const router = useRouter()
 	const [linkCode, setLinkCode] = useState('')
@@ -39,9 +39,9 @@ export default function OnboardingStep4() {
 		mutationFn: areaLinkMutationFn,
 		onSuccess: () => {
 			setHasOnboarded(true)
-			Burnt.toast({ title: 'Area linked successfully', preset: 'done' })
+			Burnt.toast({ title: t('areas.linkedSuccess'), preset: 'done' })
 			queryClient.refetchQueries({ queryKey: ['areas'] })
-			router.replace('/(tabs)')
+			router.replace('/')
 		},
 		onError: (error: AppError) => {
 			Burnt.toast({
@@ -66,7 +66,7 @@ export default function OnboardingStep4() {
 			return
 		}
 		if (areas && areas.length > 0) {
-			router.replace('/(tabs)')
+			router.replace('/')
 		}
 	}, [router, areas, fetchAreasPending])
 
@@ -79,7 +79,7 @@ export default function OnboardingStep4() {
 		if (cleanedCode.length === 32) {
 			mutate(cleanedCode)
 		} else {
-			Burnt.toast({ title: 'The Link Code must be 32 characters long' })
+			Burnt.toast({ title: t('areas.linkCodeInvalid') })
 		}
 
 		// Clear the navigation parameter immediately so the same code
@@ -89,15 +89,8 @@ export default function OnboardingStep4() {
 
 	if (fetchAreasPending || (areas && areas.length > 0)) {
 		return (
-			<View
-				style={{
-					flex: 1,
-					justifyContent: 'center',
-					alignItems: 'center',
-					backgroundColor: theme.colors.surface,
-				}}
-			>
-				<ActivityIndicator size="large" color={theme.colors.accent} />
+			<View className="flex-1 items-center justify-center bg-background">
+				<ActivityIndicator size="large" color={colors.primary} />
 			</View>
 		)
 	}
@@ -112,7 +105,7 @@ export default function OnboardingStep4() {
 	const handleLinkCodeSubmit = () => {
 		if (linkCode.length !== 32) {
 			Burnt.dismissAllAlerts()
-			Burnt.toast({ title: 'The Link Code must be of 32 characters of length' })
+			Burnt.toast({ title: t('areas.linkCodeInvalid') })
 			return
 		}
 		bottomSheetRef.current?.close()
@@ -122,28 +115,19 @@ export default function OnboardingStep4() {
 
 	return (
 		<OnboardContainer>
-			<View
-				style={{
-					justifyContent: 'center',
-					alignItems: 'center',
-					gap: theme.space.xl,
-				}}
-			>
+			<View className="items-center justify-center gap-5">
 				<CurrentLocationIllustration
 					width={300}
 					height={300}
-					color={theme.colors.accent}
+					color={colors.primary}
 				/>
 				<OnboardTextWrapper>
 					<Title text={t('onboarding.addFirstAreaTitle')} />
 					<Subtitle>
 						{t('onboarding.addFirstAreaSubtitleBeforeCode')}{' '}
 						<Text
-							style={{
-								fontVariant: ['small-caps'],
-								color: theme.colors.textPrimary,
-								fontWeight: theme.fontWeight.medium,
-							}}
+							className="font-medium text-on-background"
+							style={{ fontVariant: ['small-caps'] }}
 						>
 							{t('areas.enterLinkCode')}
 						</Text>{' '}
@@ -163,18 +147,18 @@ export default function OnboardingStep4() {
 								size="small"
 								color={
 									fetchAreasPending
-										? theme.colors.buttonDisabledText
-										: theme.colors.buttonPrimaryText
+										? semantic.buttonDisabledText
+										: semantic.buttonPrimaryText
 								}
 							/>
 						) : (
 							<MaterialIcons
 								name="add"
-								size={theme.space.iconSize}
+								size={22}
 								color={
 									fetchAreasPending
-										? theme.colors.buttonDisabledText
-										: theme.colors.buttonPrimaryText
+										? semantic.buttonDisabledText
+										: semantic.buttonPrimaryText
 								}
 							/>
 						)
@@ -182,7 +166,7 @@ export default function OnboardingStep4() {
 				/>
 				<Button
 					label={t('onboarding.skipForNow')}
-					onPress={() => router.replace('/(tabs)')}
+					onPress={() => router.replace('/')}
 					variant="secondary"
 				/>
 			</ButtonColumnWrapper>
@@ -194,48 +178,40 @@ export default function OnboardingStep4() {
 					icon={
 						<MaterialIcons
 							name="qr-code-scanner"
-							size={theme.space.iconSize}
-							color={theme.colors.buttonPrimaryText}
+							size={22}
+							color={semantic.buttonPrimaryText}
 						/>
 					}
 					onPress={handleGoScan}
 				/>
-				<View
-					style={{
-						flexDirection: 'row',
-						width: '100%',
-						alignItems: 'center',
-						gap: theme.space.x2l,
-						marginVertical: theme.space.base,
-					}}
-				>
+				<View className="my-3 w-full flex-row items-center gap-6">
 					<View
 						style={{
-							backgroundColor: theme.colors.outline,
+							backgroundColor: colors.outlineVariant,
 							height: 2,
 							flex: 1,
 						}}
 					/>
-					<Text style={{ color: theme.colors.textSecondary }}>
+					<Text className="text-body-medium text-on-surface-variant">
 						or enter manually
 					</Text>
 					<View
 						style={{
 							width: 'auto',
-							backgroundColor: theme.colors.outline,
+							backgroundColor: colors.outlineVariant,
 							height: 2,
 							flex: 1,
 						}}
 					/>
 				</View>
-				<View style={{ gap: theme.space.x2l }}>
+				<View className="gap-6">
 					<View>
 						<BottomSheetInput
 							label={t('areas.enterLinkCode')}
 							value={linkCode}
 							onChangeText={setLinkCode}
 							onSubmitEditing={handleLinkCodeSubmit}
-							labelBackground={theme.colors.surfaceRaised}
+							labelBackground={semantic.surfaceRaised}
 						/>
 					</View>
 					<Button
@@ -248,11 +224,11 @@ export default function OnboardingStep4() {
 						icon={
 							<MaterialIcons
 								name="arrow-forward"
-								size={theme.space.iconSize}
+								size={22}
 								color={
 									linkCode.length !== 32 || linkPending
-										? theme.colors.buttonDisabledText
-										: theme.colors.buttonSecondaryText
+										? semantic.buttonDisabledText
+										: semantic.buttonSecondaryText
 								}
 							/>
 						}

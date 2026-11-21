@@ -12,6 +12,7 @@
 		".expo/types/**/*.ts",
 		"expo-env.d.ts",
 		"svg.d.ts",
-		"mocks/server.js"
+		"mocks/server.js",
+		"nativewind-env.d.ts"
 	]
 }

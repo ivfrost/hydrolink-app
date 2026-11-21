@@ -3,7 +3,7 @@ import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native'
 
 import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 
 import Button from './Button'
 import HeadingIcon from './HeadingIcon'
@@ -22,6 +22,8 @@ interface EditableInfoCardItemProps extends TextInputProps {
 	onConfirm?: (value: string) => void
 	/** Whether a confirm is in flight (shows a spinner on the button). */
 	confirmLoading?: boolean
+	/** Whether the current value passes validation; hides the confirm when false. */
+	isValid?: boolean
 }
 
 export default function EditableInfoCardItem({
@@ -33,13 +35,19 @@ export default function EditableInfoCardItem({
 	initialValue,
 	onConfirm,
 	confirmLoading = false,
+	isValid = true,
 	...props
 }: EditableInfoCardItemProps) {
-	const theme = useTheme()
+	const { colors, semantic } = useMaterialTheme()
 	const inputRef = useRef<TextInput>(null)
 
 	const hasChanges =
-		onConfirm && initialValue !== undefined && text !== initialValue
+		onConfirm &&
+		initialValue !== undefined &&
+		text.trim().length > 0 &&
+		text !== initialValue &&
+		!error &&
+		isValid
 
 	const styles = StyleSheet.create({
 		cardContainer: {
@@ -48,28 +56,34 @@ export default function EditableInfoCardItem({
 		row: {
 			flexDirection: 'row',
 			alignItems: 'center',
-			gap: theme.space.lg,
-			padding: theme.space.lg,
+			gap: 16,
+			padding: 16,
 		},
 		inputMetaGroup: {
 			flex: 1,
-			gap: theme.space.x3s,
+			gap: 4,
 		},
 		label: {
-			fontSize: theme.font.xs,
-			marginBottom: theme.space.x3s,
-			color: theme.colors.textMuted,
-			fontWeight: theme.fontWeight.regular,
+			// MD3 body-small: 12/16, tracking 0.4
+			fontSize: 12,
+			lineHeight: 16,
+			letterSpacing: 0.4,
+			marginBottom: 4,
+			color: colors.outline,
+			fontWeight: '400',
 		},
 		text: {
-			fontSize: theme.font.base,
-			color: theme.colors.textPrimary,
+			// MD3 body-large: 16/24, tracking 0.5
+			fontSize: 16,
+			lineHeight: 24,
+			letterSpacing: 0.5,
+			color: colors.onBackground,
 		},
 		input: {
 			padding: 0,
 			margin: 0,
 			borderBottomWidth: 1,
-			borderBottomColor: theme.colors.outline,
+			borderBottomColor: colors.outlineVariant,
 			paddingBottom: 4,
 		},
 		bottomContainer: {
@@ -83,8 +97,8 @@ export default function EditableInfoCardItem({
 			<View style={styles.row}>
 				<HeadingIcon
 					icon={icon}
-					statusColor={theme.colors.accent}
-					statusBg={theme.colors.accentTint}
+					statusColor={colors.primary}
+					statusBg={colors.primaryContainer}
 				/>
 				<View style={styles.inputMetaGroup}>
 					<Text style={styles.label}>{label}</Text>
@@ -94,14 +108,16 @@ export default function EditableInfoCardItem({
 								ref={inputRef}
 								value={text}
 								style={[styles.text, styles.input]}
-								placeholderTextColor={theme.colors.textMuted}
+								placeholderTextColor={colors.outline}
 								{...props}
 							/>
 							{error && (
 								<Text
 									style={{
-										color: theme.colors.fault,
-										fontSize: theme.font.xs,
+										color: semantic.fault,
+										fontSize: 12,
+										lineHeight: 16,
+										letterSpacing: 0.4,
 									}}
 								>
 									{error}

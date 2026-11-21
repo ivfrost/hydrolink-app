@@ -2,7 +2,7 @@ import { View } from 'react-native'
 
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 
 import Button from '../ui/Button'
@@ -22,30 +22,28 @@ export function StickyActionButtons({
 	isLoading = false,
 	bottomInset = 0,
 }: StickyActionButtonsProps) {
-	const theme = useTheme()
+	const { colors, semantic } = useMaterialTheme()
 	const discardColor = !disabled
-		? theme.colors.buttonSecondaryText
-		: theme.colors.textMuted
-	const saveColor = !disabled
-		? theme.colors.buttonPrimaryText
-		: theme.colors.textMuted
+		? semantic.buttonSecondaryText
+		: semantic.textMuted
+	const saveColor = !disabled ? semantic.buttonPrimaryText : semantic.textMuted
 
 	return (
 		<View
 			style={{
 				flexDirection: 'row',
-				gap: theme.space.md,
-				paddingHorizontal: theme.space.lg,
-				backgroundColor: theme.colors.surfaceOverlay,
-				paddingTop: theme.space.sm,
-				paddingBottom: bottomInset + theme.space.sm,
+				gap: 8,
+				paddingHorizontal: 16,
+				backgroundColor: semantic.surfaceOverlay,
+				paddingTop: 8,
+				paddingBottom: bottomInset + 8,
 				borderTopWidth: 1,
-				borderTopColor: theme.colors.outline,
-				shadowColor: theme.colors.textPrimary,
+				borderTopColor: colors.outlineVariant,
+				shadowColor: semantic.textPrimary,
 				shadowOffset: { width: 0, height: -2 },
 				shadowOpacity: 0.1,
 				shadowRadius: 8,
-				height: theme.space.stickyBarHeight,
+				height: 90,
 				elevation: 6,
 			}}
 		>
@@ -55,7 +53,7 @@ export function StickyActionButtons({
 				icon={
 					<MaterialCommunityIcons
 						name="undo-variant"
-						size={theme.space.iconSize}
+						size={22}
 						color={discardColor}
 					/>
 				}
@@ -65,8 +63,8 @@ export function StickyActionButtons({
 					justifyContent: 'center',
 					alignItems: 'center',
 					backgroundColor: !disabled
-						? theme.colors.buttonSecondary
-						: theme.colors.buttonDisabled,
+						? semantic.buttonSecondary
+						: semantic.buttonDisabled,
 					opacity: !disabled ? 1 : 0.4,
 				}}
 				disabled={disabled || isLoading}
@@ -79,7 +77,7 @@ export function StickyActionButtons({
 				icon={
 					<MaterialCommunityIcons
 						name="content-save-outline"
-						size={theme.space.iconSize}
+						size={22}
 						color={saveColor}
 					/>
 				}
@@ -87,8 +85,8 @@ export function StickyActionButtons({
 					flex: 1,
 					height: 54,
 					backgroundColor: !disabled
-						? theme.colors.buttonPrimary
-						: theme.colors.buttonDisabled,
+						? semantic.buttonPrimary
+						: semantic.buttonDisabled,
 					opacity: !disabled ? 1 : 0.4,
 				}}
 				disabled={disabled}

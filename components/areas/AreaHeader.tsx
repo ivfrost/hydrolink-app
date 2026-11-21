@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { StyleSheet, Pressable, Text, View } from 'react-native'
 
 import { MaterialCommunityIcons } from '@expo/vector-icons'
-import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useHeaderHeight } from 'expo-router/build/react-navigation'
 
 import { UpdatingLabel } from '@/components/areas/AreaCardItem'
-import { useTheme } from '@/context/ThemeContext'
+import AuthenticatedImage from '@/components/ui/AuthenticatedImage'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 import { AreaDbData } from '@/types/area'
 import resolveImageUrl from '@/utils/resolveImageUrl'
@@ -25,7 +25,7 @@ export default function AreaHeader({
 	online,
 	updating = false,
 }: AreaHeaderProps) {
-	const theme = useTheme()
+	const { semantic } = useMaterialTheme()
 	const headerHeight = useHeaderHeight()
 	const [descriptionExpanded, setDescriptionExpanded] = useState(false)
 	const [descriptionNeedsToggle, setDescriptionNeedsToggle] = useState(false)
@@ -33,44 +33,17 @@ export default function AreaHeader({
 		() => resolveImageUrl(dbArea.imageUrl),
 		[dbArea.imageUrl],
 	)
-	const statusColor = updating
-		? theme.colors.online
-		: online
-			? theme.colors.online
-			: theme.colors.fault
-	const statusBg = updating
-		? theme.colors.onlineBg
-		: online
-			? theme.colors.onlineBg
-			: theme.colors.faultBg
+	const statusColor = updating || online ? semantic.online : semantic.fault
+	const statusBg = updating || online ? semantic.onlineBg : semantic.faultBg
 
 	// Name + location/status block. Shown next to the icon when no image is
 	// set (profile-header style), or below the hero image when one exists.
 	const renderNameBlock = () => (
-		<View
-			style={{
-				flexShrink: 1,
-				gap: theme.space.xs,
-			}}
-		>
-			<View
-				style={{
-					flexDirection: 'row',
-					justifyContent: 'space-between',
-					alignItems: 'flex-start',
-					width: '100%',
-					gap: theme.space.md,
-				}}
-			>
+		<View className="shrink gap-1">
+			<View className="w-full flex-row items-start justify-between gap-3">
 				<Text
 					numberOfLines={1}
-					style={{
-						fontSize: theme.font.xl,
-						fontWeight: theme.fontWeight.semibold,
-						letterSpacing: -0.3,
-						color: theme.colors.textPrimary,
-						flexShrink: 1,
-					}}
+					className="shrink text-headline-medium font-medium text-on-background"
 				>
 					{dbArea.friendlyName || dbArea.key || 'Unnamed Area'}
 				</Text>
@@ -84,55 +57,39 @@ export default function AreaHeader({
 			</View>
 
 			{updating ? (
-				<View style={{ marginTop: theme.space.sm }}>
+				<View className="mt-2">
 					<UpdatingLabel />
 				</View>
 			) : (
-				<View style={{ gap: theme.space.sm }}>
-					<View
-						style={{
-							flexDirection: 'row',
-							alignItems: 'center',
-							gap: theme.space.xs,
-							marginTop: theme.space.x2s,
-						}}
-					>
+				<View className="gap-2">
+					<View className="mt-1 flex-row items-center gap-1">
 						<Badge
 							text={dbArea.key || 'Unknown Key'}
 							icon="pound"
 							iconSize={12}
-							color={theme.colors.textMuted}
-							backgroundColor={theme.colors.surfaceSunken}
+							color={semantic.textMuted}
+							backgroundColor={semantic.surfaceSunken}
 						/>
 						<Badge
 							text={dbArea.locationLabel || 'Unknown Location'}
 							icon="map-marker"
 							iconSize={12}
-							color={theme.colors.textMuted}
-							backgroundColor={theme.colors.surfaceSunken}
+							color={semantic.textMuted}
+							backgroundColor={semantic.surfaceSunken}
 						/>
 					</View>
 					{dbArea.description?.trim() && (
 						<View
-							style={{
-								flexDirection: 'row',
-								alignItems: 'flex-start',
-								gap: theme.space.sm,
-								marginTop: theme.space.sm,
-								paddingEnd: theme.space.md,
-								paddingStart: theme.space.md,
-								paddingVertical: theme.space.sm,
-								borderRadius: theme.radius.boxInCard,
-								backgroundColor: theme.colors.surfaceRaised,
-							}}
+							className="mt-2 flex-row items-start gap-2 rounded-md3-sm px-3 py-2"
+							style={{ backgroundColor: semantic.surfaceRaised }}
 						>
 							<MaterialCommunityIcons
 								name="note-text-outline"
 								size={16}
-								color={theme.colors.textMuted}
-								style={{ marginTop: theme.space.x3s }}
+								color={semantic.textMuted}
+								style={{ marginTop: 4 }}
 							/>
-							<View style={{ flex: 1 }}>
+							<View className="flex-1">
 								<Text
 									numberOfLines={
 										descriptionExpanded
@@ -146,12 +103,7 @@ export default function AreaHeader({
 											setDescriptionNeedsToggle(true)
 										}
 									}}
-									style={{
-										flexShrink: 1,
-										fontSize: theme.font.sm,
-										color: theme.colors.textSecondary,
-										lineHeight: theme.lineHeight.paragraph,
-									}}
+									className="shrink text-body-medium text-on-surface-variant"
 								>
 									{dbArea.description}
 								</Text>
@@ -159,18 +111,9 @@ export default function AreaHeader({
 									<Pressable
 										hitSlop={8}
 										onPress={() => setDescriptionExpanded((prev) => !prev)}
-										style={{
-											marginTop: theme.space.x2s,
-											alignSelf: 'flex-start',
-										}}
+										className="mt-1 self-start"
 									>
-										<Text
-											style={{
-												fontSize: theme.font.xs,
-												fontWeight: theme.fontWeight.semibold,
-												color: theme.colors.accent,
-											}}
-										>
+										<Text className="text-body-small font-medium text-primary">
 											{descriptionExpanded ? 'Show less' : 'Read more'}
 										</Text>
 									</Pressable>
@@ -184,21 +127,24 @@ export default function AreaHeader({
 	)
 
 	return (
-		<View style={{ gap: theme.space.lg }}>
+		<View className="gap-4">
 			{imageUri ? (
 				<>
 					{/* Full-bleed hero image — extends behind the transparent header. */}
-					<View style={{ marginHorizontal: -theme.space.lg }}>
-						<Image
-							source={imageUri}
+					<View
+						className="-mx-4"
+						style={{
+							aspectRatio: 16 / 9,
+							backgroundColor: semantic.surfaceSunken,
+						}}
+					>
+						<AuthenticatedImage
+							uri={imageUri}
 							cachePolicy="memory-disk"
 							contentFit="cover"
-							style={{
-								width: '100%',
-								aspectRatio: 16 / 9,
-							}}
+							style={StyleSheet.absoluteFill}
 							onError={(e) =>
-								console.log('Failed to load image from URI:', imageUri, e.error)
+								console.log('Failed to load image from URI:', imageUri, e)
 							}
 						/>
 						{/* Scrim: dark at top so the header text stays readable. */}
@@ -215,18 +161,7 @@ export default function AreaHeader({
 						/>
 					</View>
 					{/* Name block overlaps the image with rounded top corners. */}
-					<View
-						style={{
-							marginHorizontal: -theme.space.lg,
-							marginTop: -theme.space.x3l,
-							backgroundColor: theme.colors.surface,
-							borderTopLeftRadius: theme.radius.viewOverImage,
-							borderTopRightRadius: theme.radius.viewOverImage,
-							paddingTop: theme.space.x2l,
-							paddingHorizontal: theme.space.lg,
-							paddingBottom: theme.space.lg,
-						}}
-					>
+					<View className="-mx-4 -mt-8 rounded-t-md3-lg bg-background px-4 pb-4 pt-6">
 						{renderNameBlock()}
 					</View>
 				</>
@@ -234,11 +169,9 @@ export default function AreaHeader({
 				/* No image: profile-header style - icon on the left, name and
 				   location/status on the right. */
 				<View
+					className="flex-row items-center gap-5"
 					style={{
-						flexDirection: 'row',
-						alignItems: 'center',
-						gap: theme.space.xl,
-						paddingTop: headerHeight + theme.space.md,
+						paddingTop: headerHeight + 12,
 					}}
 				>
 					{renderNameBlock()}

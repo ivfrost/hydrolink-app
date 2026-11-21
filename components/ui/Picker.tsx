@@ -15,7 +15,7 @@ import {
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { Portal } from '@gorhom/portal'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 
 import Button from './Button'
 
@@ -59,10 +59,11 @@ export function Picker<T extends string | number>({
 	onDisabledPress,
 	modifier = ['outlined', 'small'],
 }: PickerProps<T>) {
-	const theme = useTheme()
+	const { colors, mode } = useMaterialTheme()
 	const anchorRef = useRef(null)
 	const [isOpen, setIsOpen] = useState<boolean>(false)
 	const [menuOpacity] = useState(() => new Animated.Value(0))
+	const [pressedValue, setPressedValue] = useState<string | null>(null)
 	const open = controlledOpen ?? isOpen
 	const setOpen = (v: boolean) => {
 		if (controlledOpen === undefined) setIsOpen(v)
@@ -156,8 +157,11 @@ export function Picker<T extends string | number>({
 		buttonRow: { flexDirection: 'row', alignItems: 'center' },
 		drawer: {
 			position: 'absolute',
-			borderRadius: theme.radius.dropdown,
-			backgroundColor: theme.colors.surfaceRaised,
+			borderRadius: 8,
+			backgroundColor:
+				mode === 'dark'
+					? colors.surfaceContainer
+					: colors.surfaceContainerLowest,
 			shadowColor: '#000',
 			shadowOffset: { width: 0, height: 2 },
 			shadowOpacity: 0.16,
@@ -165,15 +169,15 @@ export function Picker<T extends string | number>({
 			elevation: 6,
 			zIndex: 10000,
 			overflow: 'hidden',
-			paddingVertical: theme.space.sm,
+			paddingVertical: 8,
 		},
 		optionItem: {
-			height: theme.space.buttonSize,
+			height: 48,
 			flexDirection: 'row',
 			alignItems: 'center',
 			justifyContent: 'center',
 			flexWrap: 'nowrap',
-			paddingHorizontal: theme.space.xl,
+			paddingHorizontal: 16,
 		},
 	})
 
@@ -196,8 +200,8 @@ export function Picker<T extends string | number>({
 					icon={
 						<MaterialCommunityIcons
 							name={open ? 'chevron-up' : 'chevron-down'}
-							size={theme.space.iconSize}
-							color={theme.colors.textSecondary}
+							size={22}
+							color={colors.onSurfaceVariant}
 						/>
 					}
 				/>
@@ -245,13 +249,14 @@ export function Picker<T extends string | number>({
 											onValueChange(option.value)
 											close()
 										}}
-										style={({ pressed }) => [
+										onPressIn={() => setPressedValue(String(option.value))}
+										onPressOut={() => setPressedValue(null)}
+										style={[
 											styles.optionItem,
 											{
-												backgroundColor: pressed
-													? theme.colors.accentTint
-													: isSelected
-														? theme.colors.accentTint
+												backgroundColor:
+													pressedValue === String(option.value) || isSelected
+														? colors.primaryContainer
 														: 'transparent',
 											},
 										]}
@@ -261,7 +266,7 @@ export function Picker<T extends string | number>({
 												flexDirection: 'row',
 												alignItems: 'center',
 												flexShrink: 0,
-												gap: theme.space.sm,
+												gap: 8,
 												width: '100%',
 											}}
 										>
@@ -277,15 +282,19 @@ export function Picker<T extends string | number>({
 													<MaterialCommunityIcons
 														name={option.icon}
 														size={18}
-														color={option.iconColor ?? theme.colors.textPrimary}
+														color={option.iconColor ?? colors.onBackground}
 													/>
 												</View>
 											)}
 											<Text
+												numberOfLines={1}
 												style={{
-													color: theme.colors.textPrimary,
-													fontSize: theme.font.base,
-													fontWeight: theme.fontWeight.medium,
+													color: colors.onBackground,
+													// MD3 label-large: 14/20, tracking 0.1
+													fontSize: 14,
+													lineHeight: 20,
+													letterSpacing: 0.1,
+													fontWeight: '500',
 													flex: 1,
 												}}
 											>
@@ -295,7 +304,7 @@ export function Picker<T extends string | number>({
 												<MaterialCommunityIcons
 													name="check"
 													size={18}
-													color={theme.colors.textPrimary}
+													color={colors.onBackground}
 												/>
 											)}
 										</View>

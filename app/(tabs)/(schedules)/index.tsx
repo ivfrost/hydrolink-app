@@ -8,8 +8,9 @@ import { useRouter } from 'expo-router'
 import SchedulesTabScreen from '@/components/schedules/SchedulesTabScreen'
 import StatusScreen from '@/components/status/StatusScreen'
 import { tanstackKeys } from '@/constants'
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
+import { t } from '@/i18n'
 import { areasQueryFn } from '@/queries/areas'
 import { areaScheduleQueryFn } from '@/queries/schedule'
 
@@ -17,7 +18,7 @@ const LAST_SCHEDULE_AREA_KEY = 'hydrolink:last-schedule-area'
 
 export default function ScheduleTabScreen() {
 	const queryClient = useQueryClient()
-	const theme = useTheme()
+	const { colors } = useMaterialTheme()
 	const router = useRouter()
 	const [selectedAreaKey, setSelectedAreaKey] = useState<string | null>(null)
 	const [selectionReady, setSelectionReady] = useState(false)
@@ -118,17 +119,10 @@ export default function ScheduleTabScreen() {
 	// states so it's obvious whether the picker will be populated.
 	if ((!selectionReady && areasPending) || (areas && !selectionReady)) {
 		return (
-			<View
-				style={{
-					flex: 1,
-					justifyContent: 'center',
-					alignItems: 'center',
-					gap: theme.space.md,
-				}}
-			>
-				<ActivityIndicator size="large" color={theme.colors.accent} />
-				<Text style={{ color: theme.colors.textSecondary }}>
-					Loading areas...
+			<View className="flex-1 items-center justify-center gap-3">
+				<ActivityIndicator size="large" color={colors.primary} />
+				<Text className="text-body-medium text-on-surface-variant">
+					{t('schedules.loadingAreas')}
 				</Text>
 			</View>
 		)
@@ -138,8 +132,8 @@ export default function ScheduleTabScreen() {
 		return (
 			<StatusScreen
 				variant="network-error"
-				title="Areas Unavailable"
-				subtitle="We couldn't load your linked areas. Check your connection and try again."
+				title={t('schedules.areasUnavailableTitle')}
+				subtitle={t('schedules.areasUnavailableSubtitle')}
 				onRefresh={onRefresh}
 				isRefreshing={isRefreshing}
 			/>
@@ -149,17 +143,10 @@ export default function ScheduleTabScreen() {
 	// Only show the loading state once an area has actually been selected.
 	if (selectedAreaKey !== null && schedulesPending) {
 		return (
-			<View
-				style={{
-					flex: 1,
-					justifyContent: 'center',
-					alignItems: 'center',
-					gap: theme.space.md,
-				}}
-			>
-				<ActivityIndicator size="large" color={theme.colors.accent} />
-				<Text style={{ color: theme.colors.textSecondary }}>
-					Loading schedules...
+			<View className="flex-1 items-center justify-center gap-3">
+				<ActivityIndicator size="large" color={colors.primary} />
+				<Text className="text-body-medium text-on-surface-variant">
+					{t('schedules.loadingSchedules')}
 				</Text>
 			</View>
 		)
@@ -169,8 +156,8 @@ export default function ScheduleTabScreen() {
 		return (
 			<StatusScreen
 				variant="network-error"
-				title="Schedules Unavailable"
-				subtitle="We couldn't reach the server. Try again shortly."
+				title={t('schedules.unavailableTitle')}
+				subtitle={t('schedules.unavailableSubtitle')}
 				onRefresh={onRefresh}
 				isRefreshing={isRefreshing}
 			/>
@@ -181,8 +168,6 @@ export default function ScheduleTabScreen() {
 		<SchedulesTabScreen
 			areas={areas ?? []}
 			schedules={schedules ?? []}
-			isRefreshing={isRefreshing}
-			onRefresh={onRefresh}
 			onCreateNewSchedule={handleCreateNewSchedule}
 			onEditSchedule={handleEditSchedule}
 			selectedAreaKey={selectedAreaKey}

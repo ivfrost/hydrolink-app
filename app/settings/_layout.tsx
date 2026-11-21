@@ -1,9 +1,9 @@
 import { Stack } from 'expo-router'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 
 export default function SettingsLayout() {
-	const theme = useTheme()
+	const { colors } = useMaterialTheme()
 
 	return (
 		<Stack
@@ -11,12 +11,12 @@ export default function SettingsLayout() {
 				headerShown: true,
 				headerShadowVisible: false,
 				animation: 'slide_from_right',
-				headerTintColor: theme.colors.textPrimary,
+				headerTintColor: colors.onBackground,
 				contentStyle: {
-					backgroundColor: theme.colors.surface,
+					backgroundColor: colors.background,
 				},
 				headerStyle: {
-					backgroundColor: theme.colors.surface,
+					backgroundColor: colors.background,
 				},
 			}}
 		>

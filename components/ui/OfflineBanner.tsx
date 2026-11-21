@@ -1,53 +1,31 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 
 import { MaterialIcons } from '@expo/vector-icons'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 
 interface OfflineBannerProps {
 	message: string
 }
 
 export default function OfflineBanner({ message }: OfflineBannerProps) {
-	const theme = useTheme()
+	const { semantic } = useMaterialTheme()
 
 	return (
 		<View
-			style={[
-				styles.container,
-				{
-					backgroundColor: theme.colors.warningBg,
-					borderColor: theme.colors.warningBorder,
-					borderRadius: theme.radius.badge,
-					paddingVertical: theme.space.sm,
-					paddingHorizontal: theme.space.md,
-					marginBottom: theme.space.md,
-					gap: theme.space.xs,
-				},
-			]}
+			className="mb-3 flex-row items-center gap-1 rounded-md3-xs border px-3 py-2"
+			style={{
+				backgroundColor: semantic.warningBg,
+				borderColor: semantic.warningBorder,
+			}}
 		>
-			<MaterialIcons
-				name="wifi-off"
-				size={theme.space.iconSizeSm}
-				color={theme.colors.warning}
-			/>
+			<MaterialIcons name="wifi-off" size={14} color={semantic.warning} />
 			<Text
-				style={{
-					color: theme.colors.warning,
-					fontSize: theme.font.xs,
-					fontWeight: theme.fontWeight.medium,
-				}}
+				className="text-label-medium font-medium"
+				style={{ color: semantic.warning }}
 			>
 				{message}
 			</Text>
 		</View>
 	)
 }
-
-const styles = StyleSheet.create({
-	container: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		borderWidth: 1,
-	},
-})

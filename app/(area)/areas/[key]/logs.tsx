@@ -8,7 +8,7 @@ import {
 
 import { useLocalSearchParams } from 'expo-router'
 
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { useLogStore } from '@/stores/logStore'
 
 const LEVELS = ['debug', 'info', 'warning', 'error', 'critical'] as const
@@ -34,7 +34,8 @@ function levelIndex(level: LogLevel | undefined): number {
 }
 
 export default function AreaLogs() {
-	const theme = useTheme()
+	const { semantic } = useMaterialTheme()
+	const terminal = semantic.terminal
 	const { key } = useLocalSearchParams() as { key: string }
 	const logs = useLogStore((state) => state.getLogs(key))
 	const [filter, setFilter] = useState<FilterOption>('all')
@@ -64,44 +65,35 @@ export default function AreaLogs() {
 	}, [])
 
 	return (
-		<View style={{ flex: 1, backgroundColor: theme.terminal.bg }}>
+		<View className="flex-1" style={{ backgroundColor: terminal.bg }}>
 			{/* Level filter chips */}
 			<View
-				style={{
-					flexDirection: 'row',
-					gap: theme.space.xs,
-					paddingTop: theme.space.xs,
-					paddingBottom: theme.space.xs,
-					paddingHorizontal: theme.space.sm,
-					backgroundColor: theme.terminal.bg,
-				}}
+				className="flex-row gap-1 px-2 py-1"
+				style={{ backgroundColor: terminal.bg }}
 			>
 				{(['all', ...LEVELS] as FilterOption[]).map((option) => {
 					const selected = filter === option
-					const colorKey: keyof typeof theme.terminal =
+					const colorKey: keyof typeof terminal =
 						option === 'all' ? 'text' : option
-					const color = theme.terminal[colorKey]
+					const color = terminal[colorKey]
 					const label = option === 'all' ? 'ALL' : LEVEL_LABELS[option]
 
 					return (
 						<TouchableOpacity
 							key={option}
 							onPress={() => setFilter(option)}
+							className="rounded-md3-full border px-2 py-1"
 							style={{
-								paddingHorizontal: theme.space.sm,
-								paddingVertical: theme.space.x2s,
-								borderRadius: theme.radius.pill,
 								backgroundColor: selected ? color : 'transparent',
-								borderWidth: 1,
 								borderColor: color,
 							}}
 						>
 							<Text
+								className="text-body-small"
 								style={{
 									fontFamily: 'monospace',
-									fontSize: theme.font.xs,
-									lineHeight: theme.font.xs * 1.2,
-									color: selected ? theme.terminal.bg : color,
+									lineHeight: 14.4,
+									color: selected ? terminal.bg : color,
 								}}
 							>
 								{label}
@@ -118,18 +110,18 @@ export default function AreaLogs() {
 				onContentSizeChange={handleContentSizeChange}
 				scrollEventThrottle={16}
 				contentContainerStyle={{
-					paddingHorizontal: theme.space.md,
-					paddingTop: theme.space.x2s,
-					paddingBottom: theme.space.x3l,
-					gap: theme.space.x2s,
+					paddingHorizontal: 12,
+					paddingTop: 4,
+					paddingBottom: 32,
+					gap: 4,
 				}}
 			>
 				{visibleLogs.length === 0 ? (
 					<Text
+						className="text-body-small"
 						style={{
 							fontFamily: 'monospace',
-							fontSize: theme.font.xs,
-							color: theme.terminal.muted,
+							color: terminal.muted,
 						}}
 					>
 						{logs.length === 0 ? 'Waiting for MQTT logs…' : 'No matching logs'}
@@ -140,11 +132,11 @@ export default function AreaLogs() {
 						return (
 							<Text
 								key={log.id}
+								className="text-body-small"
 								style={{
 									fontFamily: 'monospace',
-									fontSize: theme.font.xs,
-									color: level ? theme.terminal[level] : theme.terminal.text,
-									lineHeight: theme.lineHeight.cardTextSubtitle,
+									color: level ? terminal[level] : terminal.text,
+									lineHeight: 18,
 								}}
 							>
 								{log.payload}

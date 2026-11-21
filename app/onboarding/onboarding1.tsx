@@ -9,12 +9,12 @@ import OnboardTextWrapper from '@/components/onboard/OnboardTextWrapper'
 import Button from '@/components/ui/Button'
 import Subtitle from '@/components/ui/Subtitle'
 import Title from '@/components/ui/Title'
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 
 export default function OnboardingStep1() {
 	const router = useRouter()
-	const theme = useTheme()
+	const { colors } = useMaterialTheme()
 
 	const handleNextStep = () => {
 		// TODO: check whether the user already has linked areas and skip
@@ -31,28 +31,14 @@ export default function OnboardingStep1() {
 
 	return (
 		<OnboardContainer>
-			<Text
-				style={{
-					fontSize: theme.font.xl,
-					fontWeight: theme.fontWeight.medium,
-					color: theme.colors.textPrimary,
-					letterSpacing: -0.4,
-					textAlign: 'center',
-				}}
-			>
+			<Text className="text-center text-headline-medium font-medium text-on-background">
 				Hydrolink
 			</Text>
-			<View
-				style={{
-					justifyContent: 'center',
-					alignItems: 'center',
-					gap: theme.space.xl,
-				}}
-			>
+			<View className="items-center justify-center gap-5">
 				<WebDevicesIllustration
 					width={300}
 					height={230}
-					color={theme.colors.accent}
+					color={colors.primary}
 				/>
 				<OnboardTextWrapper>
 					<Title text={t('onboarding.welcomeTitle')} />

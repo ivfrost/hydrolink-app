@@ -2,8 +2,6 @@ import { View } from 'react-native'
 
 import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons'
 
-import { useTheme } from '@/context/ThemeContext'
-
 export interface HeadingIconProps {
 	icon:
 		| keyof typeof MaterialCommunityIcons.glyphMap
@@ -21,20 +19,17 @@ export default function HeadingIcon({
 	iconSize,
 	rounded = false,
 }: HeadingIconProps) {
-	const theme = useTheme()
+	const size = iconSize ?? 22
+	const padding =
+		statusBg === 'transparent' ? 0 : iconSize && iconSize > 22 ? 12 : 8
+
 	return (
 		<View
+			className="items-center justify-center"
 			style={{
-				padding:
-					statusBg === 'transparent'
-						? 0
-						: iconSize && iconSize > theme.space.iconSize
-							? theme.space.md
-							: theme.space.sm,
-				borderRadius: rounded ? theme.radius.pill : theme.radius.headingIcon,
+				padding,
+				borderRadius: rounded ? 9999 : 12,
 				backgroundColor: statusBg,
-				justifyContent: 'center',
-				alignItems: 'center',
 			}}
 		>
 			{(() => {
@@ -44,7 +39,7 @@ export default function HeadingIcon({
 					return (
 						<MaterialCommunityIcons
 							name={iconName as any}
-							size={iconSize ?? theme.space.iconSize}
+							size={size}
 							color={statusColor}
 						/>
 					)
@@ -52,7 +47,7 @@ export default function HeadingIcon({
 					return (
 						<MaterialIcons
 							name={iconName as any}
-							size={iconSize ?? theme.space.iconSize}
+							size={size}
 							color={statusColor}
 						/>
 					)

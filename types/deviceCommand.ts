@@ -7,7 +7,6 @@ export type DeviceAction =
 	| 'GetStatus'
 	| 'GetAllStatus'
 	| 'SetSecret'
-	| 'SetType'
 	| 'SetName'
 	| 'SetDescription'
 	| 'SetImage'
@@ -21,7 +20,6 @@ export type DeviceCommand = {
 	cause: DeviceCause
 	stationId?: number
 	durationMs?: number
-	type?: string
 	name?: string
 	description?: string
 	secret?: string

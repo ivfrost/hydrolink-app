@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-import { isSensorStationType } from '@/data/area'
+import { groupStations } from '@/data/area'
 import { useAreaStore } from '@/stores/areaStore'
 import { Station } from '@/types/area'
 
@@ -41,10 +41,7 @@ export function useAreaMqttData(areaKey: string | undefined) {
 	const grouped = useMemo(
 		() => ({
 			allStations: sortedStations,
-			solenoids: sortedStations.filter((s) => s.type === 'Solenoid'),
-			fertilizers: sortedStations.filter((s) => s.type === 'FertilizerPump'),
-			sensors: sortedStations.filter((s) => isSensorStationType(s.type)),
-			unclassified: sortedStations.filter((s) => s.type === 'Unknown'),
+			...groupStations(sortedStations),
 		}),
 		[sortedStations],
 	)
@@ -61,6 +58,7 @@ export function useAreaMqttData(areaKey: string | undefined) {
 	return {
 		...grouped,
 		activeSolenoid,
+		sku: mqttAreaData?.sku,
 		isAreaOnline: mqttAreaData?.online ?? false,
 		isUpdating: mqttAreaData?.updating ?? false,
 		lastUpdatedStr: mqttAreaData?.lastUpdated || 'Never',

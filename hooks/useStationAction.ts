@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 
 import * as Burnt from 'burnt'
 
-import { isReadOnlyStationType } from '@/data/area'
+import { isRelayStation } from '@/data/area'
 import { sendDeviceCommand } from '@/services/deviceCommands'
 import { StationAction } from '@/types/area'
 
@@ -103,7 +103,7 @@ export default function useStationAction(
 			const stationType = station?.type
 			const isPendingAction = isStationActionPending(stationId)
 
-			if (stationType && isReadOnlyStationType(stationType)) return true
+			if (station && !isRelayStation(station)) return true
 			if (isPendingAction) return true
 
 			if (stationType === 'Solenoid') {

@@ -9,8 +9,8 @@ import Badge from '@/components/ui/Badge'
 import DropdownMenu from '@/components/ui/DropdownMenu'
 import { tanstackKeys } from '@/constants'
 import { useMqtt } from '@/context/MqttContext'
-import { useTheme } from '@/context/ThemeContext'
 import { AreaMenuOptionValue, getAreaMenuOptions } from '@/data/area'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 import { areaUnlinkMutationFn } from '@/mutations/areas'
 import { areasQueryFn } from '@/queries/areas'
@@ -20,7 +20,7 @@ import { useHeaderStore } from '@/stores/headerStore'
 import { AppError } from '@/types/api'
 
 export default function AreaLayout() {
-	const theme = useTheme()
+	const { colors, mode, semantic } = useMaterialTheme()
 	const { reconnect: reconnectMqtt } = useMqtt()
 	const queryClient = useQueryClient()
 	const isOnline = useAreaStore((state) => state.isOnline)
@@ -131,7 +131,7 @@ export default function AreaLayout() {
 	return (
 		<Stack
 			screenOptions={{
-				headerTintColor: theme.colors.textPrimary,
+				headerTintColor: colors.onBackground,
 			}}
 		>
 			<Stack.Screen
@@ -142,10 +142,10 @@ export default function AreaLayout() {
 					animation: 'slide_from_right',
 					headerTitle: t('areas.scanQrCode'),
 					contentStyle: {
-						backgroundColor: theme.colors.surface,
+						backgroundColor: colors.background,
 					},
 					headerStyle: {
-						backgroundColor: theme.colors.surface,
+						backgroundColor: colors.background,
 					},
 				}}
 			/>
@@ -157,10 +157,10 @@ export default function AreaLayout() {
 					animation: 'slide_from_bottom',
 					headerTitle: 'Edit Area',
 					contentStyle: {
-						backgroundColor: theme.colors.surface,
+						backgroundColor: colors.background,
 					},
 					headerStyle: {
-						backgroundColor: theme.colors.surface,
+						backgroundColor: colors.background,
 					},
 				}}
 			/>
@@ -173,10 +173,10 @@ export default function AreaLayout() {
 					animation: 'slide_from_right',
 					headerTitle: 'OTA Update',
 					contentStyle: {
-						backgroundColor: theme.colors.surface,
+						backgroundColor: colors.background,
 					},
 					headerStyle: {
-						backgroundColor: theme.colors.surface,
+						backgroundColor: colors.background,
 					},
 				}}
 			/>
@@ -192,13 +192,7 @@ export default function AreaLayout() {
 						animation: 'slide_from_right',
 						headerTitle: '',
 						headerLeft: () => (
-							<View
-								style={{
-									flexDirection: 'row',
-									alignItems: 'center',
-									gap: theme.space.sm,
-								}}
-							>
+							<View className="flex-row items-center gap-2">
 								<TouchableOpacity
 									hitSlop={40}
 									onPress={() => {
@@ -211,17 +205,12 @@ export default function AreaLayout() {
 								>
 									<MaterialCommunityIcons
 										name="arrow-left"
-										size={theme.space.iconSize}
-										color={theme.colors.textPrimary}
+										size={22}
+										color={colors.onBackground}
 									/>
 								</TouchableOpacity>
 								<Text
-									style={{
-										fontSize: theme.font.md,
-										color: theme.colors.textPrimary,
-										fontWeight: theme.fontWeight.semibold,
-										flexShrink: 1,
-									}}
+									className="shrink text-title-medium font-medium text-on-background"
 									numberOfLines={1}
 								>
 									Connectivity for {key}
@@ -229,7 +218,7 @@ export default function AreaLayout() {
 							</View>
 						),
 						contentStyle: {
-							backgroundColor: theme.colors.surface,
+							backgroundColor: colors.background,
 						},
 						headerStyle: {
 							backgroundColor: 'transparent',
@@ -251,7 +240,7 @@ export default function AreaLayout() {
 					// The status bar mirrors the header tint: white icons over the
 					// hero image, dark icons once the opaque header fades in.
 					const statusBarStyle = tintDark
-						? theme.mode === 'dark'
+						? mode === 'dark'
 							? 'light'
 							: 'dark'
 						: 'light'
@@ -261,31 +250,58 @@ export default function AreaLayout() {
 						headerShown: true,
 						headerTransparent: true,
 						headerShadowVisible: false,
-						headerTintColor: tintDark ? theme.colors.textPrimary : '#ffffff',
+						headerTintColor: tintDark ? colors.onBackground : '#ffffff',
 						statusBarStyle,
+						headerLeft: tintDark
+							? undefined
+							: () => (
+									<TouchableOpacity
+										accessibilityRole="button"
+										accessibilityLabel="Go back"
+										hitSlop={12}
+										onPress={() => {
+											if (router.canGoBack()) {
+												router.back()
+											} else {
+												router.dismissTo({ pathname: '/(tabs)/areas' })
+											}
+										}}
+										style={{
+											width: 40,
+											height: 40,
+											borderRadius: 20,
+											alignItems: 'center',
+											justifyContent: 'center',
+											marginLeft: 8,
+											backgroundColor: 'rgba(0,0,0,0.45)',
+										}}
+									>
+										<MaterialCommunityIcons
+											name="arrow-left"
+											size={22}
+											color="#ffffff"
+										/>
+									</TouchableOpacity>
+								),
 						headerBackground: () => (
 							<View
 								style={{
 									flex: 1,
-									backgroundColor: theme.colors.surface,
+									backgroundColor: colors.background,
 									opacity,
 								}}
 							/>
 						),
 						contentStyle: {
-							backgroundColor: theme.colors.surface,
+							backgroundColor: colors.background,
 						},
 						presentation: 'modal',
 						headerRight: () => (
 							<DropdownMenu
 								options={getAreaMenuOptions(isOnline(key))}
 								onClick={(optionValue) => handleTappedOption(optionValue, key)}
-								iconColor={tintDark ? theme.colors.textPrimary : '#ffffff'}
-								pressedColor={
-									tintDark
-										? theme.colors.buttonTertiaryPressed
-										: 'rgba(255,255,255,0.2)'
-								}
+								iconColor={tintDark ? colors.onBackground : '#ffffff'}
+								triggerBackground={tintDark ? undefined : 'rgba(0,0,0,0.45)'}
 							/>
 						),
 					}
@@ -300,13 +316,7 @@ export default function AreaLayout() {
 						const { key } = route.params as { key: string }
 
 						return (
-							<View
-								style={{
-									flexDirection: 'row',
-									alignItems: 'center',
-									gap: theme.space.sm,
-								}}
-							>
+							<View className="flex-row items-center gap-2">
 								<TouchableOpacity
 									hitSlop={40}
 									onPress={() => {
@@ -319,25 +329,19 @@ export default function AreaLayout() {
 								>
 									<MaterialCommunityIcons
 										name="arrow-left"
-										size={theme.space.iconSize}
-										color={theme.colors.textPrimary}
+										size={22}
+										color={colors.onBackground}
 									/>
 								</TouchableOpacity>
-								<Text
-									style={{
-										fontSize: theme.font.md,
-										color: theme.colors.textPrimary,
-										fontWeight: theme.fontWeight.semibold,
-									}}
-								>
+								<Text className="text-title-medium font-medium text-on-background">
 									Logs for {key}
 								</Text>
 							</View>
 						)
 					},
 					headerShadowVisible: false,
-					contentStyle: { backgroundColor: theme.colors.surface },
-					headerStyle: { backgroundColor: theme.colors.surface },
+					contentStyle: { backgroundColor: colors.background },
+					headerStyle: { backgroundColor: colors.background },
 					headerRight: () => {
 						const { key } = route.params as { key: string }
 
@@ -346,11 +350,9 @@ export default function AreaLayout() {
 								text={isOnline(key) ? t('status.online') : t('status.offline')}
 								icon="circle"
 								iconSize={8}
-								color={
-									isOnline(key) ? theme.colors.online : theme.colors.offline
-								}
+								color={isOnline(key) ? semantic.online : semantic.offline}
 								backgroundColor={
-									isOnline(key) ? theme.colors.onlineBg : theme.colors.offlineBg
+									isOnline(key) ? semantic.onlineBg : semantic.offlineBg
 								}
 							/>
 						)

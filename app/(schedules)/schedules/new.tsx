@@ -18,9 +18,9 @@ import Input from '@/components/ui/Input'
 import { Picker } from '@/components/ui/Picker'
 import SectionTitle from '@/components/ui/SectionTitle'
 import { tanstackKeys } from '@/constants'
-import { useTheme } from '@/context/ThemeContext'
 import { STATION_TYPE_LABEL } from '@/data/area'
 import { useAreaMqttData } from '@/hooks/useAreaMqttData'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 import {
 	scheduleDeleteMutationFn,
@@ -70,7 +70,7 @@ function nextSevenDays(): { label: string; value: string }[] {
 		return {
 			label:
 				offset === 0
-					? 'Today'
+					? t('common.today')
 					: date.toLocaleDateString(undefined, {
 							weekday: 'short',
 							day: 'numeric',
@@ -123,14 +123,14 @@ function scheduleStartDate(
 }
 
 export default function NewScheduleScreen() {
-	const theme = useTheme()
+	const { colors } = useMaterialTheme()
 	const router = useRouter()
 	const queryClient = useQueryClient()
 	const { areaKey, editDate } = useLocalSearchParams() as {
 		areaKey: string
 		editDate?: string
 	}
-	const { allStations } = useAreaMqttData(areaKey)
+	const { allStations, relays } = useAreaMqttData(areaKey)
 
 	const dates = useMemo(() => nextSevenDays(), [])
 	const [selectedDate, setSelectedDate] = useState(editDate || dates[0].value)
@@ -174,7 +174,7 @@ export default function NewScheduleScreen() {
 	const [offsetMinutes, setOffsetMinutes] = useState('15')
 	const [durationMinutes, setDurationMinutes] = useState('15')
 
-	const stationOptions = allStations.map((station) => ({
+	const stationOptions = relays.map((station) => ({
 		label: `${station.name?.trim() || t('stations.stationFallback').replace('{value}', String(station.id + 1))} · Pin ${station.id}`,
 		value: station.id,
 	}))
@@ -368,11 +368,11 @@ export default function NewScheduleScreen() {
 
 	return (
 		<KeyboardAwareScrollView headerTransparent>
-			<View style={{ gap: theme.space.x2s }}>
+			<View className="gap-1">
 				<SectionTitle
 					text={editDate ? t('schedules.schedules') : t('schedules.area')}
 				/>
-				<Text style={{ color: theme.colors.textPrimary }}>
+				<Text className="text-body-medium text-on-background">
 					{areaKey || t('common.noAreaSelected')}
 				</Text>
 			</View>
@@ -382,7 +382,7 @@ export default function NewScheduleScreen() {
 				<RNScrollView
 					horizontal
 					showsHorizontalScrollIndicator={false}
-					contentContainerStyle={{ gap: theme.space.xs }}
+					contentContainerStyle={{ gap: 4 }}
 				>
 					{dates.map((date) => {
 						const selected = date.value === selectedDate
@@ -390,25 +390,18 @@ export default function NewScheduleScreen() {
 							<TouchableOpacity
 								key={date.value}
 								onPress={() => setSelectedDate(date.value)}
+								className="rounded-md3-full border px-3 py-2"
 								style={{
-									paddingHorizontal: theme.space.md,
-									paddingVertical: theme.space.sm,
-									borderRadius: theme.radius.pill,
-									borderWidth: 1,
 									borderColor: selected
-										? theme.colors.accent
-										: theme.colors.outline,
-									backgroundColor: selected
-										? theme.colors.accent
-										: 'transparent',
+										? colors.primary
+										: colors.outlineVariant,
+									backgroundColor: selected ? colors.primary : 'transparent',
 								}}
 							>
 								<Text
+									className="font-medium"
 									style={{
-										color: selected
-											? theme.colors.buttonPrimaryText
-											: theme.colors.textPrimary,
-										fontWeight: theme.fontWeight.medium,
+										color: selected ? colors.onPrimary : colors.onBackground,
 									}}
 								>
 									{date.label}
@@ -422,39 +415,24 @@ export default function NewScheduleScreen() {
 			<View>
 				<SectionTitle text={t('common.windows')} />
 				{windows.length === 0 ? (
-					<Text style={{ color: theme.colors.textSecondary }}>
+					<Text className="text-body-medium text-on-surface-variant">
 						{t('schedules.noWindowsForDay')}
 					</Text>
 				) : (
-					<View style={{ gap: theme.space.sm }}>
+					<View className="gap-2">
 						{windows.map((window) => (
 							<View
 								key={window.key}
-								style={{
-									flexDirection: 'row',
-									alignItems: 'center',
-									justifyContent: 'space-between',
-									gap: theme.space.sm,
-									padding: theme.space.md,
-									borderRadius: theme.radius.boxInCard,
-									backgroundColor: theme.colors.surfaceRaised,
-									borderWidth: 1,
-									borderColor: theme.colors.outline,
-								}}
+								className="flex-row items-center justify-between gap-2 rounded-md3-sm border border-outline-variant bg-surface-container-lowest p-3 dark:bg-surface-container"
 							>
-								<View style={{ flex: 1 }}>
-									<Text
-										style={{
-											color: theme.colors.textPrimary,
-											fontWeight: theme.fontWeight.medium,
-										}}
-									>
+								<View className="flex-1">
+									<Text className="text-body-large font-medium text-on-background">
 										{stationName(window.pin)}
 									</Text>
-									<Text style={{ color: theme.colors.textMuted }}>
+									<Text className="text-body-medium text-outline">
 										{stationDetails(window.pin)}
 									</Text>
-									<Text style={{ color: theme.colors.textSecondary }}>
+									<Text className="text-body-medium text-on-surface-variant">
 										{window.startType === 'FIXED'
 											? `${t('schedules.at')} ${window.fixedTime}`
 											: `${window.offsetMinutes ?? 0} ${t('schedules.minutesFrom')} ${
@@ -471,8 +449,8 @@ export default function NewScheduleScreen() {
 								>
 									<MaterialCommunityIcons
 										name="close-circle-outline"
-										size={theme.space.iconSize}
-										color={theme.colors.textMuted}
+										size={22}
+										color={colors.outline}
 									/>
 								</TouchableOpacity>
 							</View>
@@ -484,11 +462,11 @@ export default function NewScheduleScreen() {
 			<View>
 				<SectionTitle text={t('schedules.addWindow')} />
 				{stationOptions.length === 0 ? (
-					<Text style={{ color: theme.colors.textSecondary }}>
+					<Text className="text-body-medium text-on-surface-variant">
 						{t('schedules.waitingForStations')}
 					</Text>
 				) : (
-					<View style={{ gap: theme.space.md }}>
+					<View className="gap-3">
 						<Picker
 							label={t('schedules.station')}
 							modifier={['full', 'tall', 'outlined']}
@@ -515,7 +493,7 @@ export default function NewScheduleScreen() {
 						/>
 
 						{startType === 'FIXED' ? (
-							<View style={{ flexDirection: 'row', gap: theme.space.sm }}>
+							<View className="flex-row gap-2">
 								<View style={{ flex: 1 }}>
 									<Picker
 										label={t('schedules.hour')}
@@ -572,7 +550,7 @@ export default function NewScheduleScreen() {
 								/>
 								<Input
 									label={t('schedules.offset')}
-									labelBackground={theme.colors.surface}
+									labelBackground={colors.surface}
 									value={offsetMinutes}
 									onChangeText={setOffsetMinutes}
 									keyboardType="numbers-and-punctuation"
@@ -583,7 +561,7 @@ export default function NewScheduleScreen() {
 
 						<Input
 							label={t('schedules.duration')}
-							labelBackground={theme.colors.surface}
+							labelBackground={colors.surface}
 							value={durationMinutes}
 							onChangeText={setDurationMinutes}
 							keyboardType="number-pad"

@@ -7,6 +7,7 @@ import { Portal } from '@gorhom/portal'
 
 import BottomSheet from '@/components/layout/BottomSheet'
 import BottomSheetInput from '@/components/ui/BottomSheetInput'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 
 import Button from '../ui/Button'
@@ -19,7 +20,6 @@ export interface AreaBottomSheetProps {
 	onLinkCodeSubmit: () => void
 	linkPending: boolean
 	serverUnavailable: boolean
-	theme: any
 }
 
 export default function AreaBottomSheet({
@@ -30,8 +30,11 @@ export default function AreaBottomSheet({
 	onLinkCodeSubmit,
 	linkPending,
 	serverUnavailable,
-	theme,
 }: AreaBottomSheetProps) {
+	const { colors, semantic, mode } = useMaterialTheme()
+	const raisedBackground =
+		mode === 'dark' ? colors.surfaceContainer : colors.surfaceContainerLowest
+
 	return (
 		<Portal>
 			<BottomSheet ref={bottomSheetRef} snapPoints={[364]}>
@@ -41,46 +44,38 @@ export default function AreaBottomSheet({
 					icon={
 						<MaterialIcons
 							name="qr-code-scanner"
-							size={theme.space.iconSize}
-							color={theme.colors.buttonPrimaryText}
+							size={22}
+							color={semantic.buttonPrimaryText}
 						/>
 					}
 					onPress={onScanPress}
 				/>
-				<View
-					style={{
-						flexDirection: 'row',
-						width: '100%',
-						alignItems: 'center',
-						gap: theme.space.x2l,
-						marginVertical: theme.space.base,
-					}}
-				>
+				<View className="my-3 w-full flex-row items-center gap-6">
 					<View
 						style={{
-							backgroundColor: theme.colors.outline,
+							backgroundColor: colors.outlineVariant,
 							height: 2,
 							flex: 1,
 						}}
 					/>
-					<Text style={{ color: theme.colors.textSecondary }}>
+					<Text className="text-body-medium text-on-surface-variant">
 						or enter manually
 					</Text>
 					<View
 						style={{
-							backgroundColor: theme.colors.outline,
+							backgroundColor: colors.outlineVariant,
 							height: 2,
 							flex: 1,
 						}}
 					/>
 				</View>
-				<View style={{ gap: theme.space.md, marginTop: theme.space.x2l }}>
+				<View className="mt-6 gap-3">
 					<BottomSheetInput
 						label={t('areas.enterLinkCode')}
 						value={linkCode}
 						onChangeText={setLinkCode}
 						onSubmitEditing={onLinkCodeSubmit}
-						labelBackground={theme.colors.surfaceRaised}
+						labelBackground={raisedBackground}
 					/>
 					<Button
 						label={t('areas.submit')}
@@ -94,11 +89,11 @@ export default function AreaBottomSheet({
 						icon={
 							<MaterialIcons
 								name="arrow-forward"
-								size={theme.space.iconSize}
+								size={22}
 								color={
 									linkCode.length !== 32 || linkPending
-										? theme.colors.textMuted
-										: theme.colors.buttonSecondaryText
+										? semantic.textMuted
+										: semantic.buttonSecondaryText
 								}
 							/>
 						}

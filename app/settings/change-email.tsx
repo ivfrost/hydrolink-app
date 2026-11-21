@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, Text, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as Burnt from 'burnt'
@@ -9,12 +8,12 @@ import { useDebounce } from 'use-debounce'
 
 import ChangeEmailIllustration from '@/assets/images/profile/undraw_message-sent_iyz6.svg'
 import KeyboardAwareScrollView from '@/components/layout/KeyboardAwareScrollView'
-import { StickyActionButtons } from '@/components/layout/StickyActionButtons'
 import { CredentialChangeHeader } from '@/components/profile/CredentialChangeHeader'
 import { EditableProfileInfoCard } from '@/components/profile/EditableProfileInfoCard'
 import SectionTitle from '@/components/ui/SectionTitle'
 import { tanstackKeys } from '@/constants'
-import { useTheme } from '@/context/ThemeContext'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
+import { t } from '@/i18n'
 import { profileUpdateFn } from '@/mutations/profile'
 import { checkAvailabilityFn } from '@/queries/auth'
 import { profileQueryFn } from '@/queries/profile'
@@ -33,10 +32,9 @@ type ErrorState = {
 }
 
 export default function ChangeEmailScreen() {
-	const theme = useTheme()
+	const { colors } = useMaterialTheme()
 	const router = useRouter()
 	const queryClient = useQueryClient()
-	const insets = useSafeAreaInsets()
 	const [errorState, setErrorState] = useState<ErrorState>({})
 	const [inputState, setInputState] = useState<Partial<ProfileUpdatePayload>>({
 		email: '',
@@ -72,14 +70,14 @@ export default function ChangeEmailScreen() {
 			Burnt.toast({
 				title:
 					error.code === 'UNKNOWN_ERROR'
-						? 'An unknown error occurred. Please try again.'
+						? t('auth.genericError')
 						: error.message,
 				preset: 'error',
 			})
 		},
 		onSuccess: async (updatedUser: User) => {
 			Burnt.toast({
-				title: 'Email updated successfully',
+				title: t('credentials.emailUpdated'),
 				preset: 'done',
 			})
 			// Evict the old profile data and update with the new one
@@ -122,26 +120,20 @@ export default function ChangeEmailScreen() {
 		if (isEmailSameAsCurrent) {
 			setErrorState((prev) => ({
 				...prev,
-				email: 'New email cannot be the same as your current email',
+				email: t('credentials.sameEmail'),
 			}))
 			return
 		}
 
 		// Email availability check
 		if (isEmailAvailable === false && debouncedEmail !== profile?.email) {
-			setErrorState((prev) => ({ ...prev, email: 'Email is already taken' }))
+			setErrorState((prev) => ({ ...prev, email: t('credentials.emailTaken') }))
 			return
 		} else {
 			setErrorState((prev) => ({ ...prev, email: '' }))
 		}
 
 		mutate(payload)
-	}
-
-	const handleDiscard = () => {
-		if (!profile) return
-		setInputState({ email: '', currentPassword: '' })
-		setErrorState({})
 	}
 
 	useEffect(() => {
@@ -157,7 +149,7 @@ export default function ChangeEmailScreen() {
 		if (profile.email === debouncedEmail) {
 			setErrorState((prev) => ({
 				...prev,
-				email: 'New email cannot be the same as your current email',
+				email: t('credentials.sameEmail'),
 			}))
 			return
 		}
@@ -172,7 +164,7 @@ export default function ChangeEmailScreen() {
 		}
 
 		if (isEmailAvailable === false) {
-			setErrorState((prev) => ({ ...prev, email: 'Email is already taken' }))
+			setErrorState((prev) => ({ ...prev, email: t('credentials.emailTaken') }))
 		} else {
 			setErrorState((prev) => ({ ...prev, email: '' }))
 		}
@@ -189,71 +181,49 @@ export default function ChangeEmailScreen() {
 		}
 	}, [profileLoadError, router])
 
-	// Button state management logic
-	const hasErrors = Object.values(errorState).some((msg) => !!msg)
-	const hasChanges =
-		profile && inputState.email && inputState.email !== profile.email
-	const hasEmptyFields = !inputState.email || !inputState.currentPassword
-	const isEmailInputDebouncing = inputState.email !== debouncedEmail
-	const isButtonDisabled =
-		hasErrors ||
-		hasEmptyFields ||
-		!hasChanges ||
-		isEmailInputDebouncing ||
-		emailChecking
-
 	if (loadProfilePending) {
 		return (
-			<View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-				<ActivityIndicator size="large" color={theme.colors.accent} />
-				<Text
-					style={{
-						color: theme.colors.textSecondary,
-						marginTop: theme.space.md,
-					}}
-				>
-					Loading profile...
+			<View className="flex-1 items-center justify-center">
+				<ActivityIndicator size="large" color={colors.primary} />
+				<Text className="mt-3 text-body-medium text-on-surface-variant">
+					{t('common.loadingProfile')}
 				</Text>
 			</View>
 		)
 	}
 
 	return (
-		<>
-			<KeyboardAwareScrollView bottomOffset={theme.space.stickyBarHeight}>
-				<View
-					style={{
-						justifyContent: 'center',
-						alignItems: 'center',
-						paddingVertical: theme.space.x2l,
-					}}
-				>
-					<ChangeEmailIllustration height={180} color={theme.colors.accent} />
-				</View>
-				<CredentialChangeHeader
-					title="Change Email"
-					description="Enter your new email address. Your current password is required for security verification."
-					currentValue={profile?.email}
-				/>
-				<View>
-					<SectionTitle text="Email Details" />
-					<EditableProfileInfoCard
-						email={inputState.email}
-						currentPassword={inputState.currentPassword}
-						onInfoChange={handleInputChange}
-						isCredentialChanging={true}
-						errorState={errorState}
-					/>
-				</View>
-			</KeyboardAwareScrollView>
-
-			<StickyActionButtons
-				disabled={isButtonDisabled}
-				isLoading={isUpdating}
-				onSave={handleSave}
-				onDiscard={handleDiscard}
-				bottomInset={insets.bottom}
+		<KeyboardAwareScrollView>
+			<View className="items-center justify-center py-6">
+				<ChangeEmailIllustration height={180} color={colors.primary} />
+			</View>
+			<CredentialChangeHeader
+				title={t('credentials.changeEmailTitle')}
+				description={t('credentials.changeEmailDescription')}
+				currentValue={profile?.email}
 			/>
-		</>
+			<View>
+				<SectionTitle text={t('credentials.emailDetails')} />
+				<EditableProfileInfoCard
+					email={inputState.email}
+					currentPassword={inputState.currentPassword}
+					onInfoChange={handleInputChange}
+					isCredentialChanging={true}
+					errorState={errorState}
+					initialValues={{ email: profile?.email ?? '' }}
+					onFieldConfirm={() => handleSave()}
+					confirmingField={isUpdating ? 'email' : null}
+					fieldValidity={{
+						email:
+							!!inputState.email &&
+							!!inputState.currentPassword &&
+							!errorState.email &&
+							inputState.email === debouncedEmail &&
+							!emailChecking &&
+							isEmailAvailable !== false,
+					}}
+				/>
+			</View>
+		</KeyboardAwareScrollView>
 	)
 }

@@ -1,9 +1,7 @@
-import { useEffect, useState, type ReactNode, type RefObject } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Animated, Text, View } from 'react-native'
-import { RefreshControl } from 'react-native-gesture-handler'
 
 import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons'
-import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types'
 
 import AreaCardItem, { UpdatingLabel } from '@/components/areas/AreaCardItem'
 import Card from '@/components/layout/Card'
@@ -11,14 +9,13 @@ import ScrollView from '@/components/layout/ScrollView'
 import StatusScreen from '@/components/status/StatusScreen'
 import Button from '@/components/ui/Button'
 import CardItem from '@/components/ui/CardItem'
-import { useTheme } from '@/context/ThemeContext'
-import { isSensorStationType } from '@/data/area'
+import { groupStations } from '@/data/area'
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 import { useDiscoveryStore } from '@/stores/discoveryStore'
 import type { AreaDbData, AreaMqttData } from '@/types/area'
 
 import OfflineBanner from '../ui/OfflineBanner'
-import AreaBottomSheet from './AreaBottomSheet'
 
 export interface AreasTabScreenProps {
 	areas: AreaDbData[]
@@ -26,15 +23,8 @@ export interface AreasTabScreenProps {
 	isAreaOnline: (key: string) => boolean
 	isRefreshing: boolean
 	onRefresh: () => void
-	linkCode: string
-	setLinkCode: (value: string) => void
-	onLinkCodeSubmit: () => void
-	onScanPress: () => void
 	onAddPress: () => void
 	onAreaPress: (areaKey: string) => void
-	linkPending: boolean
-	bottomSheetRef: RefObject<BottomSheetMethods | null>
-	headerHeight: number
 	isOffline: boolean
 	hasServerError: boolean
 	canUseRemoteLinking: boolean
@@ -50,7 +40,7 @@ function UpdatingAwareCard({
 	updating: boolean
 	children: ReactNode
 }) {
-	const theme = useTheme()
+	const { semantic } = useMaterialTheme()
 	const [pulse] = useState(() => new Animated.Value(1))
 
 	useEffect(() => {
@@ -77,12 +67,14 @@ function UpdatingAwareCard({
 		<Card
 			flexDirection="column"
 			elevation={0}
+			padded={false}
+			overflow="hidden"
 			extraStyles={
 				updating
 					? {
 							borderWidth: 1,
 							borderStyle: 'solid',
-							borderColor: theme.colors.online,
+							borderColor: semantic.online,
 						}
 					: undefined
 			}
@@ -100,20 +92,13 @@ export default function AreasTabScreen({
 	isAreaOnline,
 	isRefreshing,
 	onRefresh,
-	linkCode,
-	setLinkCode,
-	onLinkCodeSubmit,
-	onScanPress,
 	onAddPress,
 	onAreaPress,
-	linkPending,
-	bottomSheetRef,
-	headerHeight,
 	isOffline,
 	hasServerError,
 	canUseRemoteLinking,
 }: AreasTabScreenProps) {
-	const theme = useTheme()
+	const { colors, semantic } = useMaterialTheme()
 	const serverUnavailable = isOffline || hasServerError
 	const canOpenLinkSheet = canUseRemoteLinking && !serverUnavailable
 	const rawDiscoveredDevices = useDiscoveryStore((s) => s.devices) as unknown
@@ -143,6 +128,7 @@ export default function AreasTabScreen({
 				{unlinkedLocalDevices.length > 0 ? (
 					<>
 						<ScrollView
+							tabScreen
 							fab={
 								<Button
 									modifier={['fab']}
@@ -156,48 +142,37 @@ export default function AreasTabScreen({
 									onPress={canOpenLinkSheet ? onAddPress : undefined}
 								/>
 							}
-							refreshControl={
-								<RefreshControl
-									refreshing={isRefreshing}
-									onRefresh={onRefresh}
-									progressViewOffset={theme.space.x3l}
-									colors={[theme.colors.accent, theme.colors.surface]}
-								/>
-							}
 						>
 							{unlinkedLocalDevices.map((device) => (
 								<Card
 									key={device.deviceKey}
 									flexDirection="column"
 									elevation={0}
+									padded={false}
+									overflow="hidden"
 									extraStyles={{
 										borderWidth: 1,
 										borderStyle: 'dashed',
-										borderColor: theme.colors.accent,
-										backgroundColor: theme.colors.accentTint,
+										borderColor: colors.primary,
+										backgroundColor: colors.primaryContainer,
 									}}
 								>
 									<CardItem
 										title={device.deviceKey}
 										subtitle={
-											<Text
-												style={{
-													fontSize: theme.font.sm,
-													color: theme.colors.textSecondary,
-												}}
-											>
+											<Text className="text-body-medium text-on-surface-variant">
 												{t('areas.foundOnNetwork')}
 											</Text>
 										}
 										icon="access-point"
-										statusColor={theme.colors.running}
-										statusBg={theme.colors.runningBg}
-										onPress={() => bottomSheetRef.current?.expand()}
+										statusColor={semantic.running}
+										statusBg={semantic.runningBg}
+										onPress={onAddPress}
 										rightElement={
 											<MaterialCommunityIcons
 												name="plus"
-												size={theme.space.iconSize}
-												color={theme.colors.running}
+												size={22}
+												color={semantic.running}
 											/>
 										}
 									/>
@@ -211,32 +186,26 @@ export default function AreasTabScreen({
 						title={
 							serverUnavailable
 								? isOffline
-									? 'No internet connection'
-									: "Can't reach the server"
-								: 'No areas linked'
+									? t('areas.offlineTitle')
+									: t('areas.serverUnavailableTitle')
+								: t('areas.noAreasTitle')
 						}
 						customContent={
-							<Text
-								style={{
-									color: theme.colors.textSecondary,
-									textAlign: 'center',
-									fontSize: theme.font.base,
-									lineHeight: theme.lineHeight.paragraph,
-								}}
-							>
+							<Text className="text-center text-body-large text-on-surface-variant">
 								{serverUnavailable
 									? isOffline
-										? 'Area menu unavailable while offline'
-										: 'Area menu unavailable while the server is down'
-									: 'You can link a device by scanning a QR code or entering a Link Code'}
+										? t('areas.offlineBody')
+										: t('areas.serverUnavailableBody')
+									: t('areas.noAreasBody')}
 							</Text>
 						}
-						buttonLabel="Link Area"
+						icon={serverUnavailable ? undefined : 'map-marker-off-outline'}
+						buttonLabel={t('areas.linkArea')}
 						buttonIcon={
 							<MaterialCommunityIcons
 								name="link-plus"
-								size={theme.space.iconSize}
-								color={theme.colors.buttonPrimaryText}
+								size={22}
+								color={semantic.buttonPrimaryText}
 							/>
 						}
 						onButtonPress={canOpenLinkSheet ? onAddPress : undefined}
@@ -244,22 +213,13 @@ export default function AreasTabScreen({
 						isRefreshing={isRefreshing}
 					/>
 				)}
-				<AreaBottomSheet
-					bottomSheetRef={bottomSheetRef}
-					onScanPress={onScanPress}
-					setLinkCode={setLinkCode}
-					onLinkCodeSubmit={onLinkCodeSubmit}
-					linkPending={linkPending}
-					serverUnavailable={serverUnavailable}
-					theme={theme}
-					linkCode={linkCode}
-				/>
 			</>
 		)
 	}
 
 	return (
 		<ScrollView
+			tabScreen
 			fab={
 				<Button
 					modifier={['fab']}
@@ -273,18 +233,13 @@ export default function AreasTabScreen({
 					onPress={canOpenLinkSheet ? onAddPress : undefined}
 				/>
 			}
-			refreshControl={
-				<RefreshControl
-					refreshing={isRefreshing}
-					onRefresh={onRefresh}
-					progressViewOffset={headerHeight}
-				/>
-			}
 		>
 			{serverUnavailable && (
 				<OfflineBanner
 					message={
-						isOffline ? 'No internet connection' : "Can't reach the server"
+						isOffline
+							? t('areas.offlineTitle')
+							: t('areas.serverUnavailableBanner')
 					}
 				/>
 			)}
@@ -297,12 +252,7 @@ export default function AreasTabScreen({
 					area.locationLabel?.trim() || t('areas.unknownLocation')
 
 				const locationText = (
-					<Text
-						style={{
-							color: theme.colors.accent,
-							fontWeight: theme.fontWeight.semibold,
-						}}
-					>
+					<Text className="text-body-medium font-medium text-primary">
 						{locationLabel}
 					</Text>
 				)
@@ -313,59 +263,41 @@ export default function AreasTabScreen({
 					subtitle = isUpdating ? (
 						<UpdatingLabel />
 					) : (
-						<Text
-							style={{
-								fontSize: theme.font.sm,
-								color: theme.colors.textSecondary,
-							}}
-						>
+						<Text className="text-body-medium text-on-surface-variant">
 							{locationText}
 							{` • ${t('areas.offline')}`}
 						</Text>
 					)
 					return (
-						<Card key={area.id + idx} flexDirection="column" elevation={0}>
+						<Card
+							key={area.id + idx}
+							flexDirection="column"
+							elevation={0}
+							padded={false}
+							overflow="hidden"
+						>
 							<CardItem
 								title={area.friendlyName || area.key || 'Unnamed Area'}
 								subtitle={subtitle}
 								icon={isUpdating ? 'update' : 'map-marker-off'}
 								statusColor={
-									isUpdating
-										? theme.colors.online
-										: !online
-											? theme.colors.offline
-											: theme.colors.online
+									isUpdating || online ? semantic.online : semantic.offline
 								}
 								statusBg={
-									isUpdating
-										? theme.colors.onlineBg
-										: !online
-											? theme.colors.offlineBg
-											: theme.colors.onlineBg
+									isUpdating || online ? semantic.onlineBg : semantic.offlineBg
 								}
 								onPress={() => onAreaPress(area.key)}
 								rightElement={
-									<View
-										style={{
-											flexDirection: 'row',
-											alignItems: 'center',
-											gap: theme.space.x2s,
-										}}
-									>
+									<View className="flex-row items-center gap-1">
 										{isLocal && (
-											<Text
-												style={{
-													color: theme.colors.textMuted,
-													fontSize: theme.font.xs,
-												}}
-											>
+											<Text className="text-body-small text-outline">
 												{t('areas.local')}
 											</Text>
 										)}
 										<MaterialIcons
 											name="chevron-right"
-											size={theme.space.iconSize}
-											color={theme.colors.textMuted}
+											size={22}
+											color={semantic.textMuted}
 										/>
 									</View>
 								}
@@ -377,11 +309,7 @@ export default function AreasTabScreen({
 				const isOnline = isAreaOnline(area.key)
 				const isUpdating = mqttAreas[area.key]?.updating ?? false
 				const allStations = Object.values(areaData.stations || {})
-				const solenoids = allStations.filter((s) => s.type === 'Solenoid')
-				const fertilizers = allStations.filter(
-					(s) => s.type === 'FertilizerPump',
-				)
-				const sensors = allStations.filter((s) => isSensorStationType(s.type))
+				const { solenoids, fertilizers, sensors } = groupStations(allStations)
 
 				const activeSolenoid = solenoids.find(
 					(station) => station.status.state === 'Running',
@@ -391,12 +319,7 @@ export default function AreasTabScreen({
 				)
 
 				subtitle = (
-					<Text
-						style={{
-							fontSize: theme.font.sm,
-							color: theme.colors.textSecondary,
-						}}
-					>
+					<Text className="text-body-medium text-on-surface-variant">
 						{locationText}
 						{allStations.length > 0
 							? ` • ${
@@ -429,49 +352,35 @@ export default function AreasTabScreen({
 					key={device.deviceKey}
 					flexDirection="column"
 					elevation={0}
+					padded={false}
+					overflow="hidden"
 					extraStyles={{
 						borderWidth: 1,
 						borderStyle: 'dashed',
-						borderColor: theme.colors.running,
+						borderColor: semantic.running,
 					}}
 				>
 					<CardItem
 						title={device.deviceKey}
 						subtitle={
-							<Text
-								style={{
-									fontSize: theme.font.sm,
-									color: theme.colors.textSecondary,
-								}}
-							>
+							<Text className="text-body-medium text-on-surface-variant">
 								{t('areas.foundOnNetwork')}
 							</Text>
 						}
 						icon="access-point"
-						statusColor={theme.colors.running}
-						statusBg={theme.colors.runningBg}
-						onPress={() => bottomSheetRef.current?.expand()}
+						statusColor={semantic.running}
+						statusBg={semantic.runningBg}
+						onPress={onAddPress}
 						rightElement={
 							<MaterialCommunityIcons
 								name="plus"
-								size={theme.space.iconSize}
-								color={theme.colors.running}
+								size={22}
+								color={semantic.running}
 							/>
 						}
 					/>
 				</Card>
 			))}
-
-			<AreaBottomSheet
-				bottomSheetRef={bottomSheetRef}
-				onScanPress={onScanPress}
-				setLinkCode={setLinkCode}
-				onLinkCodeSubmit={onLinkCodeSubmit}
-				linkPending={linkPending}
-				serverUnavailable={serverUnavailable}
-				theme={theme}
-				linkCode={linkCode}
-			/>
 		</ScrollView>
 	)
 }

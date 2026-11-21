@@ -57,7 +57,7 @@ interface AreaState {
 	setStationField: (
 		areaKey: string,
 		stationId: number,
-		field: 'type' | 'name' | 'description' | 'imageUrl',
+		field: 'name' | 'description' | 'imageUrl',
 		value: string,
 	) => void
 	isOnline: (areaKey: string) => boolean
@@ -92,10 +92,9 @@ export const useAreaStore = create<AreaState>()(
 					if (!area) return state
 
 					const updatedArea: AreaMqttData = {
-						key: area.key,
-						stations: stations,
+						...area,
+						stations,
 						lastUpdated: new Date().toISOString(),
-						online: area.online,
 					}
 
 					return {
@@ -115,13 +114,11 @@ export const useAreaStore = create<AreaState>()(
 					if (!station) return state
 
 					const updatedArea: AreaMqttData = {
-						key: area.key,
+						...area,
 						stations: {
 							...area.stations,
 							[stationId]: { ...station, [field]: value } as unknown as Station,
 						},
-						lastUpdated: area.lastUpdated,
-						online: area.online,
 					}
 
 					return {
@@ -267,6 +264,7 @@ export const useAreaStore = create<AreaState>()(
 								...state.areas,
 								[areaKey]: {
 									...prev,
+									sku: typeof data?.sku === 'string' ? data.sku : prev.sku,
 									online: true,
 									updating: false,
 									stations: mergedStations,
