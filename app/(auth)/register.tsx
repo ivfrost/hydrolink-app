@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Text, View } from 'react-native'
+import { ActivityIndicator, Text, View } from 'react-native'
 
 import { MaterialIcons } from '@expo/vector-icons'
 import { useMutation } from '@tanstack/react-query'
@@ -8,6 +8,7 @@ import {
 	confirmSignUp,
 	ConfirmSignUpInput,
 	ConfirmSignUpOutput,
+	fetchAuthSession,
 	resendSignUpCode,
 	signUp,
 	SignUpInput,
@@ -87,6 +88,7 @@ export default function Register() {
 	})
 	const [confirmationCode, setConfirmationCode] = useState('')
 	const [errorState, setErrorState] = useState<ErrorState>({})
+	const [checkingAuth, setCheckingAuth] = useState(true)
 	// Seconds left before another code can be requested. Cognito rate-limits
 	// resends, so keep the button disabled instead of surfacing an error.
 	const [resendCooldown, setResendCooldown] = useState(0)
@@ -96,6 +98,31 @@ export default function Register() {
 		const timer = setTimeout(() => setResendCooldown((s) => s - 1), 1000)
 		return () => clearTimeout(timer)
 	}, [resendCooldown])
+
+	// The wizard can deep-link to hydrolink://register. A signed-in user must
+	// not see the registration form.
+	useEffect(() => {
+		let cancelled = false
+
+		const checkAuth = async () => {
+			try {
+				const { tokens } = await fetchAuthSession()
+				if (cancelled) return
+				if (tokens?.idToken) {
+					router.replace('/')
+					return
+				}
+			} catch {
+				// Not signed in; stay on the form.
+			}
+			if (!cancelled) setCheckingAuth(false)
+		}
+
+		void checkAuth()
+		return () => {
+			cancelled = true
+		}
+	}, [router])
 
 	const handleInputChange = (field: keyof SignUpForm, value: string) => {
 		setForm((prev) => ({ ...prev, [field]: value }))
@@ -240,6 +267,14 @@ export default function Register() {
 				{errorState[field]}
 			</Text>
 		) : null
+
+	if (checkingAuth) {
+		return (
+			<View className="flex-1 items-center justify-center">
+				<ActivityIndicator size="large" color={colors.primary} />
+			</View>
+		)
+	}
 
 	return (
 		<>
