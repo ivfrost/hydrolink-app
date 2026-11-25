@@ -30,6 +30,7 @@ export default function OnboardingStep4() {
 	const bottomSheetRef = useRef<BottomSheet>(null)
 	const router = useRouter()
 	const [linkCode, setLinkCode] = useState('')
+	const [isLinkingScanned, setIsLinkingScanned] = useState(false)
 	const { scanned } = useLocalSearchParams<{ scanned?: string }>()
 	const setHasOnboarded = useOnboarding().setHasOnboarded
 
@@ -41,9 +42,10 @@ export default function OnboardingStep4() {
 			setHasOnboarded(true)
 			Burnt.toast({ title: t('areas.linkedSuccess'), preset: 'done' })
 			queryClient.refetchQueries({ queryKey: ['areas'] })
-			router.replace('/')
+			router.replace('/(tabs)/areas')
 		},
 		onError: (error: AppError) => {
+			setIsLinkingScanned(false)
 			Burnt.toast({
 				title:
 					error.code === 'UNKNOWN_ERROR'
@@ -66,7 +68,7 @@ export default function OnboardingStep4() {
 			return
 		}
 		if (areas && areas.length > 0) {
-			router.replace('/')
+			router.replace('/(tabs)/areas')
 		}
 	}, [router, areas, fetchAreasPending])
 
@@ -77,6 +79,7 @@ export default function OnboardingStep4() {
 		const cleanedCode = scanned.trim()
 
 		if (cleanedCode.length === 32) {
+			setIsLinkingScanned(true)
 			mutate(cleanedCode)
 		} else {
 			Burnt.toast({ title: t('areas.linkCodeInvalid') })
@@ -87,7 +90,12 @@ export default function OnboardingStep4() {
 		router.setParams({ scanned: undefined })
 	}, [scanned, mutate, router])
 
-	if (fetchAreasPending || (areas && areas.length > 0)) {
+	if (
+		fetchAreasPending ||
+		(areas && areas.length > 0) ||
+		isLinkingScanned ||
+		linkPending
+	) {
 		return (
 			<View className="flex-1 items-center justify-center bg-background">
 				<ActivityIndicator size="large" color={colors.primary} />
