@@ -21,25 +21,28 @@ export default function AdminBinUpload() {
 	const [file, setFile] = useState<FileUploadPayload | null>(null)
 	const [version, setVersion] = useState('')
 	const [forceInstall, setForceInstall] = useState(false)
-	const technicalNameOptions = [
-		{ label: 'hydrolink-core-1', value: 'hydrolink-core-1' },
+	const skuOptions = [
+		{
+			label: 'HELTEC-ESP32S3-LORA-V4-16M-8R',
+			value: 'HELTEC-ESP32S3-LORA-V4-16M-8R',
+		},
 	]
-	const [technicalName, setTechnicalName] = useState<
-		(typeof technicalNameOptions)[number]['value']
-	>(technicalNameOptions[0].value)
+	const [sku, setSku] = useState<(typeof skuOptions)[number]['value']>(
+		skuOptions[0].value,
+	)
 
 	const { mutateAsync: uploadFirmwareAsync, isPending: isUploadingFirmware } =
 		useMutation({
 			mutationKey: ['uploadFirmware'],
 			mutationFn: ({
 				payload,
-				technicalName,
+				sku,
 				version,
 			}: {
 				payload: FileUploadPayload
-				technicalName: string
+				sku: string
 				version: string
-			}) => firmwareUploadFn(payload, technicalName, version),
+			}) => firmwareUploadFn(payload, sku, version),
 			onError: (error: AppError) => {
 				Burnt.toast({
 					title:
@@ -100,8 +103,8 @@ export default function AdminBinUpload() {
 			})
 			return
 		}
-		if (!technicalName.trim()) {
-			Burnt.toast({ title: 'Technical name is required', preset: 'error' })
+		if (!sku.trim()) {
+			Burnt.toast({ title: 'SKU is required', preset: 'error' })
 			return
 		}
 		if (!version.trim()) {
@@ -116,7 +119,7 @@ export default function AdminBinUpload() {
 			}
 			await uploadFirmwareAsync({
 				payload,
-				technicalName: technicalName.trim(),
+				sku: sku.trim(),
 				version: version.trim(),
 			})
 		} catch (error) {
@@ -129,7 +132,7 @@ export default function AdminBinUpload() {
 			<View className="gap-3">
 				<Text className="mb-1 text-body-medium text-on-surface-variant">
 					Upload a compiled firmware (.bin) for a hydrolink device. All devices
-					matching the technical name will be notified to download and flash it.
+					matching the SKU will be notified to download and flash it.
 				</Text>
 
 				<View className="gap-2">
@@ -143,10 +146,10 @@ export default function AdminBinUpload() {
 				</View>
 
 				<Picker
-					label={t('areas.technicalName')}
-					options={technicalNameOptions}
-					selectedValue={technicalName}
-					onValueChange={setTechnicalName}
+					label={t('areas.sku')}
+					options={skuOptions}
+					selectedValue={sku}
+					onValueChange={setSku}
 					modifier={['outlined', 'full']}
 				/>
 

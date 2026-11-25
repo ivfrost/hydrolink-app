@@ -37,7 +37,7 @@ export const profileFileUploadFn = async (
 // /storage/firmware/upload
 export const firmwareUploadFn = async (
 	payload: FileUploadPayload,
-	technicalName: string,
+	sku: string,
 	version: string,
 ): Promise<{ fileUrl: string }> => {
 	const file = new File(payload.uri)
@@ -48,8 +48,8 @@ export const firmwareUploadFn = async (
 	const forceInstall = payload.forceInstall ? '&forceInstall=true' : ''
 
 	const data = await apiFetch<{ fileUrl: string }>(
-		`/storage/firmware/upload?technicalName=${encodeURIComponent(
-			technicalName,
+		`/storage/firmware/upload?sku=${encodeURIComponent(
+			sku,
 		)}&version=${encodeURIComponent(version)}${forceInstall}`,
 		{
 			method: 'POST',

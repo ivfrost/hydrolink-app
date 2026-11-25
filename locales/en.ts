@@ -36,7 +36,7 @@ const en = {
 		tryAddingOne: 'Try adding one.',
 		savingChanges: 'Saving changes…',
 		syncingChanges: 'Syncing changes to the device…',
-		technicalName: 'Technical name',
+		sku: 'SKU',
 		version: 'Version',
 		forceInstall: 'Force install',
 		uploadFirmware: 'Upload firmware',

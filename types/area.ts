@@ -12,7 +12,7 @@ export const areaDbDataSchema = z.object({
 	// Reads return a fresh presigned URL; writes store an object key. Accept both.
 	imageUrl: z.string().max(2048).nullable().optional(),
 	firmware: z.string(),
-	technicalName: z.string(),
+	sku: z.string(),
 	ip: z.string(),
 	createdAt: z.coerce.date().transform((date) => date.toISOString()),
 	updatedAt: z.coerce.date().transform((date) => date.toISOString()),

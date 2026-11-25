@@ -37,7 +37,7 @@ const es = {
 		tryAddingOne: 'Prueba a añadir una.',
 		savingChanges: 'Guardando cambios…',
 		syncingChanges: 'Sincronizando los cambios con el dispositivo…',
-		technicalName: 'Nombre técnico',
+		sku: 'SKU',
 		version: 'Versión',
 		forceInstall: 'Forzar instalación',
 		uploadFirmware: 'Subir firmware',
