@@ -12,6 +12,17 @@ import { normalizeMqttPayload, parseMqttJson } from '@/utils/mqttPayload'
 
 import { useLogStore } from './logStore'
 
+// Status snapshot schema version this build understands. A payload without
+// the field is version 1.
+const SUPPORTED_STATUS_VERSION = 1
+
+const IS_DEV = process.env.NODE_ENV !== 'production'
+
+function devLog(...args: unknown[]) {
+	if (!IS_DEV) return
+	console.info('[areaStore]', ...args)
+}
+
 // How long the OTA "updating" flag may stay set before it is force-cleared.
 // The ESP normally clears it by coming back online after flashing; this
 // timeout covers the case where the update fails and the device never
@@ -254,11 +265,17 @@ export const useAreaStore = create<AreaState>()(
 						const targetArray =
 							data && typeof data === 'object' ? data.stations : null
 
-						// The ESP also publishes non-station envelopes on this topic
-						// (e.g. {"event":"pin_config","pins":[...]} on connect). Those
-						// are not station snapshots; ignore them instead of reporting
-						// a schema error for every connect.
+						// Status messages without a stations array are not snapshots.
 						if (!Array.isArray(targetArray)) return state
+
+						const statusVersion =
+							typeof data.v === 'number' ? data.v : SUPPORTED_STATUS_VERSION
+						if (statusVersion !== SUPPORTED_STATUS_VERSION) {
+							console.error(
+								`[areaStore] Unsupported status v${statusVersion}, this app supports v${SUPPORTED_STATUS_VERSION}`,
+							)
+							return state
+						}
 
 						const validated = stationArrSchema.safeParse(targetArray)
 						if (!validated.success) {
@@ -277,6 +294,29 @@ export const useAreaStore = create<AreaState>()(
 							...normalizedStations,
 						}
 
+						const boot = typeof data.boot === 'number' ? data.boot : undefined
+						const seq = typeof data.seq === 'number' ? data.seq : undefined
+
+						if (prev.boot != null && boot != null) {
+							if (boot !== prev.boot) {
+								devLog(
+									`Device ${areaKey} rebooted: boot ${prev.boot} -> ${boot}`,
+								)
+							} else if (seq != null && prev.seq != null) {
+								if (seq <= prev.seq) {
+									devLog(
+										`Device ${areaKey} stale snapshot: boot ${boot} seq ${seq} <= ${prev.seq}`,
+									)
+									return state
+								}
+								if (seq > prev.seq + 1) {
+									devLog(
+										`Device ${areaKey} missed ${seq - prev.seq - 1} snapshot(s) on boot ${boot}`,
+									)
+								}
+							}
+						}
+
 						return {
 							areas: {
 								...state.areas,
@@ -285,6 +325,8 @@ export const useAreaStore = create<AreaState>()(
 									sku: typeof data?.sku === 'string' ? data.sku : prev.sku,
 									online: true,
 									updating: false,
+									boot: boot ?? prev.boot,
+									seq: seq ?? prev.seq,
 									stations: mergedStations,
 									lastUpdated: new Date().toISOString(),
 								},

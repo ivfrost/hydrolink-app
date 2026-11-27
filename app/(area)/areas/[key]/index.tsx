@@ -25,6 +25,8 @@ import { areasQueryFn } from '@/queries/areas'
 import { useHeaderStore } from '@/stores/headerStore'
 import { Station, StationAction } from '@/types/area'
 
+const IS_DEV = process.env.NODE_ENV !== 'production'
+
 export default function AreaInfoScreen() {
 	const { semantic } = useMaterialTheme()
 	const queryClient = useQueryClient()
@@ -75,8 +77,14 @@ export default function AreaInfoScreen() {
 		[liveAreas, dbAreas, key],
 	)
 	// Store derived area state (MQTT data)
-	const { allStations, isAreaOnline, isUpdating, manualOverrides, sku } =
-		useAreaMqttData(key)
+	const {
+		allStations,
+		isAreaOnline,
+		isUpdating,
+		manualOverrides,
+		sku,
+		mqttAreaData,
+	} = useAreaMqttData(key)
 
 	const {
 		isActionButtonDisabled,
@@ -312,6 +320,11 @@ export default function AreaInfoScreen() {
 					{sku ? (
 						<Text className="mb-3 text-body-small text-outline">
 							{t('stations.sku')}: {sku}
+						</Text>
+					) : null}
+					{IS_DEV && mqttAreaData?.boot != null && mqttAreaData.seq != null ? (
+						<Text className="mb-3 text-body-small text-outline">
+							boot {mqttAreaData.boot.toString(16)} · seq {mqttAreaData.seq}
 						</Text>
 					) : null}
 					<View className="gap-4">

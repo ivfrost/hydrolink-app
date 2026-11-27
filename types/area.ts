@@ -96,6 +96,10 @@ export interface AreaMqttData {
 	online?: boolean
 	/** Set when the ESP starts an OTA firmware update. */
 	updating?: boolean
+	/** Random per boot. Changes when the device restarts. */
+	boot?: number
+	/** Snapshot counter within one boot. */
+	seq?: number
 }
 
 export const stationUpdateSchema = stationSchema.omit({
