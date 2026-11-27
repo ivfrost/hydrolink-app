@@ -9,7 +9,12 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet'
 import { PortalProvider } from '@gorhom/portal'
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
 import { fetchAuthSession } from 'aws-amplify/auth'
-import { Stack, useRouter, useSegments } from 'expo-router'
+import {
+	Stack,
+	useGlobalSearchParams,
+	useRouter,
+	useSegments,
+} from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import * as SystemUI from 'expo-system-ui'
 
@@ -25,6 +30,24 @@ export const unstable_settings = {
 	initialRouteName: '(tabs)',
 }
 
+// The phone is often on the setup AP with no internet. A token refresh there
+// can hang forever; treat a slow check as signed out so the UI moves on.
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+	return new Promise((resolve, reject) => {
+		const timer = setTimeout(() => reject(new Error('auth timeout')), ms)
+		promise.then(
+			(value) => {
+				clearTimeout(timer)
+				resolve(value)
+			},
+			(error) => {
+				clearTimeout(timer)
+				reject(error)
+			},
+		)
+	})
+}
+
 export default function RootLayout() {
 	return <AppContent />
 }
@@ -33,8 +56,11 @@ function AppContent() {
 	const { mode, colors, vars: themeVars } = useMaterialTheme()
 	const router = useRouter()
 	const segments = useSegments()
+	const { scanned } = useGlobalSearchParams<{ scanned?: string }>()
 	const [authChecked, setAuthChecked] = useState(false)
 	const isTabsRoute = segments[0] === '(tabs)'
+	const isOnboardingLink =
+		segments[0] === 'onboarding' && segments[1] === 'onboarding4'
 	const raisedBackground =
 		mode === 'dark' ? colors.surfaceContainer : colors.surfaceContainerLowest
 
@@ -48,7 +74,7 @@ function AppContent() {
 		const checkAuth = async () => {
 			let isAuthenticated = false
 			try {
-				const { tokens } = await fetchAuthSession()
+				const { tokens } = await withTimeout(fetchAuthSession(), 4000)
 				isAuthenticated = Boolean(tokens?.idToken)
 			} catch {
 				isAuthenticated = false
@@ -57,8 +83,17 @@ function AppContent() {
 			if (cancelled) return
 
 			setAuthChecked(true)
-			if (!isAuthenticated && isTabsRoute) {
+			if (isAuthenticated) return
+
+			if (isTabsRoute) {
 				router.replace('/onboarding/onboarding2')
+			} else if (isOnboardingLink && scanned) {
+				// The link opened the app while signed out. Keep the code for
+				// after sign-in instead of spinning on the link screen.
+				router.replace({
+					pathname: '/(auth)/signin',
+					params: { scanned },
+				})
 			}
 		}
 
@@ -66,7 +101,7 @@ function AppContent() {
 		return () => {
 			cancelled = true
 		}
-	}, [isTabsRoute, router])
+	}, [isTabsRoute, isOnboardingLink, scanned, router])
 
 	if (!authChecked) {
 		return (

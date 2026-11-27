@@ -10,12 +10,12 @@ import {
 	SignInInput,
 	SignInOutput,
 } from 'aws-amplify/auth'
-import { useRouter } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 
-import SpiralSvg from '@/assets/images/spiral-30-svgrepo-com.svg'
 import KeyboardAwareScrollView from '@/components/layout/KeyboardAwareScrollView'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
+import Logo from '@/components/ui/Logo'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 import { verifySyncFn } from '@/queries/auth'
@@ -54,6 +54,7 @@ const signInErrors: Record<
 export default function SignIn() {
 	const { colors, semantic } = useMaterialTheme()
 	const router = useRouter()
+	const { scanned } = useLocalSearchParams<{ scanned?: string }>()
 	const [form, setForm] = useState<SignInForm>({ username: '', password: '' })
 	const [errorState, setErrorState] = useState<ErrorState>({})
 
@@ -82,7 +83,14 @@ export default function SignIn() {
 				}
 
 				await verifySyncFn()
-				router.replace('/onboarding/onboarding4')
+				if (scanned) {
+					router.replace({
+						pathname: '/onboarding/onboarding4',
+						params: { scanned },
+					})
+				} else {
+					router.replace('/onboarding/onboarding4')
+				}
 			} catch {
 				setErrorState({
 					password: t('auth.sessionFailed'),
@@ -134,16 +142,7 @@ export default function SignIn() {
 		<>
 			<KeyboardAwareScrollView>
 				<View className="mb-4 w-full items-center justify-center">
-					<View
-						className="mb-3 items-center justify-center rounded-md3-lg"
-						style={{
-							backgroundColor: colors.primaryContainer,
-							width: 68,
-							height: 68,
-						}}
-					>
-						<SpiralSvg width={36} height={36} color={colors.primary} />
-					</View>
+					<Logo />
 					<Text className="text-center text-headline-small font-medium text-on-background">
 						{t('auth.welcomeBack')}
 					</Text>

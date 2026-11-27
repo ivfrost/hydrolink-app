@@ -17,10 +17,10 @@ import {
 import * as Burnt from 'burnt'
 import { useRouter } from 'expo-router'
 
-import SpiralSvg from '@/assets/images/spiral-30-svgrepo-com.svg'
 import KeyboardAwareScrollView from '@/components/layout/KeyboardAwareScrollView'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
+import Logo from '@/components/ui/Logo'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 
@@ -280,16 +280,7 @@ export default function Register() {
 		<>
 			<KeyboardAwareScrollView>
 				<View className="mb-4 w-full items-center">
-					<View
-						className="mb-3 items-center justify-center rounded-md3-lg"
-						style={{
-							backgroundColor: colors.primaryContainer,
-							width: 68,
-							height: 68,
-						}}
-					>
-						<SpiralSvg width={36} height={36} color={colors.primary} />
-					</View>
+					<Logo />
 					<Text className="text-center text-headline-small font-medium text-on-background">
 						{step === 'signup'
 							? t('auth.createYourAccount')
