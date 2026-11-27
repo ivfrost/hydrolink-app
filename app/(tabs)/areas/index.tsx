@@ -14,6 +14,7 @@ import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 import { t } from '@/i18n'
 import { areasQueryFn } from '@/queries/areas'
+import { hydrateAreasFromApi } from '@/queries/deviceState'
 import { useAreaStore } from '@/stores/areaStore'
 
 export default function AreaTabScreen() {
@@ -28,6 +29,8 @@ export default function AreaTabScreen() {
 	useFocusEffect(
 		useCallback(() => {
 			rescanLocal()
+			// Refresh the cached presence and snapshots whenever the tab opens.
+			void hydrateAreasFromApi()
 		}, [rescanLocal]),
 	)
 

@@ -8,8 +8,10 @@ import React, {
 
 import { fetchAuthSession } from 'aws-amplify/auth'
 import { Hub } from 'aws-amplify/utils'
+import { AppState } from 'react-native'
 
 import { areasQueryFn } from '@/queries/areas'
+import { hydrateAreasFromApi } from '@/queries/deviceState'
 import { sendDeviceCommand } from '@/services/deviceCommands'
 import {
 	initMqtt,
@@ -82,6 +84,8 @@ export const MqttProvider: React.FC<{ children: React.ReactNode }> = ({
 			})
 			setMqttConnectionStateHandler(setStatus)
 
+			void hydrateAreasFromApi(() => disposed)
+
 			initMqtt()
 				.then((connected) => {
 					// No linked areas (nothing to subscribe to) or the connection
@@ -114,9 +118,18 @@ export const MqttProvider: React.FC<{ children: React.ReactNode }> = ({
 			}
 		})
 
+		// Presence keys expire after 90 s. Refresh the cache when the app returns
+		// from the background, or the badge keeps the value from before the pause.
+		const appStateSubscription = AppState.addEventListener('change', (next) => {
+			if (next === 'active' && !disposed) {
+				void hydrateAreasFromApi(() => disposed)
+			}
+		})
+
 		return () => {
 			disposed = true
 			unsubscribe()
+			appStateSubscription.remove()
 			setMqttConnectionStateHandler(null)
 			// Close the socket on unmount/remount. Without this, a remount (Fast
 			// Refresh, StrictMode, provider re-mount) leaves the old connection open

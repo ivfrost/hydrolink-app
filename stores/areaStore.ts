@@ -62,6 +62,7 @@ interface AreaState {
 	) => void
 	isOnline: (areaKey: string) => boolean
 	isUpdating: (areaKey: string) => boolean
+	applyPresence: (presence: Record<string, boolean>) => void
 	stationDisplayOrder: Record<string, number[]>
 	setStationDisplayOrder: (areaKey: string, order: number[]) => void
 	getManualOverrideForStation: (
@@ -137,6 +138,21 @@ export const useAreaStore = create<AreaState>()(
 				const area: AreaMqttData = get().areas[areaKey]
 				return area?.updating ?? false
 			},
+			applyPresence: (presence) => {
+				set((state) => {
+					const areas = { ...state.areas }
+					for (const [key, online] of Object.entries(presence)) {
+						const prev = areas[key] ?? {
+							key,
+							stations: {},
+							online: false,
+							lastUpdated: new Date().toISOString(),
+						}
+						areas[key] = { ...prev, online }
+					}
+					return { areas }
+				})
+			},
 			setStationDisplayOrder: (areaKey, order) => {
 				// Check if the order is different from the current one to avoid unnecessary state updates
 				const currentOrder = get().stationDisplayOrder[areaKey] || []
@@ -188,7 +204,9 @@ export const useAreaStore = create<AreaState>()(
 						return
 					}
 
-					if (subTopic !== 'status') return
+					// Presence and snapshots share the JSON shape, so both topics
+					// go through the same branch below.
+					if (subTopic !== 'status' && subTopic !== 'presence') return
 					set((state) => {
 						const prev = state.areas[areaKey] ?? {
 							key: areaKey,
@@ -216,8 +234,8 @@ export const useAreaStore = create<AreaState>()(
 						// Case 2: JSON status
 						const data = parseMqttJson<Record<string, any>>(trimmed)
 
-						// The ESP announces presence as {"presence":"online"} (retained,
-						// republished on every connect).
+						// The ESP announces presence as {"presence":"online"} on the
+						// presence topic, and republishes it on every connect.
 						if (data?.presence === 'online' || data?.presence === 'offline') {
 							return {
 								areas: {

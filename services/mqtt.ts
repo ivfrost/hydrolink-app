@@ -116,6 +116,7 @@ async function getLiveTopics(): Promise<string[]> {
 	return areas
 		.filter((area) => area.key)
 		.flatMap((area) => [
+			`hydro/${area.key}/presence`,
 			`hydro/${area.key}/status`,
 			`hydro/${area.key}/logs`,
 			`hydro/${area.key}/announce`,
