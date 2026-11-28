@@ -9,6 +9,7 @@ import {
 
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { LinearGradient } from 'expo-linear-gradient'
+import { useHeaderHeight } from 'expo-router/build/react-navigation'
 
 import { UpdatingLabel } from '@/components/areas/AreaCardItem'
 import AuthenticatedImage from '@/components/ui/AuthenticatedImage'
@@ -34,6 +35,10 @@ export default function AreaHeader({
 }: AreaHeaderProps) {
 	const { colors, semantic } = useMaterialTheme()
 	const { width: windowWidth } = useWindowDimensions()
+	const headerHeight = useHeaderHeight()
+	// Split the difference: the header is transparent at rest but covers the
+	// mock once scrolled, and the name card overlaps its bottom by 32dp.
+	const iconOffsetY = (headerHeight - 32) / 4
 	const [descriptionExpanded, setDescriptionExpanded] = useState(false)
 	const [descriptionNeedsToggle, setDescriptionNeedsToggle] = useState(false)
 	const imageUri = useMemo(
@@ -52,7 +57,7 @@ export default function AreaHeader({
 					numberOfLines={1}
 					className="shrink text-headline-medium font-medium text-on-background"
 				>
-					{dbArea.friendlyName || dbArea.key || 'Unnamed Area'}
+					{dbArea.friendlyName || dbArea.key || t('ui.unnamedArea')}
 				</Text>
 				<Badge
 					text={online ? t('status.online') : t('status.offline')}
@@ -120,7 +125,7 @@ export default function AreaHeader({
 										className="mt-1 self-start"
 									>
 										<Text className="text-body-small font-medium text-primary">
-											{descriptionExpanded ? 'Show less' : 'Read more'}
+											{descriptionExpanded ? t('ui.showLess') : t('ui.readMore')}
 										</Text>
 									</Pressable>
 								)}
@@ -186,15 +191,26 @@ export default function AreaHeader({
 							marginLeft: -16,
 							aspectRatio: 16 / 9,
 							backgroundColor: colors.surfaceContainerHigh,
-							alignItems: 'center',
-							justifyContent: 'center',
 						}}
 					>
-						<MaterialCommunityIcons
-							name="map-marker-outline"
-							size={56}
-							color={semantic.textMuted}
-						/>
+						<View
+							style={{
+								position: 'absolute',
+								top: 0,
+								left: 0,
+								right: 0,
+								bottom: 0,
+								alignItems: 'center',
+								justifyContent: 'center',
+							}}
+						>
+							<MaterialCommunityIcons
+								name="map-marker-outline"
+								size={56}
+								color={semantic.textMuted}
+								style={{ transform: [{ translateY: iconOffsetY }] }}
+							/>
+						</View>
 					</View>
 					<View className="-mx-4 -mt-8 rounded-t-md3-lg bg-background px-4 pb-4 pt-6">
 						{renderNameBlock()}

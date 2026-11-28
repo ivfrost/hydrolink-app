@@ -9,6 +9,7 @@ import {
 import { useLocalSearchParams } from 'expo-router'
 
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
+import { t } from '@/i18n'
 import { useLogStore } from '@/stores/logStore'
 
 const LEVELS = ['debug', 'info', 'warning', 'error', 'critical'] as const
@@ -124,7 +125,7 @@ export default function AreaLogs() {
 							color: terminal.muted,
 						}}
 					>
-						{logs.length === 0 ? 'Waiting for MQTT logs…' : 'No matching logs'}
+						{logs.length === 0 ? t('ui.logsWaiting') : t('ui.logsNoMatch')}
 					</Text>
 				) : (
 					visibleLogs.map((log) => {

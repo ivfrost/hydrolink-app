@@ -199,7 +199,7 @@ export default function DropdownMenu({
 			>
 				<Pressable
 					accessibilityRole="button"
-					accessibilityLabel="More options"
+					accessibilityLabel={t('ui.moreOptions')}
 					onPress={openMenu}
 					android_ripple={{ color: rippleColor, borderless: true, radius: 24 }}
 					className="h-12 w-12 items-center justify-center rounded-full"

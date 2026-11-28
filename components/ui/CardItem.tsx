@@ -12,7 +12,7 @@ export interface CardItemProps {
 	titleFontWeight?: '400' | '500' | '600' | '700'
 	titleColor?: string
 	subtitle?: string | React.ReactNode
-	icon:
+	icon?:
 		| keyof typeof MaterialCommunityIcons.glyphMap
 		| keyof typeof MaterialIcons.glyphMap
 	iconSize?: number

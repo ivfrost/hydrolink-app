@@ -89,7 +89,7 @@ export default function ProfileScreen() {
 				showToast({
 					title:
 						error.code === 'UNKNOWN_ERROR'
-							? 'An unknown error occurred while uploading your profile picture.'
+							? t('ui.profileImageError')
 							: error.message,
 					preset: 'error',
 				})
@@ -132,7 +132,7 @@ export default function ProfileScreen() {
 			showToast({
 				title:
 					error.code === 'UNKNOWN_ERROR'
-						? 'An unknown error occurred while updating your profile.'
+						? t('ui.profileUpdateError')
 						: error.message,
 				preset: 'error',
 			})
@@ -277,7 +277,7 @@ export default function ProfileScreen() {
 		if (isUsernameAvailable === false) {
 			setErrorState((prev) => ({
 				...prev,
-				username: 'Username is already taken',
+				username: t('ui.usernameTaken'),
 			}))
 			return
 		}
@@ -345,7 +345,7 @@ export default function ProfileScreen() {
 			setTimeout(() =>
 				setErrorState((prev) => ({
 					...prev,
-					username: 'Username is already taken',
+					username: t('ui.usernameTaken'),
 				})),
 			)
 			return
@@ -363,7 +363,7 @@ export default function ProfileScreen() {
 			setTimeout(() =>
 				setErrorState((prev) => ({
 					...prev,
-					fullName: fullNameError?.issues[0]?.message ?? 'Invalid full name',
+					fullName: fullNameError?.issues[0]?.message ?? t('ui.invalidFullName'),
 				})),
 			)
 		} else {

@@ -268,7 +268,7 @@ export default function AreasTabScreen({
 							overflow="hidden"
 						>
 							<CardItem
-								title={area.friendlyName || area.key || 'Unnamed Area'}
+								title={area.friendlyName || area.key || t('ui.unnamedArea')}
 								subtitle={subtitle}
 								icon={isUpdating ? 'update' : 'map-marker-off'}
 								statusColor={
@@ -332,7 +332,7 @@ export default function AreasTabScreen({
 				return (
 					<UpdatingAwareCard key={area.id + idx} updating={isUpdating}>
 						<AreaCardItem
-							title={area.friendlyName || area.key || 'Unnamed Area'}
+							title={area.friendlyName || area.key || t('ui.unnamedArea')}
 							subtitle={subtitle}
 							online={isOnline}
 							updating={isUpdating}

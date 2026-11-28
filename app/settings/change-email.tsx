@@ -193,7 +193,7 @@ export default function ChangeEmailScreen() {
 		if (!emailCheck.success) {
 			setErrorState((prev) => ({
 				...prev,
-				email: emailCheck.error.issues[0]?.message ?? 'Invalid email',
+				email: emailCheck.error.issues[0]?.message ?? t('ui.invalidEmail'),
 			}))
 			return
 		}

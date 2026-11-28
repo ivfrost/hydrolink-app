@@ -1,37 +1,25 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Text, TouchableOpacity, View } from 'react-native'
 
 import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons'
+import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types'
 
-import { isRelayStation, STATION_TYPE_LABEL } from '@/data/area'
+import { isRelayStation } from '@/data/area'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
-import { ManualOverride, Station, StationType } from '@/types/area'
+import { Station } from '@/types/area'
 import { showToast } from '@/utils/toast'
 
-import Badge from '../ui/Badge'
 import Button from '../ui/Button'
 import CardItem from '../ui/CardItem'
-import DurationControl from '../ui/DurationControl'
 import Input from '../ui/Input'
-
-export const STATION_TYPE_ICON: Record<
-	StationType,
-	React.ComponentProps<typeof MaterialCommunityIcons>['name']
-> = {
-	Solenoid: 'valve',
-	FertilizerPump: 'water-pump',
-	CaudalSensor: 'gauge',
-	HumiditySensor: 'water-percent',
-	Unknown: 'help-circle-outline',
-}
+import StationActionSheet from './StationActionSheet'
 
 export interface StationCardItemProps {
 	station: Station
 	isActive?: boolean
 	isLoading: boolean
 	isActionDisabled?: boolean
-	manualOverride?: ManualOverride
 	onDrag?: () => void
 	onActionPress?: (action: 'Start' | 'Stop', durationMs: number) => void
 	onDataChange?: (
@@ -48,57 +36,42 @@ export default function StationCardItem({
 	isActive = false,
 	isLoading,
 	isActionDisabled = true,
-	manualOverride,
 	onDrag,
 	onActionPress,
 	onDataChange,
 	isMqttEditable = false,
 }: StationCardItemProps) {
-	const { colors, semantic } = useMaterialTheme()
+	const { semantic } = useMaterialTheme()
 	const [minutes, setMinutes] = useState(15)
+	const [actionMode, setActionMode] = useState<'start' | 'stop'>('start')
+	const actionSheetRef = useRef<BottomSheetMethods | null>(null)
 
 	// Role is fixed by the SKU. Only relay stations get start/stop or a timer.
 	const isReadOnly = !isRelayStation(station)
 
 	const isRunning = station.status.state === 'Running'
-	// A manual override only counts as an active countdown while the station is
-	// actually running. The ESP may leave a stale `active` flag after a Stop, so
-	// an idle station never shows a countdown or a stop button.
-	const isOverrideActive =
-		isRunning && !!(manualOverride?.active && manualOverride.end)
-
 	const buttonVariant = isRunning ? 'destructive' : 'primary'
 	const actionIcon = isRunning ? 'stop' : 'play'
-	const headingIcon =
-		station.type !== 'Unknown'
-			? STATION_TYPE_ICON[station.type]
-			: station.role === 'sensor'
-				? 'gauge'
-				: 'valve'
-	const typeLabel =
-		station.type !== 'Unknown'
-			? STATION_TYPE_LABEL[station.type]
-			: station.role === 'sensor'
-				? t('stations.roleSensor')
-				: station.role === 'relay'
-					? t('stations.roleRelay')
-					: t('stations.unknown')
 	const isBlockedSolenoid =
 		station.type === 'Solenoid' && !isRunning && isActionDisabled
 
-	const stationLabel = `Station ${station.id + 1}`
+	const stationLabel = t('stations.stationFallback').replace(
+		'{value}',
+		String(station.id + 1),
+	)
 	const handleActionPress = () => {
 		if (isActionDisabled) {
 			if (station.type === 'Solenoid' && !isRunning) {
 				showToast({
-					title: 'Stop the running solenoid first',
+					title: t('ui.stopSolenoidFirst'),
 					preset: 'none',
 				})
 			}
 			return
 		}
 
-		onActionPress?.(isRunning ? 'Stop' : 'Start', minutes * 60 * 1000)
+		setActionMode(isRunning ? 'stop' : 'start')
+		actionSheetRef.current?.snapToIndex(0)
 	}
 
 	return (
@@ -107,7 +80,7 @@ export default function StationCardItem({
 				onLongPress={onDrag}
 				disabled={isActive}
 				activeOpacity={0.9}
-				className="flex-row items-start gap-2"
+				className={`flex-row ${onDrag ? 'items-center gap-1' : 'items-start'}`}
 				style={{
 					marginLeft: onDrag ? -4 : 0,
 				}}
@@ -117,7 +90,6 @@ export default function StationCardItem({
 						name="drag-indicator"
 						size={22}
 						color={semantic.textMuted}
-						style={{ marginRight: 4, marginTop: 24 }}
 					/>
 				)}
 				<CardItem
@@ -126,13 +98,15 @@ export default function StationCardItem({
 					}
 					titleFontWeight="600"
 					verticalPadding={16}
-					hideTitle={isMqttEditable}
 					subtitle={
 						isMqttEditable
-							? `${t('stations.pin')} ${station.id}`
-							: `${t('stations.pin')} ${station.id} · ${station.status.state === 'Running' ? t('status.running') : station.status.state === 'Idle' ? t('status.idle') : t('status.unknown')}`
+							? undefined
+							: station.status.state === 'Running'
+								? t('status.running')
+								: station.status.state === 'Idle'
+									? t('status.idle')
+									: t('status.unknown')
 					}
-					icon={headingIcon}
 					statusColor={
 						station.status.state === 'Running'
 							? semantic.running
@@ -144,16 +118,7 @@ export default function StationCardItem({
 							: semantic.offlineBg
 					}
 					rightElement={
-						isMqttEditable ? (
-							// Station type is fixed by the manufacturer for each SKU;
-							// it is shown here but cannot be changed from the app.
-							<Badge
-								text={typeLabel}
-								color={semantic.textSecondary}
-								backgroundColor={''}
-								borderColor={colors.outlineVariant}
-							/>
-						) : isReadOnly ? (
+						isMqttEditable ? null : isReadOnly ? (
 							// Sensors are read-only; a live reading will be
 							// shown here in the future.
 							<Text className="text-body-medium text-outline">—</Text>
@@ -187,32 +152,23 @@ export default function StationCardItem({
 									onDataChange?.('name', station.id, text)
 								}
 							/>
-						) : (
-							<View
-								className="flex-row items-end justify-between gap-2"
-								style={{ minHeight: 38 }}
-							>
-								<Badge
-									text={typeLabel}
-									color={semantic.textSecondary}
-									backgroundColor={''}
-									borderColor={colors.outlineVariant}
-								/>
-
-								{!isReadOnly && !isActionDisabled && (
-									<DurationControl
-										endTimestamp={
-											isOverrideActive ? manualOverride.end : undefined
-										}
-										onDurationChange={setMinutes}
-										disabled={isLoading}
-									/>
-								)}
-							</View>
-						)
+						) : null
 					}
 				/>
 			</TouchableOpacity>
+
+			<StationActionSheet
+				sheetRef={actionSheetRef}
+				mode={actionMode}
+				minutes={minutes}
+				onMinutesChange={setMinutes}
+				onConfirm={() =>
+					onActionPress?.(
+						actionMode === 'start' ? 'Start' : 'Stop',
+						minutes * 60 * 1000,
+					)
+				}
+			/>
 		</View>
 	)
 }

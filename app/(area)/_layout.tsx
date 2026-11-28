@@ -38,6 +38,7 @@ export default function AreaLayout() {
 	const isOnline = useAreaStore((state) => state.isOnline)
 	const removeArea = useAreaStore((state) => state.removeArea)
 	const areaHeaderOpacity = useHeaderStore((state) => state.areaHeaderOpacity)
+	const areaHeaderScrollY = useHeaderStore((state) => state.areaHeaderScrollY)
 	const { data: areas } = useQuery({
 		queryKey: tanstackKeys.AREAS,
 		queryFn: areasQueryFn,
@@ -57,7 +58,7 @@ export default function AreaLayout() {
 			showToast({
 				title:
 					error.code === 'UNKNOWN_ERROR'
-						? 'An unknown error occurred while unlinking the area.'
+						? t('ui.unlinkError')
 						: error.message,
 				preset: 'error',
 			})
@@ -69,7 +70,7 @@ export default function AreaLayout() {
 			removeArea(areaKey)
 			queryClient.invalidateQueries({ queryKey: tanstackKeys.AREAS })
 			reconnectMqtt()
-			showToast({ title: 'Area unlinked successfully.', preset: 'done' })
+			showToast({ title: t('ui.unlinkSuccess'), preset: 'done' })
 		},
 	})
 
@@ -85,15 +86,15 @@ export default function AreaLayout() {
 				break
 			case 'unlink':
 				Alert.alert(
-					'Unlink Area',
-					'Are you sure you want to unlink this area? This will remove it from your account.',
+					t('ui.unlinkTitle'),
+					t('ui.unlinkBody'),
 					[
 						{
-							text: 'Cancel',
+							text: t('ui.cancel'),
 							style: 'cancel',
 						},
 						{
-							text: 'Unlink',
+							text: t('ui.unlinkConfirm'),
 							style: 'destructive',
 							onPress: () => {
 								unlinkArea(areaKey)
@@ -104,15 +105,15 @@ export default function AreaLayout() {
 				break
 			case 'reboot':
 				Alert.alert(
-					'Reboot Area',
-					'Are you sure you want to reboot this area?',
+					t('ui.rebootTitle'),
+					t('ui.rebootBody'),
 					[
 						{
-							text: 'Cancel',
+							text: t('ui.cancel'),
 							style: 'cancel',
 						},
 						{
-							text: 'Reboot',
+							text: t('ui.rebootConfirm'),
 							style: 'destructive',
 							onPress: () => {
 								void sendDeviceCommand(areaKey, {
@@ -177,7 +178,7 @@ export default function AreaLayout() {
 						headerShown: true,
 						headerShadowVisible: false,
 						animation: 'slide_from_bottom',
-						headerTitle: 'Edit Area',
+						headerTitle: t('ui.editAreaTitle'),
 						contentStyle: {
 							backgroundColor: colors.background,
 						},
@@ -193,7 +194,7 @@ export default function AreaLayout() {
 						headerShown: true,
 						headerShadowVisible: false,
 						animation: 'slide_from_right',
-						headerTitle: 'OTA Update',
+						headerTitle: t('ui.otaTitle'),
 						contentStyle: {
 							backgroundColor: colors.background,
 						},
@@ -209,10 +210,17 @@ export default function AreaLayout() {
 						const { key } = route.params as { key: string }
 						const area = areas?.find((a) => a.key === key)
 						const hasImage = Boolean(area?.imageUrl)
-						// No image: header is always opaque. With an image it fades in
-						// as you scroll past the hero.
-						const opacity = hasImage ? areaHeaderOpacity : 0
+						// With a hero image the header fades in over the image height.
+						// Without one it turns fully opaque over the first 40 px, so the
+						// fallback color stays edge to edge at rest with no fade band.
+						const opacity = hasImage
+							? areaHeaderOpacity
+							: Math.min(1, areaHeaderScrollY / 40)
 						const tintDark = hasImage ? opacity > 0.6 : false
+						// Over the image the buttons carry a dark chip so they read
+						// against any photo. It goes away as soon as the header
+						// background starts to appear, on both buttons.
+						const showButtonBackground = hasImage && opacity === 0
 						return {
 							statusBarStyle:
 								hasImage && opacity <= 0.6 ? 'light' : 'dark',
@@ -226,7 +234,7 @@ export default function AreaLayout() {
 								: () => (
 										<Pressable
 											accessibilityRole="button"
-											accessibilityLabel="Go back"
+											accessibilityLabel={t('ui.goBack')}
 											hitSlop={12}
 											onPress={() => {
 												if (router.canGoBack()) {
@@ -246,7 +254,9 @@ export default function AreaLayout() {
 												borderRadius: 20,
 												alignItems: 'center',
 												justifyContent: 'center',
-												backgroundColor: hasImage ? 'rgba(0,0,0,0.03)' : 'transparent',
+												backgroundColor: showButtonBackground
+													? 'rgba(0,0,0,0.3)'
+													: 'transparent',
 											}}
 										>
 											<MaterialCommunityIcons
@@ -264,7 +274,9 @@ export default function AreaLayout() {
 								<View
 									style={{
 										flex: 1,
-										backgroundColor: colors.background,
+										backgroundColor: hasImage
+											? colors.background
+											: colors.surfaceContainerHigh,
 										opacity,
 									}}
 								/>
@@ -283,7 +295,9 @@ export default function AreaLayout() {
 										hasImage && !tintDark ? '#ffffff' : colors.onBackground
 									}
 									triggerBackground={
-										hasImage ? 'rgba(0,0,0,0.03)' : 'transparent'
+										showButtonBackground
+											? 'rgba(0,0,0,0.3)'
+											: 'transparent'
 									}
 								/>
 							),

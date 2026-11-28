@@ -4,6 +4,7 @@ import { Text, View } from 'react-native'
 import { MaterialIcons } from '@expo/vector-icons'
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types'
 import { Portal } from '@gorhom/portal'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import BottomSheet from '@/components/layout/BottomSheet'
 import BottomSheetInput from '@/components/ui/BottomSheetInput'
@@ -32,12 +33,17 @@ export default function AreaBottomSheet({
 	serverUnavailable,
 }: AreaBottomSheetProps) {
 	const { colors, semantic, mode } = useMaterialTheme()
+	const insets = useSafeAreaInsets()
 	const raisedBackground =
 		mode === 'dark' ? colors.surfaceContainer : colors.surfaceContainerLowest
 
 	return (
 		<Portal>
-			<BottomSheet ref={bottomSheetRef} snapPoints={[364]}>
+			<BottomSheet
+				ref={bottomSheetRef}
+				dynamicSizing
+				extraStyles={{ paddingBottom: insets.bottom + 32 }}
+			>
 				<Button
 					label={t('areas.scanQrCode')}
 					modifier={['tall', 'full']}
@@ -59,7 +65,7 @@ export default function AreaBottomSheet({
 						}}
 					/>
 					<Text className="text-body-medium text-on-surface-variant">
-						or enter manually
+						{t('ui.orEnterManually')}
 					</Text>
 					<View
 						style={{
@@ -69,7 +75,7 @@ export default function AreaBottomSheet({
 						}}
 					/>
 				</View>
-				<View className="mt-6 gap-3">
+				<View className="gap-3">
 					<BottomSheetInput
 						label={t('areas.enterLinkCode')}
 						value={linkCode}

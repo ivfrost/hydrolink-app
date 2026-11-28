@@ -47,14 +47,14 @@ export default function AdminBinUpload() {
 				showToast({
 					title:
 						error.code === 'UNKNOWN_ERROR'
-							? 'Firmware upload failed'
+							? t('ui.firmwareUploadFailed')
 							: error.message,
 					preset: 'error',
 				})
 			},
 			onSuccess: () => {
 				showToast({
-					title: 'Firmware uploaded successfully',
+					title: t('ui.firmwareUploadSuccess'),
 					preset: 'done',
 				})
 			},
@@ -74,7 +74,7 @@ export default function AdminBinUpload() {
 
 			if (!asset.name.toLowerCase().endsWith('.bin')) {
 				showToast({
-					title: 'Please select a .bin firmware file',
+					title: t('ui.firmwareSelectTitle'),
 					preset: 'error',
 				})
 				return
@@ -89,7 +89,7 @@ export default function AdminBinUpload() {
 		} catch (error) {
 			console.error('Error picking document:', error)
 			showToast({
-				title: 'Failed to pick firmware file',
+				title: t('ui.firmwarePickFailed'),
 				preset: 'error',
 			})
 		}
@@ -98,17 +98,17 @@ export default function AdminBinUpload() {
 	const handleUpload = async () => {
 		if (!file) {
 			showToast({
-				title: 'Select a firmware .bin file first',
+				title: t('ui.firmwareSelectFirst'),
 				preset: 'error',
 			})
 			return
 		}
 		if (!sku.trim()) {
-			showToast({ title: 'SKU is required', preset: 'error' })
+			showToast({ title: t('ui.firmwareSkuRequired'), preset: 'error' })
 			return
 		}
 		if (!version.trim()) {
-			showToast({ title: 'Version is required', preset: 'error' })
+			showToast({ title: t('ui.firmwareVersionRequired'), preset: 'error' })
 			return
 		}
 
@@ -131,13 +131,12 @@ export default function AdminBinUpload() {
 		<KeyboardAwareScrollView>
 			<View className="gap-3">
 				<Text className="mb-1 text-body-medium text-on-surface-variant">
-					Upload a compiled firmware (.bin) for a hydrolink device. All devices
-					matching the SKU will be notified to download and flash it.
+					{t('ui.otaDescription')}
 				</Text>
 
 				<View className="gap-2">
 					<Button
-						label={file ? file.name : 'Select firmware .bin file'}
+						label={file ? file.name : t('ui.firmwareSelectButton')}
 						variant="secondary"
 						modifier={['full', 'tall']}
 						icon="file-upload-outline"
@@ -160,7 +159,7 @@ export default function AdminBinUpload() {
 					onChangeText={setVersion}
 					autoCapitalize="none"
 					labelBackground={colors.surface}
-					placeholder="e.g. 2.1.0"
+					placeholder={t('ui.firmwareVersionPlaceholder')}
 					placeholderTextColor={colors.outline}
 				/>
 
@@ -188,8 +187,7 @@ export default function AdminBinUpload() {
 				/>
 
 				<Text className="text-body-small text-outline">
-					When enabled, devices will install the firmware even if the version is
-					the same or lower than the currently installed version.
+					{t('ui.otaForceInstallHint')}
 				</Text>
 
 				<Button

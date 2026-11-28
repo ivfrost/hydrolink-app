@@ -2,6 +2,7 @@ import { RefObject } from 'react'
 
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types'
 import { Portal } from '@gorhom/portal'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import BottomSheet from '@/components/layout/BottomSheet'
 import Button from '@/components/ui/Button'
@@ -18,11 +19,16 @@ export default function ImageOptionsSheet({
 	onReplace: () => void
 	onRemove: () => void
 }) {
+	const insets = useSafeAreaInsets()
 	const close = () => sheetRef.current?.close()
 
 	return (
 		<Portal>
-			<BottomSheet ref={sheetRef} snapPoints={[hasImage ? 300 : 220]}>
+			<BottomSheet
+				ref={sheetRef}
+				dynamicSizing
+				extraStyles={{ paddingBottom: insets.bottom + 32 }}
+			>
 				<Button
 					label={t('common.replaceImage')}
 					icon="image-edit-outline"

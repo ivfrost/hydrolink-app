@@ -16,6 +16,8 @@ import { spacing } from '@/theme'
 interface BottomSheetProps extends GorhomBottomSheetProps {
 	ref: RefObject<BottomSheetMethods | null>
 	extraStyles?: StyleProp<ViewStyle>
+	/** Size the sheet to its content instead of fixed snap points. */
+	dynamicSizing?: boolean
 }
 
 export default function BottomSheet({
@@ -24,6 +26,7 @@ export default function BottomSheet({
 	children,
 	extraStyles,
 	onChange,
+	dynamicSizing = false,
 }: BottomSheetProps) {
 	const { colors, mode } = useMaterialTheme()
 	const background =
@@ -67,9 +70,9 @@ export default function BottomSheet({
 	return (
 		<GorhomBottomSheet
 			ref={ref}
-			snapPoints={snapPoints}
+			snapPoints={dynamicSizing ? undefined : snapPoints}
 			enablePanDownToClose
-			enableDynamicSizing={false}
+			enableDynamicSizing={dynamicSizing}
 			keyboardBehavior="interactive"
 			keyboardBlurBehavior="restore"
 			backdropComponent={renderBackdrop}

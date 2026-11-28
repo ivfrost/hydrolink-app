@@ -33,6 +33,9 @@ export default function AreaInfoScreen() {
 	const setAreaHeaderOpacity = useHeaderStore(
 		(state) => state.setAreaHeaderOpacity,
 	)
+	const setAreaHeaderScrollY = useHeaderStore(
+		(state) => state.setAreaHeaderScrollY,
+	)
 	const areaHeaderOpacity = useHeaderStore((state) => state.areaHeaderOpacity)
 
 	// The hero image is 16:9 full-bleed; the header fades in as you scroll past it.
@@ -43,14 +46,28 @@ export default function AreaInfoScreen() {
 			const y = event.nativeEvent.contentOffset.y
 			const opacity = Math.min(1, Math.max(0, y / heroHeight))
 			setAreaHeaderOpacity(opacity)
+			setAreaHeaderScrollY(y)
 		},
-		[setAreaHeaderOpacity, heroHeight],
+		[setAreaHeaderOpacity, setAreaHeaderScrollY, heroHeight],
+	)
+
+	// Start transparent on every focus. The store is shared, so without this the
+	// next area opens with the previous screen's scroll offset and its header
+	// paints a background band during the slide-in.
+	useFocusEffect(
+		useCallback(() => {
+			setAreaHeaderOpacity(0)
+			setAreaHeaderScrollY(0)
+		}, [setAreaHeaderOpacity, setAreaHeaderScrollY]),
 	)
 
 	// Reset the header to transparent when the screen unmounts.
 	useEffect(() => {
-		return () => setAreaHeaderOpacity(0)
-	}, [setAreaHeaderOpacity])
+		return () => {
+			setAreaHeaderOpacity(0)
+			setAreaHeaderScrollY(0)
+		}
+	}, [setAreaHeaderOpacity, setAreaHeaderScrollY])
 
 	// State machine for managing screen states
 	const [currentScreenState, send] = useMachine(
@@ -92,7 +109,6 @@ export default function AreaInfoScreen() {
 		allStations,
 		isAreaOnline,
 		isUpdating,
-		manualOverrides,
 	} = useAreaMqttData(key)
 
 	const {
@@ -169,7 +185,6 @@ export default function AreaInfoScreen() {
 			if (!dbArea) return null
 			const isStationLoading = isStationActionPending(station.id)
 
-			const manualOverride = manualOverrides(dbArea.key, station.id)
 
 			// Merge optimistic/pending changes so the UI reflects a save
 			// immediately, instead of waiting for the device to echo it back.
@@ -183,7 +198,6 @@ export default function AreaInfoScreen() {
 						station={mergedStation}
 						isActionDisabled={isActionButtonDisabled(station.id)}
 						isLoading={isStationLoading}
-						manualOverride={manualOverride ?? undefined}
 						onActionPress={(action, durationMs) =>
 							toggleAction(station.id, action, durationMs)
 						}
@@ -198,7 +212,6 @@ export default function AreaInfoScreen() {
 			isStationActionPending,
 			isActionButtonDisabled,
 			toggleAction,
-			manualOverrides,
 		],
 	)
 
@@ -222,8 +235,8 @@ export default function AreaInfoScreen() {
 			<StatusScreen
 				variant="network-error"
 				title={t('areas.somethingWentWrong')}
-				subtitle={error?.message ?? 'Please try again.'}
-				hint="Only local area features are available."
+				subtitle={error?.message ?? t('ui.tryAgain')}
+				hint={t('ui.onlyLocal')}
 				onRefresh={() => send({ type: 'RETRY' })}
 				isRefreshing={isRefreshing}
 			/>
@@ -237,7 +250,7 @@ export default function AreaInfoScreen() {
 				variant="missing-data"
 				title={t('areas.noAreasFound')}
 				subtitle={t('areas.tryAddingOne')}
-				hint="Only local area features are available."
+				hint={t('ui.onlyLocal')}
 				onRefresh={() => send({ type: 'RETRY' })}
 				isRefreshing={false}
 			/>
@@ -275,7 +288,7 @@ export default function AreaInfoScreen() {
 					variant="missing-data"
 					title={t('areas.areaNotFound')}
 					subtitle={t('areas.areaNotFoundBody')}
-					hint="Only local area features are available."
+					hint={t('ui.onlyLocal')}
 					onRefresh={() => send({ type: 'RETRY' })}
 					isRefreshing={false}
 				/>

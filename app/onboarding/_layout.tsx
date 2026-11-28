@@ -1,5 +1,7 @@
 import { Stack } from 'expo-router'
 
+import { t } from '@/i18n'
+
 export default function Layout() {
 	return (
 		<Stack
@@ -20,7 +22,7 @@ export default function Layout() {
 			<Stack.Screen
 				name="onboarding2"
 				options={{
-					title: 'Sign In',
+					title: t('auth.signIn'),
 				}}
 			/>
 			<Stack.Screen
@@ -34,7 +36,7 @@ export default function Layout() {
 			<Stack.Screen
 				name="onboarding4"
 				options={{
-					title: 'Link Device',
+					title: t('ui.linkAreaTitle'),
 					headerLeft: () => null,
 				}}
 			/>

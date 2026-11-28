@@ -23,18 +23,18 @@ export default function OnboardingStep3() {
 
 	const handleConfirmation = () => {
 		Alert.alert(
-			'Have you saved your recovery codes?',
-			'Please confirm that you have saved your recovery codes before proceeding.',
+			t('ui.recoveryPromptTitle'),
+			t('ui.recoveryPromptBody'),
 			[
 				{
-					text: 'Yes, I have saved them',
+					text: t('ui.recoverySavedYes'),
 					onPress: () => {
 						// Handle the case when the user confirms they have saved their recovery codes
 						router.push('/onboarding/onboarding4')
 					},
 				},
 				{
-					text: "No, I haven't saved them",
+					text: t('ui.recoverySavedNo'),
 					onPress: () => {
 						// Handle the case when the user indicates they haven't saved their recovery codes
 						console.log(
@@ -42,7 +42,7 @@ export default function OnboardingStep3() {
 						)
 						hideToasts()
 						showToast({
-							title: 'You must save your recovery codes before proceeding.',
+							title: t('ui.recoveryRequired'),
 							preset: 'error',
 						})
 					},
@@ -74,7 +74,7 @@ export default function OnboardingStep3() {
 
 			// Alert the user it successfully saved
 			showToast({
-				title: 'Codes saved successfully!',
+				title: t('ui.recoverySavedSuccess'),
 				preset: 'done',
 			})
 
@@ -82,7 +82,7 @@ export default function OnboardingStep3() {
 		} catch (error) {
 			console.error('Error selecting directory or saving file:', error)
 			showToast({
-				title: 'Failed to save recovery codes.',
+				title: t('ui.recoverySaveFailed'),
 				preset: 'error',
 			})
 		}

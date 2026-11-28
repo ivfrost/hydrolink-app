@@ -94,7 +94,7 @@ export default function EditAreaScreen() {
 				showToast({
 					title:
 						error.code === 'UNKNOWN_ERROR'
-							? 'Image upload failed'
+							? t('ui.imageUploadFailed')
 							: error.message,
 					preset: 'error',
 				})
@@ -190,7 +190,7 @@ export default function EditAreaScreen() {
 	])
 
 	// Store derived area state (MQTT data)
-	const { allStations, isAreaOnline, manualOverrides, sortStations } =
+	const { allStations, isAreaOnline, sortStations } =
 		useAreaMqttData(key)
 
 	const { isStationActionPending } = useStationAction(
@@ -216,7 +216,12 @@ export default function EditAreaScreen() {
 			...prev,
 			stations: allStations.map((station) => ({
 				id: station.id,
-				name: station.name || 'Station ' + (station.id + 1),
+				name:
+					station.name ||
+					t('stations.stationFallback').replace(
+						'{value}',
+						String(station.id + 1),
+					),
 				description: station.description || '',
 				imageUrl: station.imageUrl || '',
 			})),
@@ -287,7 +292,7 @@ export default function EditAreaScreen() {
 				const draft = areaFormState.stations.find((s) => s.id === station.id)
 				if (draft) await setNewValueForStation(station.id, 'name', draft.name)
 			}
-			showToast({ title: 'Stations updated', preset: 'done' })
+			showToast({ title: t('ui.stationsUpdated'), preset: 'done' })
 		} finally {
 			setSavingStations(false)
 		}
@@ -314,10 +319,10 @@ export default function EditAreaScreen() {
 				description: areaFormState.description,
 			})
 			queryClient.invalidateQueries({ queryKey: tanstackKeys.AREAS })
-			showToast({ title: 'Saved', preset: 'done' })
+			showToast({ title: t('ui.stationsUpdated'), preset: 'done' })
 		} catch (err: any) {
 			showToast({
-				title: err?.message || 'Failed to save',
+				title: err?.message || t('ui.saveFailed'),
 				preset: 'error',
 			})
 		} finally {
@@ -338,8 +343,8 @@ export default function EditAreaScreen() {
 			if (!result.canceled && result.assets.length > 0) {
 				if (result.assets.length > 1) {
 					Burnt.alert({
-						title: 'Multiple Images Selected',
-						message: 'Please select only one image.',
+						title: t('ui.multipleImagesTitle'),
+						message: t('ui.multipleImagesBody'),
 					})
 					return
 				}
@@ -395,16 +400,16 @@ export default function EditAreaScreen() {
 				}
 			} else {
 				Burnt.alert({
-					title: 'Image Selection Canceled',
-					message: 'No image was selected.',
+					title: t('ui.imageCanceledTitle'),
+					message: t('ui.imageCanceledBody'),
 				})
 			}
 		} catch (error) {
 			console.error('Error picking image:', error)
 			Burnt.alert({
-				title: 'Image Selection Error',
+				title: t('ui.imagePickErrorTitle'),
 				message:
-					'An error occurred while selecting the image. Please try again.',
+					t('ui.imagePickErrorBody'),
 			})
 		}
 	}
@@ -427,10 +432,10 @@ export default function EditAreaScreen() {
 				imageUrl: '',
 			} as Partial<AreaUpdatePayload>)
 			queryClient.invalidateQueries({ queryKey: tanstackKeys.AREAS })
-			showToast({ title: 'Image removed', preset: 'done' })
+			showToast({ title: t('ui.imageRemoved'), preset: 'done' })
 		} catch (err: any) {
 			showToast({
-				title: err?.message || 'Failed to remove image',
+				title: err?.message || t('ui.imageRemoveFailed'),
 				preset: 'error',
 			})
 		}
@@ -498,7 +503,7 @@ export default function EditAreaScreen() {
 								numberOfLines={1}
 								className="text-headline-small font-medium text-on-background"
 							>
-								{areaFormState.friendlyName || 'Unnamed Area'}
+								{areaFormState.friendlyName || t('ui.unnamedArea')}
 							</Text>
 							<Text
 								numberOfLines={1}
@@ -517,7 +522,7 @@ export default function EditAreaScreen() {
 					/>
 
 					<View className="h-5" />
-					<SectionTitle text="Edit Area" />
+					<SectionTitle text={t('ui.editAreaTitle')} />
 					<EditableAreaInfoCard
 						friendlyName={areaFormState.friendlyName}
 						locationLabel={areaFormState.locationLabel}
@@ -560,7 +565,6 @@ export default function EditAreaScreen() {
 		({ item: station, drag, isActive }: RenderItemParams<Station>) => {
 			if (!dbArea) return null
 
-			const manualOverride = manualOverrides(dbArea.key, station.id)
 			const isStationLoading = isStationActionPending(station.id)
 			const localStateMatch = areaFormState.stations.find(
 				(s) => s.id === station.id,
@@ -580,8 +584,7 @@ export default function EditAreaScreen() {
 								station={mergedStation}
 								isActive={isActive}
 								isLoading={isStationLoading}
-								manualOverride={manualOverride ?? undefined}
-								onDrag={reorderEnabled ? drag : undefined}
+										onDrag={reorderEnabled ? drag : undefined}
 								onDataChange={handleStationDataChange}
 								isMqttEditable={isAreaOnline}
 							/>
@@ -593,7 +596,6 @@ export default function EditAreaScreen() {
 		[
 			dbArea,
 			isAreaOnline,
-			manualOverrides,
 			isStationActionPending,
 			handleStationDataChange,
 			areaFormState.stations,
@@ -648,8 +650,8 @@ export default function EditAreaScreen() {
 			<StatusScreen
 				variant="network-error"
 				title={t('areas.somethingWentWrong')}
-				subtitle={error?.message ?? 'Please try again.'}
-				hint="Only local area features are available."
+				subtitle={error?.message ?? t('ui.tryAgain')}
+				hint={t('ui.onlyLocal')}
 				onRefresh={() => send({ type: 'RETRY' })}
 				isRefreshing={isRefreshing}
 			/>
@@ -663,7 +665,7 @@ export default function EditAreaScreen() {
 				variant="missing-data"
 				title={t('areas.noAreasFound')}
 				subtitle={t('areas.tryAddingOne')}
-				hint="Only local area features are available."
+				hint={t('ui.onlyLocal')}
 				onRefresh={() => send({ type: 'RETRY' })}
 				isRefreshing={false}
 			/>
@@ -679,7 +681,7 @@ export default function EditAreaScreen() {
 					variant="missing-data"
 					title={t('areas.areaNotFound')}
 					subtitle={t('areas.areaNotFoundBody')}
-					hint="Only local area features are available."
+					hint={t('ui.onlyLocal')}
 					onRefresh={() => send({ type: 'RETRY' })}
 					isRefreshing={false}
 				/>
@@ -708,13 +710,13 @@ export default function EditAreaScreen() {
 								{renderApiEditableData()}
 								<View className="my-6" />
 								<View className="flex-row items-center justify-between gap-3">
-									<SectionTitle text="Edit stations" />
+									<SectionTitle text={t('ui.editStationsTitle')} />
 									<View style={{ transform: [{ translateY: -12 }] }}>
 										<Button
 											variant="tertiary"
 											modifier={['small', 'outlined']}
 											icon={reorderEnabled ? 'check' : 'swap-vertical'}
-											label={reorderEnabled ? 'Done' : 'Reorder'}
+											label={reorderEnabled ? t('ui.done') : t('ui.reorder')}
 											onPress={() => setReorderEnabled((enabled) => !enabled)}
 										/>
 									</View>
@@ -734,13 +736,9 @@ export default function EditAreaScreen() {
 										disabled={changedStations.length === 0}
 										onPress={handleSaveStations}
 									/>
-									<HydroHint
-										text={
-											reorderEnabled
-												? 'Hold and drag stations up or down to change their display order.'
-												: 'Station names can be edited here.'
-										}
-									/>
+									{reorderEnabled && (
+										<HydroHint text={t('ui.holdDragHint')} />
+									)}
 								</View>
 							</View>
 						}
