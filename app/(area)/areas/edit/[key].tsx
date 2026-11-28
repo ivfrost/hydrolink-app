@@ -7,6 +7,7 @@ import DraggableFlatList, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { MaterialCommunityIcons } from '@expo/vector-icons'
+import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useMachine } from '@xstate/react'
 import * as Burnt from 'burnt'
@@ -20,8 +21,9 @@ import ScrollView from '@/components/layout/ScrollView'
 import StatusScreen from '@/components/status/StatusScreen'
 import AuthenticatedImage from '@/components/ui/AuthenticatedImage'
 import Button from '@/components/ui/Button'
+import { CircleMedia } from '@/components/ui/CircleMedia'
+import ImageOptionsSheet from '@/components/ui/ImageOptionsSheet'
 import LoadingScreen from '@/components/ui/LoadingScreen'
-import { RectangularMedia } from '@/components/ui/RectangularMedia'
 import SectionTitle from '@/components/ui/SectionTitle'
 import { tanstackKeys } from '@/constants'
 import { useMqtt } from '@/context/MqttContext'
@@ -50,11 +52,11 @@ export default function EditAreaScreen() {
 		name: '',
 		type: '',
 	})
-	const [confirmingField, setConfirmingField] = useState<string | null>(null)
+	const [savingInfo, setSavingInfo] = useState(false)
+	const imageSheetRef = useRef<BottomSheetMethods>(null)
 	const [reorderEnabled, setReorderEnabled] = useState(false)
 
-	// Baseline of the last successfully saved area info fields, used to know
-	// when a field's inline confirm button should disappear.
+	// Baseline of the last saved area info fields, used to detect changes.
 	const [savedAreaValues, setSavedAreaValues] = useState({
 		friendlyName: '',
 		locationLabel: '',
@@ -230,7 +232,7 @@ export default function EditAreaScreen() {
 			description: dbArea.description || '',
 			imageUrl: dbArea.imageUrl || '',
 		}))
-	}, [dbArea, areaFormState])
+	}, [dbArea])
 
 	// Seed station drafts once on load. Guarded so live MQTT updates afterward
 	// don't overwrite in-progress edits.
@@ -263,22 +265,26 @@ export default function EditAreaScreen() {
 		[],
 	)
 
-	const handleFieldConfirm = async (field: string, value: string) => {
-		if (!dbArea) return
-		setConfirmingField(field)
+	const infoChanged =
+		areaFormState.friendlyName !== savedAreaValues.friendlyName ||
+		areaFormState.locationLabel !== savedAreaValues.locationLabel ||
+		areaFormState.description !== savedAreaValues.description
+
+	const handleSaveInfo = async () => {
+		if (!dbArea || !infoChanged) return
+		setSavingInfo(true)
 		try {
 			await areaUpdateMutationFn({
 				key: dbArea.key,
-				[field]: value,
+				friendlyName: areaFormState.friendlyName,
+				locationLabel: areaFormState.locationLabel,
+				description: areaFormState.description,
 			} as Partial<AreaUpdatePayload>)
-			// Update the baseline so the confirm button disappears immediately.
-			if (
-				field === 'friendlyName' ||
-				field === 'locationLabel' ||
-				field === 'description'
-			) {
-				setSavedAreaValues((prev) => ({ ...prev, [field]: value }))
-			}
+			setSavedAreaValues({
+				friendlyName: areaFormState.friendlyName,
+				locationLabel: areaFormState.locationLabel,
+				description: areaFormState.description,
+			})
 			queryClient.invalidateQueries({ queryKey: tanstackKeys.AREAS })
 			showToast({ title: 'Saved', preset: 'done' })
 		} catch (err: any) {
@@ -287,7 +293,7 @@ export default function EditAreaScreen() {
 				preset: 'error',
 			})
 		} finally {
-			setConfirmingField(null)
+			setSavingInfo(false)
 		}
 	}
 
@@ -394,103 +400,77 @@ export default function EditAreaScreen() {
 			const displayUri = resolveImageUrl(localAreaImage.uri || dbArea.imageUrl)
 
 			return (
-				<View style={{ flex: 1 }}>
-					{displayUri ? (
-						<View>
-							<RectangularMedia
-								aspectRatio={16 / 9}
-								isFullWidth
-								ringColor={colors.outlineVariant}
-								elevation={0}
-								borderRadius={16}
-							>
-								{displayUri ? (
-									<AuthenticatedImage
-										uri={displayUri}
-										style={StyleSheet.absoluteFill}
-										contentFit="cover"
-										onError={(e) =>
-											console.log(
-												'Failed to load image from URI:',
-												displayUri,
-												e,
-											)
-										}
+				<View style={{ flex: 1, paddingTop: 16 }}>
+					<View className="flex-row items-center gap-3">
+						<CircleMedia
+							size={72}
+							onPress={() =>
+								displayUri
+									? imageSheetRef.current?.expand()
+									: handleChooseImage()
+							}
+						>
+							{displayUri ? (
+								<AuthenticatedImage
+									uri={displayUri}
+									style={StyleSheet.absoluteFill}
+									contentFit="cover"
+									onError={(e) =>
+										console.log('Failed to load image from URI:', displayUri, e)
+									}
+								/>
+							) : (
+								<View
+									style={{
+										width: 72,
+										height: 72,
+										alignItems: 'center',
+										justifyContent: 'center',
+									}}
+								>
+									<MaterialCommunityIcons
+										name="image-plus"
+										size={28}
+										color={semantic.textMuted}
 									/>
-								) : null}
-								{isUploadingImage && (
-									<View
-										className="items-center justify-center gap-2"
-										style={[
-											StyleSheet.absoluteFill,
-											{
-												backgroundColor: semantic.surfaceRaised,
-											},
-										]}
-									>
-										<ActivityIndicator color={colors.primary} size="large" />
-										<Text className="text-body-large font-medium text-on-background">
-											Uploading...
-										</Text>
-									</View>
-								)}
-							</RectangularMedia>
-							<View
-								style={{
-									position: 'absolute',
-									bottom: 12,
-									left: 12,
-								}}
+								</View>
+							)}
+							{isUploadingImage && (
+								<View
+									className="items-center justify-center"
+									style={[
+										StyleSheet.absoluteFill,
+										{ backgroundColor: semantic.surfaceRaised },
+									]}
+								>
+									<ActivityIndicator color={colors.primary} />
+								</View>
+							)}
+						</CircleMedia>
+						<View style={{ flexShrink: 1 }}>
+							<Text
+								numberOfLines={1}
+								className="text-headline-small font-medium text-on-background"
 							>
-								<Button
-									label={t('common.remove')}
-									variant="secondary"
-									icon="trash-can-outline"
-									modifier={['small']}
-									extraStyles={{
-										shadowColor: '#000',
-										shadowOffset: { width: 0, height: 1 },
-										shadowOpacity: 0.2,
-										shadowRadius: 3,
-										elevation: 3,
-									}}
-									onPress={handleRemoveImage}
-								/>
-							</View>
-							<View
-								style={{
-									position: 'absolute',
-									bottom: 12,
-									right: 12,
-								}}
+								{areaFormState.friendlyName || 'Unnamed Area'}
+							</Text>
+							<Text
+								numberOfLines={1}
+								className="mt-1 text-body-medium text-on-surface-variant"
 							>
-								<Button
-									label={t('common.change')}
-									variant="secondary"
-									icon="image-edit-outline"
-									modifier={['small']}
-									extraStyles={{
-										shadowColor: '#000',
-										shadowOffset: { width: 0, height: 1 },
-										shadowOpacity: 0.2,
-										shadowRadius: 3,
-										elevation: 3,
-									}}
-									onPress={handleChooseImage}
-								/>
-							</View>
+								{areaFormState.locationLabel || t('areas.unknownLocation')}
+							</Text>
 						</View>
-					) : (
-						<Button
-							label={t('areas.addAreaImage')}
-							variant="primary"
-							icon="image-plus"
-							modifier={['full', 'tall']}
-							onPress={handleChooseImage}
-						/>
-					)}
+					</View>
 
-					<View className="my-6" />
+					<ImageOptionsSheet
+						sheetRef={imageSheetRef}
+						hasImage={Boolean(displayUri)}
+						onReplace={handleChooseImage}
+						onRemove={handleRemoveImage}
+					/>
+
+					<View className="h-5" />
 					<SectionTitle text="Edit Area" />
 					<EditableAreaInfoCard
 						friendlyName={areaFormState.friendlyName}
@@ -500,9 +480,14 @@ export default function EditAreaScreen() {
 						onInfoChange={(field, newValue) => {
 							setAreaFormState((prev) => ({ ...prev, [field]: newValue }))
 						}}
-						initialValues={savedAreaValues}
-						onFieldConfirm={handleFieldConfirm}
-						confirmingField={confirmingField}
+					/>
+					<Button
+						label={t('common.save')}
+						modifier={['full']}
+						loading={savingInfo}
+						disabled={!infoChanged}
+						onPress={handleSaveInfo}
+						extraStyles={{ marginTop: 16 }}
 					/>
 					{apiOnly ? (
 						<View className="my-2 flex-row items-center gap-2">
@@ -519,7 +504,19 @@ export default function EditAreaScreen() {
 				</View>
 			)
 		},
-		[dbArea, areaFormState, savedAreaValues, confirmingField, colors, semantic],
+		[
+			dbArea,
+			areaFormState,
+			infoChanged,
+			savingInfo,
+			handleChooseImage,
+			handleRemoveImage,
+			handleSaveInfo,
+			isUploadingImage,
+			localAreaImage.uri,
+			colors,
+			semantic,
+		],
 	)
 
 	// Station render item for DraggableFlatList

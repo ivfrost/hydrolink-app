@@ -17,14 +17,6 @@ interface EditableInfoCardProps {
 	onInfoChange: (field: keyof ProfileUpdatePayload, value: string) => void
 	isCredentialChanging?: boolean
 	errorState?: Partial<Record<keyof ProfileUpdatePayload, string>>
-	/** Original values from the server, used to detect changes per field. */
-	initialValues?: Partial<Record<keyof ProfileUpdatePayload, string>>
-	/** Called when the user taps a field's inline confirm button. */
-	onFieldConfirm?: (field: string, value: string) => void
-	/** Which field's confirm is currently saving (shows spinner). */
-	confirmingField?: string | null
-	/** Per-field validity; the confirm stays hidden while a value is invalid. */
-	fieldValidity?: Partial<Record<keyof ProfileUpdatePayload, boolean>>
 }
 
 export function EditableProfileInfoCard({
@@ -38,10 +30,6 @@ export function EditableProfileInfoCard({
 	onInfoChange,
 	isCredentialChanging = false,
 	errorState,
-	initialValues,
-	onFieldConfirm,
-	confirmingField,
-	fieldValidity,
 }: EditableInfoCardProps) {
 	const { colors } = useMaterialTheme()
 	const raisedBackground = colors.surfaceContainer
@@ -62,12 +50,6 @@ export function EditableProfileInfoCard({
 					editable
 					error={errorState?.fullName}
 					icon="account-outline"
-					initialValue={initialValues?.fullName}
-					onConfirm={
-						onFieldConfirm ? (v) => onFieldConfirm('fullName', v) : undefined
-					}
-					confirmLoading={confirmingField === 'fullName'}
-					isValid={fieldValidity?.fullName ?? true}
 				/>
 			)}
 
@@ -80,12 +62,6 @@ export function EditableProfileInfoCard({
 					editable
 					error={errorState?.username}
 					icon="at"
-					initialValue={initialValues?.username}
-					onConfirm={
-						onFieldConfirm ? (v) => onFieldConfirm('username', v) : undefined
-					}
-					confirmLoading={confirmingField === 'username'}
-					isValid={fieldValidity?.username ?? true}
 				/>
 			)}
 
@@ -99,12 +75,6 @@ export function EditableProfileInfoCard({
 					editable
 					error={errorState?.email}
 					icon="email-outline"
-					initialValue={initialValues?.email}
-					onConfirm={
-						onFieldConfirm ? (v) => onFieldConfirm('email', v) : undefined
-					}
-					confirmLoading={confirmingField === 'email'}
-					isValid={fieldValidity?.email ?? true}
 				/>
 			)}
 
@@ -120,12 +90,6 @@ export function EditableProfileInfoCard({
 					textContentType="password"
 					error={errorState?.password}
 					icon="lock-plus-outline"
-					initialValue={initialValues?.password}
-					onConfirm={
-						onFieldConfirm ? (v) => onFieldConfirm('password', v) : undefined
-					}
-					confirmLoading={confirmingField === 'password'}
-					isValid={fieldValidity?.password ?? true}
 				/>
 			)}
 
@@ -153,12 +117,6 @@ export function EditableProfileInfoCard({
 					editable
 					error={errorState?.phoneNumber}
 					icon="phone-outline"
-					initialValue={initialValues?.phoneNumber}
-					onConfirm={
-						onFieldConfirm ? (v) => onFieldConfirm('phoneNumber', v) : undefined
-					}
-					confirmLoading={confirmingField === 'phoneNumber'}
-					isValid={fieldValidity?.phoneNumber ?? true}
 				/>
 			)}
 
@@ -170,12 +128,6 @@ export function EditableProfileInfoCard({
 					editable
 					error={errorState?.address}
 					icon="map-marker-outline"
-					initialValue={initialValues?.address}
-					onConfirm={
-						onFieldConfirm ? (v) => onFieldConfirm('address', v) : undefined
-					}
-					confirmLoading={confirmingField === 'address'}
-					isValid={fieldValidity?.address ?? true}
 				/>
 			)}
 		</View>

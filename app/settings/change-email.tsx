@@ -9,6 +9,7 @@ import { ChangeEmailIllustration } from '@/components/illustrations'
 import KeyboardAwareScrollView from '@/components/layout/KeyboardAwareScrollView'
 import { CredentialChangeHeader } from '@/components/profile/CredentialChangeHeader'
 import { EditableProfileInfoCard } from '@/components/profile/EditableProfileInfoCard'
+import Button from '@/components/ui/Button'
 import SectionTitle from '@/components/ui/SectionTitle'
 import { tanstackKeys } from '@/constants'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
@@ -210,18 +211,21 @@ export default function ChangeEmailScreen() {
 					onInfoChange={handleInputChange}
 					isCredentialChanging={true}
 					errorState={errorState}
-					initialValues={{ email: profile?.email ?? '' }}
-					onFieldConfirm={() => handleSave()}
-					confirmingField={isUpdating ? 'email' : null}
-					fieldValidity={{
-						email:
-							!!inputState.email &&
-							!!inputState.currentPassword &&
-							!errorState.email &&
-							inputState.email === debouncedEmail &&
-							!emailChecking &&
-							isEmailAvailable !== false,
-					}}
+				/>
+				<Button
+					label={t('common.save')}
+					modifier={['full']}
+					loading={isUpdating}
+					disabled={
+						!inputState.email ||
+						!inputState.currentPassword ||
+						!!errorState.email ||
+						inputState.email !== debouncedEmail ||
+						emailChecking ||
+						isEmailAvailable === false
+					}
+					onPress={handleSave}
+					extraStyles={{ marginTop: 16 }}
 				/>
 			</View>
 		</KeyboardAwareScrollView>

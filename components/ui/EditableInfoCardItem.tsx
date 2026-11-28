@@ -1,11 +1,9 @@
-import React, { useRef } from 'react'
 import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native'
 
 import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons'
 
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 
-import Button from './Button'
 import HeadingIcon from './HeadingIcon'
 
 interface EditableInfoCardItemProps extends TextInputProps {
@@ -16,14 +14,6 @@ interface EditableInfoCardItemProps extends TextInputProps {
 		| keyof typeof MaterialCommunityIcons.glyphMap
 		| keyof typeof MaterialIcons.glyphMap
 	renderBottom?: () => React.ReactNode
-	/** When set, a check button appears inline when the value differs from this. */
-	initialValue?: string
-	/** Called when the user taps the inline confirm button. */
-	onConfirm?: (value: string) => void
-	/** Whether a confirm is in flight (shows a spinner on the button). */
-	confirmLoading?: boolean
-	/** Whether the current value passes validation; hides the confirm when false. */
-	isValid?: boolean
 }
 
 export default function EditableInfoCardItem({
@@ -32,22 +22,9 @@ export default function EditableInfoCardItem({
 	error,
 	icon,
 	renderBottom,
-	initialValue,
-	onConfirm,
-	confirmLoading = false,
-	isValid = true,
 	...props
 }: EditableInfoCardItemProps) {
 	const { colors, semantic } = useMaterialTheme()
-	const inputRef = useRef<TextInput>(null)
-
-	const hasChanges =
-		onConfirm &&
-		initialValue !== undefined &&
-		text.trim().length > 0 &&
-		text !== initialValue &&
-		!error &&
-		isValid
 
 	const styles = StyleSheet.create({
 		cardContainer: {
@@ -105,7 +82,6 @@ export default function EditableInfoCardItem({
 					{props.editable ? (
 						<>
 							<TextInput
-								ref={inputRef}
 								value={text}
 								style={[styles.text, styles.input]}
 								placeholderTextColor={colors.outline}
@@ -128,15 +104,6 @@ export default function EditableInfoCardItem({
 						<Text style={styles.text}>{text}</Text>
 					)}
 				</View>
-
-				{/* Inline confirm button */}
-				{hasChanges && (
-					<Button
-						variant="confirm"
-						loading={confirmLoading}
-						onPress={() => onConfirm?.(text)}
-					/>
-				)}
 			</View>
 
 			{/* Full-width Bottom Container */}

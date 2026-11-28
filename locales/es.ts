@@ -152,6 +152,8 @@ const es = {
 		fertilizers: 'Fertilizantes',
 		sensors: 'Sensores',
 		unknown: 'Desconocido',
+		replaceImage: 'Reemplazar imagen',
+		removeImage: 'Eliminar imagen',
 		currentPasswordRequired: 'Contraseña actual (obligatoria)',
 		retry: 'Reintentar',
 		today: 'Hoy',

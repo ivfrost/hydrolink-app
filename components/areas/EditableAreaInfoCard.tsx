@@ -12,9 +12,6 @@ interface EditableAreaInfoCardProps {
 	locationCoordinates?: string
 	description?: string
 	onInfoChange: (field: keyof AreaUpdatePayload, value: string) => void
-	initialValues?: Partial<Record<keyof AreaUpdatePayload, string>>
-	onFieldConfirm?: (field: string, value: string) => void
-	confirmingField?: string | null
 }
 
 export function EditableAreaInfoCard({
@@ -22,9 +19,6 @@ export function EditableAreaInfoCard({
 	locationLabel,
 	description,
 	onInfoChange,
-	initialValues,
-	onFieldConfirm,
-	confirmingField,
 }: EditableAreaInfoCardProps) {
 	const { colors } = useMaterialTheme()
 	const raisedBackground = colors.surfaceContainer
@@ -46,13 +40,6 @@ export function EditableAreaInfoCard({
 					maxLength={40}
 					icon="label-outline"
 					error={undefined}
-					initialValue={initialValues?.friendlyName}
-					onConfirm={
-						onFieldConfirm
-							? (v) => onFieldConfirm('friendlyName', v)
-							: undefined
-					}
-					confirmLoading={confirmingField === 'friendlyName'}
 				/>
 			)}
 
@@ -68,11 +55,6 @@ export function EditableAreaInfoCard({
 					maxLength={255}
 					icon="text-box-outline"
 					error={undefined}
-					initialValue={initialValues?.description}
-					onConfirm={
-						onFieldConfirm ? (v) => onFieldConfirm('description', v) : undefined
-					}
-					confirmLoading={confirmingField === 'description'}
 				/>
 			)}
 
@@ -86,13 +68,6 @@ export function EditableAreaInfoCard({
 						maxLength={255}
 						icon="map-marker-outline"
 						error={undefined}
-						initialValue={initialValues?.locationLabel}
-						onConfirm={
-							onFieldConfirm
-								? (v) => onFieldConfirm('locationLabel', v)
-								: undefined
-						}
-						confirmLoading={confirmingField === 'locationLabel'}
 					/>
 				</View>
 			)}

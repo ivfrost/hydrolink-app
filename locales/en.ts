@@ -150,6 +150,8 @@ const en = {
 		fertilizers: 'Fertilizers',
 		sensors: 'Sensors',
 		unknown: 'Unknown',
+		replaceImage: 'Replace image',
+		removeImage: 'Remove image',
 		currentPasswordRequired: 'Current Password (Required)',
 		retry: 'Try again',
 		today: 'Today',

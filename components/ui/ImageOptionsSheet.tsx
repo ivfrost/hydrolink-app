@@ -1,0 +1,50 @@
+import { RefObject } from 'react'
+
+import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types'
+import { Portal } from '@gorhom/portal'
+
+import BottomSheet from '@/components/layout/BottomSheet'
+import Button from '@/components/ui/Button'
+import { t } from '@/i18n'
+
+export default function ImageOptionsSheet({
+	sheetRef,
+	hasImage,
+	onReplace,
+	onRemove,
+}: {
+	sheetRef: RefObject<BottomSheetMethods | null>
+	hasImage: boolean
+	onReplace: () => void
+	onRemove: () => void
+}) {
+	const close = () => sheetRef.current?.close()
+
+	return (
+		<Portal>
+			<BottomSheet ref={sheetRef} snapPoints={[hasImage ? 220 : 150]}>
+				<Button
+					label={t('common.replaceImage')}
+					icon="image-edit-outline"
+					modifier={['full', 'tall']}
+					onPress={() => {
+						close()
+						onReplace()
+					}}
+				/>
+				{hasImage ? (
+					<Button
+						label={t('common.removeImage')}
+						variant="destructive"
+						icon="trash-can-outline"
+						modifier={['full', 'tall']}
+						onPress={() => {
+							close()
+							onRemove()
+						}}
+					/>
+				) : null}
+			</BottomSheet>
+		</Portal>
+	)
+}

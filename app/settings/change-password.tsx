@@ -8,6 +8,7 @@ import { ChangePasswordIllustration } from '@/components/illustrations'
 import KeyboardAwareScrollView from '@/components/layout/KeyboardAwareScrollView'
 import { CredentialChangeHeader } from '@/components/profile/CredentialChangeHeader'
 import { EditableProfileInfoCard } from '@/components/profile/EditableProfileInfoCard'
+import Button from '@/components/ui/Button'
 import SectionTitle from '@/components/ui/SectionTitle'
 import { tanstackKeys } from '@/constants'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
@@ -158,16 +159,19 @@ export default function ChangePasswordScreen() {
 					onInfoChange={handleInputChange}
 					isCredentialChanging={true}
 					errorState={errorState}
-					initialValues={{ password: '' }}
-					onFieldConfirm={() => handleSave()}
-					confirmingField={isProfileUpdating ? 'password' : null}
-					fieldValidity={{
-						password:
-							!!inputState.password &&
-							!!inputState.currentPassword &&
-							!errorState.password &&
-							inputState.password !== inputState.currentPassword,
-					}}
+				/>
+				<Button
+					label={t('common.save')}
+					modifier={['full']}
+					loading={isProfileUpdating}
+					disabled={
+						!inputState.password ||
+						!inputState.currentPassword ||
+						!!errorState.password ||
+						inputState.password === inputState.currentPassword
+					}
+					onPress={handleSave}
+					extraStyles={{ marginTop: 16 }}
 				/>
 			</View>
 		</KeyboardAwareScrollView>

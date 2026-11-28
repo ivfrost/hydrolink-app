@@ -6,21 +6,21 @@ interface ProfileHeaderProps {
 	email: string
 	fullName?: string
 	imageUrl?: string
-	handleChooseImage?: () => void
+	onAvatarPress?: () => void
 }
 
 export function ProfileHeader({
 	email,
 	fullName,
 	imageUrl,
-	handleChooseImage,
+	onAvatarPress,
 }: ProfileHeaderProps) {
 	return (
 		<View className="flex-row items-center gap-3">
 			<TouchableOpacity
 				activeOpacity={0.9}
 				hitSlop={10}
-				onPress={handleChooseImage}
+				onPress={onAvatarPress}
 			>
 				<UserAvatar imageUrl={imageUrl} seed={email} size={72} />
 			</TouchableOpacity>

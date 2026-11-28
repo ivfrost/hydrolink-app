@@ -30,7 +30,7 @@ export const HYDROLINK_COLORS = {
 		outline: '#e7ecf2',
 		accent: '#4a6a8a',
 		accentTint: '#eef2f7',
-		iconTint: '#d3e3f2',
+		iconTint: '#e1ecf6',
 		gradientStart: '#f4f6f9',
 		gradientEnd: '#eef1fb',
 		buttonPrimary: '#1b2a3b',
@@ -41,7 +41,7 @@ export const HYDROLINK_COLORS = {
 		buttonDestructive: '#c44f3f',
 		buttonDestructiveText: '#ffffff',
 		buttonDisabled: '#d7dee5',
-		buttonDisabledText: '#5d6b7c',
+		buttonDisabledText: '#919da9',
 
 		buttonPrimaryPressed: '#141f2b',
 		buttonSecondaryPressed: '#c4cad1',
@@ -215,8 +215,7 @@ const projectMaterial = (
 	surfaceContainerLowest:
 		mode === 'light' ? palette.surfaceRaised : palette.surface,
 	surfaceContainerLow: mode === 'light' ? '#FBFCFE' : '#151922',
-	surfaceContainer:
-		mode === 'light' ? palette.surfaceSunken : palette.surfaceRaised,
+	surfaceContainer: palette.surfaceRaised,
 	surfaceContainerHigh:
 		mode === 'light' ? palette.accentTint : palette.surfaceSunken,
 	surfaceContainerHighest: palette.outline,

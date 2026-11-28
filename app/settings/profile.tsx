@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, Platform, Text, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as Burnt from 'burnt'
 import * as ImagePicker from 'expo-image-picker'
@@ -13,6 +13,8 @@ import KeyboardAwareScrollView from '@/components/layout/KeyboardAwareScrollView
 import { EditableProfileInfoCard } from '@/components/profile/EditableProfileInfoCard'
 import { ProfileHeader } from '@/components/profile/ProfileHeader'
 import StatusScreen from '@/components/status/StatusScreen'
+import Button from '@/components/ui/Button'
+import ImageOptionsSheet from '@/components/ui/ImageOptionsSheet'
 import SectionTitle from '@/components/ui/SectionTitle'
 import SimpleCardItem from '@/components/ui/SimpleRowCard'
 import { tanstackKeys } from '@/constants'
@@ -35,8 +37,8 @@ export default function ProfileScreen() {
 	const { colors } = useMaterialTheme()
 	const router = useRouter()
 	const { isRefreshing, refresh } = usePullToRefresh()
-	const insets = useSafeAreaInsets()
 	const [errorState, setErrorState] = useState<ErrorState>({})
+	const imageSheetRef = useRef<BottomSheetMethods>(null)
 	const [profileFormState, setProfileFormState] = useState<
 		Partial<ProfileUpdatePayload>
 	>({
@@ -148,27 +150,15 @@ export default function ProfileScreen() {
 		},
 	})
 
-	const [confirmingField, setConfirmingField] = useState<string | null>(null)
-
-	// Per-field save handler — calls the API directly without navigating away.
-	const handleFieldConfirm = async (field: string, value: string) => {
-		if (!profile) return
-		setConfirmingField(field)
+	const handleRemoveImage = async () => {
 		try {
-			const payload = { [field]: value }
-			await profileUpdateFn(payload as ProfileUpdatePayload)
-			// Update the cache so the confirm button disappears immediately.
+			await profileUpdateFn({ imageUrl: '' })
 			queryClient.setQueryData(['profile'], (old: User | undefined) =>
-				old ? { ...old, [field]: value } : old,
+				old ? { ...old, imageUrl: '' } : old,
 			)
-			showToast({ title: 'Saved', preset: 'done' })
-		} catch (err: any) {
-			showToast({
-				title: err?.message || 'Failed to save',
-				preset: 'error',
-			})
-		} finally {
-			setConfirmingField(null)
+			showToast({ title: 'Image removed', preset: 'done' })
+		} catch {
+			showToast({ title: 'Failed to remove image', preset: 'error' })
 		}
 	}
 
@@ -189,9 +179,7 @@ export default function ProfileScreen() {
 			console.error('Error refreshing profile:', error)
 		})
 
-	// Pick an image and persist it immediately. This screen has no Save button
-	// (profile fields save per-field), so a picked image must upload and update
-	// the profile right away or it would only ever be a local preview.
+	// Pick an image and persist it immediately, independent of the field Save.
 	const handleChooseImage = async () => {
 		if (Platform.OS === 'web') {
 			return
@@ -298,16 +286,6 @@ export default function ProfileScreen() {
 		}
 
 		mutate(basePayload)
-	}
-
-	const handleDiscard = () => {
-		if (!profile) return
-		setProfileFormState({
-			fullName: profile.fullName,
-			username: profile.username,
-			phoneNumber: profile.phoneNumber ?? '',
-			address: profile.address ?? '',
-		})
 	}
 
 	// Effect to initialize the input state with the fetched profile data
@@ -482,7 +460,7 @@ export default function ProfileScreen() {
 					fullName={profile.fullName}
 					email={profile.email}
 					imageUrl={localImageFile?.uri ?? profile.imageUrl ?? undefined}
-					handleChooseImage={handleChooseImage}
+					onAvatarPress={() => imageSheetRef.current?.expand()}
 				/>
 
 				{isUploadingImage && (
@@ -503,14 +481,14 @@ export default function ProfileScreen() {
 							address={profileFormState.address}
 							onInfoChange={handleInputChange}
 							errorState={errorState}
-							initialValues={{
-								fullName: profile.fullName,
-								username: profile.username,
-								phoneNumber: profile.phoneNumber ?? '',
-								address: profile.address ?? '',
-							}}
-							onFieldConfirm={handleFieldConfirm}
-							confirmingField={confirmingField}
+						/>
+						<Button
+							label={t('common.save')}
+							modifier={['full']}
+							loading={isProfileUpdating}
+							disabled={isButtonDisabled}
+							onPress={handleSave}
+							extraStyles={{ marginTop: 16 }}
 						/>
 					</View>
 
@@ -546,6 +524,12 @@ export default function ProfileScreen() {
 					</View>
 				</View>
 			</KeyboardAwareScrollView>
+			<ImageOptionsSheet
+				sheetRef={imageSheetRef}
+				hasImage={Boolean(profile?.imageUrl)}
+				onReplace={handleChooseImage}
+				onRemove={handleRemoveImage}
+			/>
 		</>
 	)
 }
