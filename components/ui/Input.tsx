@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Animated, TextInput, TextInputProps, View } from 'react-native'
 
+import InputTrailingButton from '@/components/ui/InputTrailingButton'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
-import { ensureContrast } from '@/lib/color'
+import { t } from '@/i18n'
 
 export interface InputProps extends TextInputProps {
 	label: string
@@ -17,9 +18,14 @@ export default function Input({
 	style,
 	...props
 }: InputProps) {
-	const { colors, mode } = useMaterialTheme()
+	const { colors, mode, semantic } = useMaterialTheme()
 	const isTall = modifier?.includes('tall') ?? false
 	const [focused, setFocused] = useState(false)
+	const [showPassword, setShowPassword] = useState(false)
+
+	const isPassword = props.secureTextEntry === true
+	const hasValue = !!props.value
+	const trailingButtons = hasValue ? (isPassword ? 2 : 1) : 0
 
 	const labelAnim = useRef(new Animated.Value(props.value ? 1 : 0)).current
 
@@ -75,13 +81,7 @@ export default function Input({
 			<View
 				style={{
 					borderWidth: 1,
-					borderColor: focused
-						? colors.primary
-						: ensureContrast(
-								colors.outline,
-								labelBackground ?? colors.surface,
-								3,
-							),
+					borderColor: focused ? colors.primary : semantic.fieldBorder,
 					borderRadius: 4,
 					paddingHorizontal: 16,
 					height: isTall ? 62 : 56,
@@ -118,6 +118,7 @@ export default function Input({
 							letterSpacing: 0.5,
 							color: colors.onBackground,
 							padding: 0,
+							paddingRight: trailingButtons * 40,
 							includeFontPadding: false,
 							textAlignVertical: 'center',
 						},
@@ -125,7 +126,36 @@ export default function Input({
 					]}
 					{...props}
 					placeholder={showPlaceholder ? props.placeholder : undefined}
+					secureTextEntry={isPassword ? !showPassword : props.secureTextEntry}
 				/>
+
+				{hasValue && (
+					<View
+						style={{
+							position: 'absolute',
+							right: 8,
+							top: 0,
+							bottom: 0,
+							flexDirection: 'row',
+							alignItems: 'center',
+						}}
+					>
+						{isPassword && (
+							<InputTrailingButton
+								icon={showPassword ? 'eye-off-outline' : 'eye-outline'}
+								label={
+									showPassword ? t('common.hidePassword') : t('common.showPassword')
+								}
+								onPress={() => setShowPassword((prev) => !prev)}
+							/>
+						)}
+						<InputTrailingButton
+							icon="close"
+							label={t('common.clearInput')}
+							onPress={() => props.onChangeText?.('')}
+						/>
+					</View>
+				)}
 			</View>
 		</View>
 	)

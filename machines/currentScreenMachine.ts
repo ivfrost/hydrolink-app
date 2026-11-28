@@ -82,9 +82,10 @@ export const currentScreenMachine = setup({
 		),
 		requestMqttData: fromPromise<void, { mqtt: MqttContextType }>(
 			async ({ input }) => {
-				if (!input.mqtt.isReady) {
-					throw new AppError('MQTT_ERROR', 'MQTT client is not ready')
-				}
+				// The read channel may still be connecting when the screen opens.
+				// The provider requests a snapshot once it connects, so there is
+				// nothing to do yet.
+				if (!input.mqtt.isReady) return
 				input.mqtt.requestStatusSnapshot()
 			},
 		),

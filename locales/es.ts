@@ -17,7 +17,7 @@ const es = {
 		scanQrCode: 'Escanear código QR',
 		cameraAccessNeeded: 'Se necesita acceso a la cámara',
 		cameraScanHint:
-			'Necesitamos acceso a tu cámara para escanear el código QR de tu dispositivo.',
+			'Necesitamos acceso a tu cámara para escanear el código QR.',
 		allowCameraAccess: 'Permitir acceso a la cámara',
 		enterLinkCode: 'Introducir código de vinculación',
 		submit: 'Enviar',
@@ -28,7 +28,7 @@ const es = {
 		loading: 'Cargando áreas…',
 		noAreasTitle: 'No hay áreas vinculadas',
 		noAreasBody:
-			'Puedes vincular un dispositivo escaneando un código QR o introduciendo un código de vinculación',
+			'Puedes vincular un área escaneando un código QR o introduciendo un código de vinculación',
 		offlineTitle: 'Sin conexión a Internet',
 		serverUnavailableTitle: 'No hemos podido cargar tus áreas',
 		serverUnavailableBanner:
@@ -36,14 +36,14 @@ const es = {
 		offlineBody: 'Comprueba tu conexión e inténtalo de nuevo.',
 		serverUnavailableBody: 'Inténtalo de nuevo en un momento.',
 		loadingArea: 'Cargando área…',
-		connectingMqtt: 'Conectando con el dispositivo…',
+		connectingMqtt: 'Conectando con el área…',
 		somethingWentWrong: 'Algo salió mal',
 		areaNotFound: 'Área no encontrada',
 		areaNotFoundBody: 'No hemos podido encontrar esa área.',
 		noAreasFound: 'No hay áreas',
 		tryAddingOne: 'Prueba a añadir una.',
 		savingChanges: 'Guardando cambios…',
-		syncingChanges: 'Sincronizando los cambios con el dispositivo…',
+		syncingChanges: 'Sincronizando los cambios con el área…',
 		sku: 'SKU',
 		version: 'Versión',
 		forceInstall: 'Forzar instalación',
@@ -51,13 +51,13 @@ const es = {
 		addAreaImage: 'Añadir imagen del área',
 		refreshStatus: 'Actualizar estado',
 		network: 'Red',
-		connectDeviceToNetwork: 'Conectar el dispositivo a esta red',
+		connectDeviceToNetwork: 'Conectar a esta red',
 		liveDataUnavailable:
 			'Los datos en directo no están disponibles. Se muestran los últimos datos guardados.',
 		liveEditDataUnavailable:
 			'Los datos en directo no están disponibles. Se muestran los ajustes guardados.',
 		offlineNotice:
-			'El área está sin conexión. Comprueba que el dispositivo esté encendido y conectado a la red.',
+			'El área está sin conexión. Comprueba que esté encendida y conectada a la red.',
 	},
 	validation: {
 		invalidEmail: 'Correo electrónico no válido',
@@ -108,11 +108,11 @@ const es = {
 		changeEmailTitle: 'Cambiar correo',
 		changeEmailDescription:
 			'Introduce tu nuevo correo electrónico. Por seguridad, necesitamos tu contraseña actual.',
-		emailDetails: 'Datos del correo',
+		newEmail: 'Nuevo correo',
+		newPassword: 'Nueva contraseña',
 		changePasswordTitle: 'Cambiar contraseña',
 		changePasswordDescription:
 			'Introduce tu nueva contraseña. Por seguridad, necesitamos tu contraseña actual.',
-		passwordDetails: 'Datos de la contraseña',
 		emailUpdated: 'Correo actualizado correctamente',
 		passwordUpdated: 'Contraseña actualizada correctamente',
 		currentPasswordIncorrect: 'La contraseña actual es incorrecta',
@@ -120,7 +120,13 @@ const es = {
 		emailTaken: 'Ese correo ya está en uso',
 		samePassword: 'La nueva contraseña no puede ser igual a la actual',
 		unknownError: 'Se produjo un error desconocido',
-		passwordNotValid: 'La contraseña no es válida',
+		passwordNotValid: 'La contraseña no cumple los requisitos',
+		passwordRequirements:
+			'Mínimo 8 caracteres, con una mayúscula, una minúscula, un número y un símbolo.',
+		emailCodeSent: 'Introduce el código enviado a la nueva dirección.',
+		confirmationCode: 'Código de confirmación',
+		confirmCode: 'Confirmar correo',
+		emailConfirmed: 'Correo confirmado.',
 	},
 	onboarding: {
 		getStarted: 'Empezar',
@@ -130,16 +136,16 @@ const es = {
 		skipForNow: 'Ahora no',
 		continue: 'Continuar',
 		downloadCodes: 'Descargar códigos',
-		welcomeTitle: 'Todas tus válvulas, en una app.',
+		welcomeTitle: 'Tus áreas de riego, en una app.',
 		welcomeSubtitle:
-			'Conecta todos los controladores, áreas y sensores de tu jardín y riega de forma más inteligente.',
+			'Conecta tus áreas y sensores y riega de forma más inteligente y automática.',
 		signInTitle: 'Inicia sesión en tu cuenta',
 		signInSubtitle:
-			'Tu cuenta mantiene tus dispositivos juntos y bajo tu control. Necesitas una cuenta para continuar. Puedes crear una gratis.',
+			'Tu cuenta mantiene tus áreas juntas y bajo tu control. Necesitas una cuenta para continuar. Puedes crear una gratis.',
 		addFirstAreaTitle: 'Añade tu primera área',
 		addFirstAreaSubtitleBeforeCode:
-			'Cada dispositivo controla un área de tu sistema de riego. Escanea el código QR o introduce tu',
-		addFirstAreaSubtitleAfterCode: 'para conectar el dispositivo.',
+			'Cada área cubre una parte de tu sistema de riego. Escanea el código QR o introduce tu',
+		addFirstAreaSubtitleAfterCode: 'para conectar el área.',
 		saveRecoveryCodesTitle: 'Guarda tus códigos de recuperación',
 	},
 	common: {
@@ -161,6 +167,9 @@ const es = {
 		unknown: 'Desconocido',
 		replaceImage: 'Reemplazar imagen',
 		removeImage: 'Eliminar imagen',
+		showPassword: 'Mostrar contraseña',
+		hidePassword: 'Ocultar contraseña',
+		clearInput: 'Borrar',
 		currentPasswordRequired: 'Contraseña actual (obligatoria)',
 		retry: 'Reintentar',
 		today: 'Hoy',
@@ -212,7 +221,7 @@ const es = {
 		noSchedulesHint:
 			'Aún no hay horarios. Usa el botón de añadir para crear uno.',
 		waitingForStations:
-			'Esperando las estaciones del área… Comprueba que el dispositivo esté en línea.',
+			'Esperando las estaciones del área… Comprueba que el área esté en línea.',
 		pickExistingReference:
 			'Elige otra estación que tenga una franja existente.',
 		addAtLeastOneWindow: 'Añade al menos una franja.',
@@ -312,8 +321,6 @@ const es = {
 	},
 	stations: {
 		sectionTitle: 'Estaciones',
-		roleTip:
-			'Los roles están fijados por el modelo del dispositivo. Las estaciones de relé se pueden iniciar o programar; las de sensor son de solo lectura.',
 		solenoid: 'Electroválvula',
 		fertilizerPump: 'Bomba de fertilizante',
 		caudalSensor: 'Sensor de caudal',
@@ -381,12 +388,12 @@ const es = {
 		noRunningStations: 'Ninguna estación en marcha ahora mismo.',
 		noUpcomingStations: 'No hay estaciones programadas próximamente.',
 		emptyHeaderSubtitle:
-			'Vincula un dispositivo para ver tu jardín de un vistazo.',
+			'Vincula un área para ver tu riego de un vistazo.',
 		emptyTitle: 'Aún no hay áreas vinculadas',
-		emptyBody: 'Vincula tu primer dispositivo para dar vida a este panel.',
+		emptyBody: 'Vincula tu primera área para dar vida a este panel.',
 		hintLive: 'Estado de las estaciones en directo',
 		hintSchedules: 'Horarios y próximas ejecuciones',
-		hintWeather: 'El tiempo local de tu jardín',
+		hintWeather: 'El tiempo local de tu área',
 		loading: 'Cargando panel…',
 		unavailableTitle: 'Panel no disponible',
 		unavailableSubtitle:

@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, Text, View } from 'react-native'
 
+import {
+	confirmUserAttribute,
+	updateUserAttributes,
+} from 'aws-amplify/auth'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'expo-router'
 import { useDebounce } from 'use-debounce'
@@ -8,14 +12,14 @@ import { useDebounce } from 'use-debounce'
 import { ChangeEmailIllustration } from '@/components/illustrations'
 import KeyboardAwareScrollView from '@/components/layout/KeyboardAwareScrollView'
 import { CredentialChangeHeader } from '@/components/profile/CredentialChangeHeader'
-import { EditableProfileInfoCard } from '@/components/profile/EditableProfileInfoCard'
 import Button from '@/components/ui/Button'
+import Input from '@/components/ui/Input'
 import SectionTitle from '@/components/ui/SectionTitle'
 import { tanstackKeys } from '@/constants'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 import { profileUpdateFn } from '@/mutations/profile'
-import { checkAvailabilityFn } from '@/queries/auth'
+import { checkAvailabilityFn, verifySyncFn } from '@/queries/auth'
 import { profileQueryFn } from '@/queries/profile'
 import { AppError } from '@/types/api'
 import {
@@ -33,10 +37,13 @@ type ErrorState = {
 }
 
 export default function ChangeEmailScreen() {
-	const { colors } = useMaterialTheme()
+	const { colors, semantic } = useMaterialTheme()
 	const router = useRouter()
 	const queryClient = useQueryClient()
 	const [errorState, setErrorState] = useState<ErrorState>({})
+	const [awaitingCode, setAwaitingCode] = useState(false)
+	const [confirmationCode, setConfirmationCode] = useState('')
+	const [confirming, setConfirming] = useState(false)
 	const [inputState, setInputState] = useState<Partial<ProfileUpdatePayload>>({
 		email: '',
 		currentPassword: '',
@@ -77,13 +84,19 @@ export default function ChangeEmailScreen() {
 			})
 		},
 		onSuccess: async (updatedUser: User) => {
-			showToast({
-				title: t('credentials.emailUpdated'),
-				preset: 'done',
-			})
-			// Evict the old profile data and update with the new one
 			queryClient.setQueryData(tanstackKeys.PROFILE, updatedUser)
-			router.back()
+			try {
+				// Only this call sends the verification code.
+				await updateUserAttributes({
+					userAttributes: { email: inputState.email ?? '' },
+				})
+				setAwaitingCode(true)
+			} catch (error: any) {
+				showToast({
+					title: error?.message || t('credentials.unknownError'),
+					preset: 'error',
+				})
+			}
 		},
 	})
 
@@ -91,6 +104,28 @@ export default function ChangeEmailScreen() {
 	const handleInputChange = (field: string, value: string) => {
 		setInputState((prev) => ({ ...prev, [field]: value }))
 		setErrorState((prev) => ({ ...prev, [field]: '' }))
+	}
+
+	const handleConfirmCode = async () => {
+		if (!confirmationCode.trim()) return
+		setConfirming(true)
+		try {
+			await confirmUserAttribute({
+				userAttributeKey: 'email',
+				confirmationCode: confirmationCode.trim(),
+			})
+			await verifySyncFn()
+			queryClient.invalidateQueries({ queryKey: tanstackKeys.PROFILE })
+			showToast({ title: t('credentials.emailConfirmed'), preset: 'done' })
+			router.back()
+		} catch (error: any) {
+			showToast({
+				title: error?.message || t('credentials.unknownError'),
+				preset: 'error',
+			})
+		} finally {
+			setConfirming(false)
+		}
 	}
 
 	// Handlers for save and discard actions
@@ -203,15 +238,61 @@ export default function ChangeEmailScreen() {
 				description={t('credentials.changeEmailDescription')}
 				currentValue={profile?.email}
 			/>
+			{awaitingCode ? (
+				<View>
+					<SectionTitle text={t('credentials.emailCodeSent')} />
+					<Input
+						label={t('credentials.confirmationCode')}
+						value={confirmationCode}
+						onChangeText={setConfirmationCode}
+						keyboardType="number-pad"
+						labelBackground={colors.background}
+					/>
+					<Button
+						label={t('credentials.confirmCode')}
+						modifier={['full']}
+						loading={confirming}
+						disabled={!confirmationCode.trim()}
+						onPress={handleConfirmCode}
+						extraStyles={{ marginTop: 16 }}
+					/>
+				</View>
+			) : (
 			<View>
-				<SectionTitle text={t('credentials.emailDetails')} />
-				<EditableProfileInfoCard
-					email={inputState.email}
-					currentPassword={inputState.currentPassword}
-					onInfoChange={handleInputChange}
-					isCredentialChanging={true}
-					errorState={errorState}
-				/>
+				<View className="gap-4">
+					<View>
+						<Input
+							label={t('credentials.newEmail')}
+							value={inputState.email}
+							onChangeText={(value) => handleInputChange('email', value)}
+							textContentType="emailAddress"
+							autoCapitalize="none"
+							labelBackground={colors.surface}
+						/>
+						{errorState.email && (
+							<Text className="mt-1 text-body-medium" style={{ color: semantic.fault }}>
+								{errorState.email}
+							</Text>
+						)}
+					</View>
+					<View>
+						<Input
+							label={t('common.currentPasswordRequired')}
+							value={inputState.currentPassword}
+							onChangeText={(value) => handleInputChange('currentPassword', value)}
+							secureTextEntry
+							autoCapitalize="none"
+							autoComplete="current-password"
+							textContentType="password"
+							labelBackground={colors.surface}
+						/>
+						{errorState.currentPassword && (
+							<Text className="mt-1 text-body-medium" style={{ color: semantic.fault }}>
+								{errorState.currentPassword}
+							</Text>
+						)}
+					</View>
+				</View>
 				<Button
 					label={t('common.save')}
 					modifier={['full']}
@@ -228,6 +309,7 @@ export default function ChangeEmailScreen() {
 					extraStyles={{ marginTop: 16 }}
 				/>
 			</View>
+			)}
 		</KeyboardAwareScrollView>
 	)
 }

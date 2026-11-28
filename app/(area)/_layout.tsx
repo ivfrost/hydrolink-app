@@ -1,5 +1,12 @@
 import { useState } from 'react'
-import { Alert, Linking, Text, TouchableOpacity, View } from 'react-native'
+import {
+	Alert,
+	Linking,
+	Pressable,
+	Text,
+	TouchableOpacity,
+	View,
+} from 'react-native'
 
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -23,7 +30,7 @@ import { AppError } from '@/types/api'
 import { showToast } from '@/utils/toast'
 
 export default function AreaLayout() {
-	const { colors, semantic } = useMaterialTheme()
+	const { colors, semantic, rippleColor } = useMaterialTheme()
 	const { reconnect: reconnectMqtt } = useMqtt()
 	const { ipAddress } = useNetwork()
 	const [infoKey, setInfoKey] = useState<string | null>(null)
@@ -207,6 +214,8 @@ export default function AreaLayout() {
 						const opacity = hasImage ? areaHeaderOpacity : 0
 						const tintDark = hasImage ? opacity > 0.6 : false
 						return {
+							statusBarStyle:
+								hasImage && opacity <= 0.6 ? 'light' : 'dark',
 							headerTitle: '',
 							headerShown: true,
 							headerTransparent: true,
@@ -215,7 +224,7 @@ export default function AreaLayout() {
 							headerLeft: tintDark
 								? undefined
 								: () => (
-										<TouchableOpacity
+										<Pressable
 											accessibilityRole="button"
 											accessibilityLabel="Go back"
 											hitSlop={12}
@@ -226,14 +235,18 @@ export default function AreaLayout() {
 													router.dismissTo({ pathname: '/(tabs)/areas' })
 												}
 											}}
+											android_ripple={{
+												color: rippleColor,
+												borderless: true,
+												radius: 20,
+											}}
 											style={{
 												width: 40,
 												height: 40,
 												borderRadius: 20,
 												alignItems: 'center',
 												justifyContent: 'center',
-												marginLeft: 8,
-												backgroundColor: 'rgba(0,0,0,0.03)',
+												backgroundColor: hasImage ? 'rgba(0,0,0,0.03)' : 'transparent',
 											}}
 										>
 											<MaterialCommunityIcons
@@ -245,7 +258,7 @@ export default function AreaLayout() {
 														: colors.onBackground
 												}
 											/>
-										</TouchableOpacity>
+										</Pressable>
 									),
 							headerBackground: () => (
 								<View
@@ -269,7 +282,9 @@ export default function AreaLayout() {
 									iconColor={
 										hasImage && !tintDark ? '#ffffff' : colors.onBackground
 									}
-									triggerBackground="rgba(0,0,0,0.03)"
+									triggerBackground={
+										hasImage ? 'rgba(0,0,0,0.03)' : 'transparent'
+									}
 								/>
 							),
 						}

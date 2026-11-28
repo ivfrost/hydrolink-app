@@ -17,7 +17,7 @@ const en = {
 		scanQrCode: 'Scan QR Code',
 		cameraAccessNeeded: 'Camera access needed',
 		cameraScanHint:
-			'We need access to your camera to scan the QR code on your device.',
+			'We need access to your camera to scan the QR code.',
 		allowCameraAccess: 'Allow camera access',
 		enterLinkCode: 'Enter link code',
 		submit: 'Submit',
@@ -28,21 +28,21 @@ const en = {
 		loading: 'Loading areas…',
 		noAreasTitle: 'No areas linked',
 		noAreasBody:
-			'You can link a device by scanning a QR code or entering a link code',
+			'You can link an area by scanning a QR code or entering a link code',
 		offlineTitle: 'No internet connection',
 		serverUnavailableTitle: "Couldn't load your areas",
 		serverUnavailableBanner: 'Some features are unavailable right now.',
 		offlineBody: 'Check your connection and try again.',
 		serverUnavailableBody: 'Try again in a moment.',
 		loadingArea: 'Loading area…',
-		connectingMqtt: 'Connecting to the device…',
+		connectingMqtt: 'Connecting to the area…',
 		somethingWentWrong: 'Something went wrong',
 		areaNotFound: 'Area not found',
 		areaNotFoundBody: "We couldn't find that area.",
 		noAreasFound: 'No areas found',
 		tryAddingOne: 'Try adding one.',
 		savingChanges: 'Saving changes…',
-		syncingChanges: 'Syncing changes to the device…',
+		syncingChanges: 'Syncing changes to the area…',
 		sku: 'SKU',
 		version: 'Version',
 		forceInstall: 'Force install',
@@ -50,13 +50,13 @@ const en = {
 		addAreaImage: 'Add area image',
 		refreshStatus: 'Refresh status',
 		network: 'Network',
-		connectDeviceToNetwork: 'Connect device to this network',
+		connectDeviceToNetwork: 'Connect to this network',
 		liveDataUnavailable:
 			'Live data is unavailable. Showing the last saved data.',
 		liveEditDataUnavailable:
 			'Live data is unavailable. Showing the saved settings.',
 		offlineNotice:
-			'The area is currently offline. Check that the device is powered on and connected to the network.',
+			'The area is currently offline. Check that it is powered on and connected to the network.',
 	},
 	validation: {
 		invalidEmail: 'Invalid email address',
@@ -106,11 +106,11 @@ const en = {
 		changeEmailTitle: 'Change Email',
 		changeEmailDescription:
 			'Enter your new email address. For security, we need your current password.',
-		emailDetails: 'Email Details',
+		newEmail: 'New email',
+		newPassword: 'New password',
 		changePasswordTitle: 'Change Password',
 		changePasswordDescription:
 			'Enter your new password. For security, we need your current password.',
-		passwordDetails: 'Password Details',
 		emailUpdated: 'Email updated successfully',
 		passwordUpdated: 'Password updated successfully',
 		currentPasswordIncorrect: 'Current password is incorrect',
@@ -118,7 +118,13 @@ const en = {
 		emailTaken: 'Email is already taken',
 		samePassword: 'New password cannot be the same as your current password',
 		unknownError: 'An unknown error occurred',
-		passwordNotValid: 'Password is not valid',
+		passwordNotValid: 'Password does not meet the requirements',
+		passwordRequirements:
+			'At least 8 characters, with one uppercase letter, one lowercase letter, one number, and one symbol.',
+		emailCodeSent: 'Enter the code sent to the new address.',
+		confirmationCode: 'Confirmation code',
+		confirmCode: 'Confirm email',
+		emailConfirmed: 'Email confirmed.',
 	},
 	onboarding: {
 		getStarted: "Let's Get Started",
@@ -128,16 +134,16 @@ const en = {
 		skipForNow: 'Skip for now',
 		continue: 'Continue',
 		downloadCodes: 'Download codes',
-		welcomeTitle: 'All your valves, one app.',
+		welcomeTitle: 'Your irrigation areas, one app.',
 		welcomeSubtitle:
-			'Connect every controller, zone, and sensor across your garden — and water smarter, automatically.',
+			'Connect your areas and sensors, and irrigate smarter, automatically.',
 		signInTitle: 'Sign in to your account',
 		signInSubtitle:
-			'Your account keeps your devices together and under your control. An account is required to continue. You can create one for free.',
+			'Your account keeps your areas together and under your control. An account is required to continue. You can create one for free.',
 		addFirstAreaTitle: 'Add your first area',
 		addFirstAreaSubtitleBeforeCode:
-			'Each device controls one area of your irrigation system. Scan the QR code or enter your',
-		addFirstAreaSubtitleAfterCode: 'to connect your device.',
+			'Each area covers one part of your irrigation system. Scan the QR code or enter your',
+		addFirstAreaSubtitleAfterCode: 'to connect the area.',
 		saveRecoveryCodesTitle: 'Save your recovery codes',
 	},
 	common: {
@@ -159,6 +165,9 @@ const en = {
 		unknown: 'Unknown',
 		replaceImage: 'Replace image',
 		removeImage: 'Remove image',
+		showPassword: 'Show password',
+		hidePassword: 'Hide password',
+		clearInput: 'Clear',
 		currentPasswordRequired: 'Current Password (Required)',
 		retry: 'Try again',
 		today: 'Today',
@@ -209,7 +218,7 @@ const en = {
 		selectAreaHint: 'Please select an area to view its schedules.',
 		noSchedulesHint: 'No schedules yet. Use the add button to create one.',
 		waitingForStations:
-			"Waiting for the area's stations… Make sure the device is online.",
+			"Waiting for the area's stations… Make sure the area is online.",
 		pickExistingReference:
 			'Choose a different station with an existing window first.',
 		addAtLeastOneWindow: 'Add at least one window.',
@@ -307,8 +316,6 @@ const en = {
 	},
 	stations: {
 		sectionTitle: 'Stations',
-		roleTip:
-			'Station roles are fixed by the device model. Relay stations can be started or scheduled; sensor stations are read-only.',
 		solenoid: 'Solenoid',
 		fertilizerPump: 'Fertilizer Pump',
 		caudalSensor: 'Caudal Sensor',
@@ -374,12 +381,12 @@ const en = {
 		incoming: 'Incoming',
 		noRunningStations: 'No stations are running right now.',
 		noUpcomingStations: 'No upcoming scheduled stations.',
-		emptyHeaderSubtitle: 'Link a device to see your garden at a glance.',
+		emptyHeaderSubtitle: 'Link an area to see your irrigation at a glance.',
 		emptyTitle: 'No areas linked yet',
-		emptyBody: 'Link your first device to bring this dashboard to life.',
+		emptyBody: 'Link your first area to bring this dashboard to life.',
 		hintLive: 'Live station status',
 		hintSchedules: 'Schedules and upcoming runs',
-		hintWeather: 'Local weather for your garden',
+		hintWeather: 'Local weather for your area',
 		loading: 'Loading dashboard…',
 		unavailableTitle: 'Dashboard Unavailable',
 		unavailableSubtitle:

@@ -54,6 +54,7 @@ export default function EditAreaScreen() {
 		type: '',
 	})
 	const [savingInfo, setSavingInfo] = useState(false)
+	const [savingStations, setSavingStations] = useState(false)
 	const [imageRemoved, setImageRemoved] = useState(false)
 	const imageSheetRef = useRef<BottomSheetMethods>(null)
 	const [reorderEnabled, setReorderEnabled] = useState(false)
@@ -267,6 +268,31 @@ export default function EditAreaScreen() {
 		[],
 	)
 
+	const changedStations = useMemo(
+		() =>
+			allStations.filter((station) => {
+				const draft = areaFormState.stations.find((s) => s.id === station.id)
+				if (!draft) return false
+				const savedName = station.name || `Station ${station.id + 1}`
+				return draft.name !== savedName
+			}),
+		[allStations, areaFormState.stations],
+	)
+
+	const handleSaveStations = async () => {
+		if (changedStations.length === 0) return
+		setSavingStations(true)
+		try {
+			for (const station of changedStations) {
+				const draft = areaFormState.stations.find((s) => s.id === station.id)
+				if (draft) await setNewValueForStation(station.id, 'name', draft.name)
+			}
+			showToast({ title: 'Stations updated', preset: 'done' })
+		} finally {
+			setSavingStations(false)
+		}
+	}
+
 	const infoChanged =
 		areaFormState.friendlyName !== savedAreaValues.friendlyName ||
 		areaFormState.locationLabel !== savedAreaValues.locationLabel ||
@@ -416,9 +442,8 @@ export default function EditAreaScreen() {
 	)
 
 	// API specific editable data
-	const renderApiEditableData = useCallback(
-		(apiOnly = false) => {
-			if (!dbArea) return null
+	const renderApiEditableData = useCallback(() => {
+		if (!dbArea) return null
 
 			return (
 				<View style={{ flex: 1, paddingTop: 16 }}>
@@ -510,11 +535,6 @@ export default function EditAreaScreen() {
 						onPress={handleSaveInfo}
 						extraStyles={{ marginTop: 16 }}
 					/>
-					{apiOnly ? (
-						<View className="mt-6">
-							<HydroHint text={t('areas.liveEditDataUnavailable')} />
-						</View>
-					) : null}
 				</View>
 			)
 		},
@@ -541,8 +561,6 @@ export default function EditAreaScreen() {
 			if (!dbArea) return null
 
 			const manualOverride = manualOverrides(dbArea.key, station.id)
-			// The ESP always publishes the state of manual overrides
-			if (!manualOverride) return null
 			const isStationLoading = isStationActionPending(station.id)
 			const localStateMatch = areaFormState.stations.find(
 				(s) => s.id === station.id,
@@ -560,25 +578,11 @@ export default function EditAreaScreen() {
 						<Card padded={false} overflow="hidden">
 							<EditableStationCardItem
 								station={mergedStation}
-								initialName={station.name ?? undefined}
 								isActive={isActive}
 								isLoading={isStationLoading}
-								manualOverride={manualOverride}
+								manualOverride={manualOverride ?? undefined}
 								onDrag={reorderEnabled ? drag : undefined}
 								onDataChange={handleStationDataChange}
-								onFieldCommit={async (field, value) => {
-									const committed = await setNewValueForStation(
-										station.id,
-										field,
-										value,
-									)
-									if (committed) {
-										showToast({
-											title: 'Station updated',
-											preset: 'done',
-										})
-									}
-								}}
 								isMqttEditable={isAreaOnline}
 							/>
 						</Card>
@@ -592,7 +596,6 @@ export default function EditAreaScreen() {
 			manualOverrides,
 			isStationActionPending,
 			handleStationDataChange,
-			setNewValueForStation,
 			areaFormState.stations,
 			reorderEnabled,
 		],
@@ -635,7 +638,7 @@ export default function EditAreaScreen() {
 		if (error?.code === 'MQTT_ERROR') {
 			return (
 				<>
-					<ScrollView>{renderApiEditableData(true)}</ScrollView>
+					<ScrollView>{renderApiEditableData()}</ScrollView>
 				</>
 			)
 		}
@@ -686,7 +689,7 @@ export default function EditAreaScreen() {
 		if (!isAreaOnline) {
 			return (
 				<>
-					<ScrollView>{renderApiEditableData(true)}</ScrollView>
+					<ScrollView>{renderApiEditableData()}</ScrollView>
 				</>
 			)
 		}
@@ -723,13 +726,20 @@ export default function EditAreaScreen() {
 								className="gap-6"
 								style={{ paddingBottom: insets.bottom + 32 }}
 							>
-								<View className="mt-6">
+								<View className="mt-6 gap-4">
+									<Button
+										label={t('common.save')}
+										modifier={['full']}
+										loading={savingStations}
+										disabled={changedStations.length === 0}
+										onPress={handleSaveStations}
+									/>
 									<HydroHint
-										text={`${
+										text={
 											reorderEnabled
 												? 'Hold and drag stations up or down to change their display order.'
-												: 'Station names can be edited here. Station roles and pin directions are fixed by the device model and cannot be changed.'
-										} There can only ever be one solenoid active at a time.`}
+												: 'Station names can be edited here.'
+										}
 									/>
 								</View>
 							</View>

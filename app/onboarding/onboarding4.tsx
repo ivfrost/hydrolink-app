@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
-import { View } from 'react-native'
+import { ActivityIndicator, View } from 'react-native'
 
 import { MaterialIcons } from '@expo/vector-icons'
+import { useQuery } from '@tanstack/react-query'
 import { useRouter } from 'expo-router'
 
 import { CurrentLocationIllustration } from '@/components/illustrations'
@@ -11,6 +12,7 @@ import OnboardTextWrapper from '@/components/onboard/OnboardTextWrapper'
 import Button from '@/components/ui/Button'
 import Subtitle from '@/components/ui/Subtitle'
 import Title from '@/components/ui/Title'
+import { tanstackKeys } from '@/constants'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 import { areasQueryFn } from '@/queries/areas'
@@ -19,21 +21,28 @@ export default function OnboardingStep4() {
 	const router = useRouter()
 	const { colors, semantic } = useMaterialTheme()
 
-	// This screen is only for users without linked devices.
+	// This screen is only for users without linked areas.
+	const { data: areas, isPending } = useQuery({
+		queryKey: tanstackKeys.AREAS,
+		queryFn: areasQueryFn,
+	})
+
 	useEffect(() => {
-		let cancelled = false
-		areasQueryFn()
-			.then((areas) => {
-				if (!cancelled && areas.length > 0) router.replace('/(tabs)/areas')
-			})
-			.catch(() => {})
-		return () => {
-			cancelled = true
-		}
-	}, [router])
+		if (areas && areas.length > 0) router.replace('/(tabs)/areas')
+	}, [areas, router])
 
 	const goToAreas = () => {
 		router.replace('/(tabs)/areas')
+	}
+
+	// Do not paint the add-area screen before the areas arrive, or it flashes
+	// after every sign-in.
+	if (isPending || (areas && areas.length > 0)) {
+		return (
+			<View className="flex-1 items-center justify-center">
+				<ActivityIndicator size="large" color={colors.primary} />
+			</View>
+		)
 	}
 
 	return (

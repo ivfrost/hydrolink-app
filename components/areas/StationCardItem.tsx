@@ -39,15 +39,6 @@ export interface StationCardItemProps {
 		stationId: number,
 		newValue: string,
 	) => void
-	/** Commits a field immediately (MQTT + state machine), used by the
-	 *  inline confirm button (on press). */
-	onFieldCommit?: (
-		field: 'name' | 'description' | 'imageUrl',
-		value: string,
-	) => void | Promise<void>
-	/** Original name from the live station, used to show the confirm button only
-	 *  when the draft name differs. */
-	initialName?: string
 	isEditable?: boolean
 	isMqttEditable?: boolean
 }
@@ -61,8 +52,6 @@ export default function StationCardItem({
 	onDrag,
 	onActionPress,
 	onDataChange,
-	onFieldCommit,
-	initialName,
 	isMqttEditable = false,
 }: StationCardItemProps) {
 	const { colors, semantic } = useMaterialTheme()
@@ -190,26 +179,14 @@ export default function StationCardItem({
 					}
 					bottomElement={
 						isMqttEditable ? (
-							<View className="gap-3">
-								<View className="flex-row items-center gap-1">
-									<View className="flex-1">
-										<Input
-											label={t('stations.name')}
-											value={station.name ?? ''}
-											labelBackground={semantic.surfaceRaised}
-											onChangeText={(text) =>
-												onDataChange?.('name', station.id, text)
-											}
-										/>
-									</View>
-									{onFieldCommit && station.name !== initialName && (
-										<Button
-											variant="confirm"
-											onPress={() => onFieldCommit('name', station.name ?? '')}
-										/>
-									)}
-								</View>
-							</View>
+							<Input
+								label={t('stations.name')}
+								value={station.name ?? ''}
+								labelBackground={semantic.surfaceRaised}
+								onChangeText={(text) =>
+									onDataChange?.('name', station.id, text)
+								}
+							/>
 						) : (
 							<View
 								className="flex-row items-end justify-between gap-2"

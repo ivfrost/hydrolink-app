@@ -22,12 +22,14 @@ import Badge from '../ui/Badge'
 export interface AreaHeaderProps {
 	dbArea: AreaDbData
 	online: boolean
+	stationCount: number
 	updating?: boolean
 }
 
 export default function AreaHeader({
 	dbArea,
 	online,
+	stationCount,
 	updating = false,
 }: AreaHeaderProps) {
 	const { colors, semantic } = useMaterialTheme()
@@ -69,22 +71,18 @@ export default function AreaHeader({
 			) : (
 				<View className="gap-2">
 					<View className="mt-1 flex-row items-center gap-1">
-						<Badge
-							text={dbArea.key || 'Unknown Key'}
-							icon="pound"
-							iconSize={16}
-							color={semantic.textSecondary}
-							backgroundColor={colors.surfaceContainer}
-							borderColor={colors.outlineVariant}
-						/>
-						<Badge
-							text={dbArea.locationLabel || 'Unknown Location'}
-							icon="map-marker"
-							iconSize={16}
-							color={semantic.textSecondary}
-							backgroundColor={colors.surfaceContainer}
-							borderColor={colors.outlineVariant}
-						/>
+						<Text className="text-body-medium text-on-surface-variant">
+							{dbArea.locationLabel || t('areas.unknownLocation')}
+						</Text>
+						<Text className="text-body-medium text-on-surface-variant">
+							·{' '}
+							{stationCount > 0
+								? (stationCount === 1
+										? t('stations.stationCount')
+										: t('stations.stationsCount')
+									).replace('{value}', String(stationCount))
+								: t('stations.noStations')}
+						</Text>
 					</View>
 					{dbArea.description?.trim() && (
 						<View

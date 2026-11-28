@@ -1,22 +1,20 @@
 import { useEffect, useState } from 'react'
-import { View } from 'react-native'
+import { Text, View } from 'react-native'
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { AuthError, updatePassword } from 'aws-amplify/auth'
+import { useMutation } from '@tanstack/react-query'
 import { useRouter } from 'expo-router'
 
 import { ChangePasswordIllustration } from '@/components/illustrations'
 import KeyboardAwareScrollView from '@/components/layout/KeyboardAwareScrollView'
 import { CredentialChangeHeader } from '@/components/profile/CredentialChangeHeader'
-import { EditableProfileInfoCard } from '@/components/profile/EditableProfileInfoCard'
 import Button from '@/components/ui/Button'
-import SectionTitle from '@/components/ui/SectionTitle'
+import HydroHint from '@/components/ui/HintContainer'
+import Input from '@/components/ui/Input'
 import { tanstackKeys } from '@/constants'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
-import { profileUpdateFn } from '@/mutations/profile'
-import { profileQueryFn } from '@/queries/profile'
-import { AppError } from '@/types/api'
-import { ProfileUpdatePayload, profileUpdateSchema, User } from '@/types/user'
+import { ProfileUpdatePayload, profileUpdateSchema } from '@/types/user'
 import { showToast, hideToasts } from '@/utils/toast'
 
 type ErrorState = {
@@ -25,9 +23,8 @@ type ErrorState = {
 }
 
 export default function ChangePasswordScreen() {
-	const { colors } = useMaterialTheme()
+	const { colors, semantic } = useMaterialTheme()
 	const router = useRouter()
-	const queryClient = useQueryClient()
 
 	const [inputState, setInputState] = useState<Partial<ProfileUpdatePayload>>({
 		password: '',
@@ -35,19 +32,23 @@ export default function ChangePasswordScreen() {
 	})
 	const [errorState, setErrorState] = useState<ErrorState>({})
 
-	// Warm the profile cache so the settings screen stays in sync after saving.
-	useQuery({
-		queryKey: tanstackKeys.PROFILE,
-		queryFn: profileQueryFn,
-	})
-
-	// Mutation for updating the user's password
+	// Cognito validates the current password and applies the new one. The
+	// backend PATCH ignores password fields, so this call is the write path.
 	const { mutate, isPending: isProfileUpdating } = useMutation({
-		mutationFn: profileUpdateFn,
+		mutationFn: ({
+			password,
+			currentPassword,
+		}: Partial<ProfileUpdatePayload>) =>
+			updatePassword({
+				oldPassword: currentPassword ?? '',
+				newPassword: password ?? '',
+			}),
 		mutationKey: tanstackKeys.PASSWORD_UPDATE,
-		onError: (error: AppError) => {
-			// If the error was caused by invalid credentials, insert error message
-			if (error.code === 'BAD_CREDENTIALS') {
+		onError: (error: AuthError) => {
+			if (
+				error.name === 'NotAuthorizedException' ||
+				error.name === 'LimitExceededException'
+			) {
 				setErrorState((prev) => ({
 					...prev,
 					currentPassword: t('credentials.currentPasswordIncorrect'),
@@ -55,9 +56,8 @@ export default function ChangePasswordScreen() {
 				return
 			}
 
-			// Never surface the server's password-policy detail for a rejected
-			// new password; just mark the field as invalid.
-			if (error.code === 'VALIDATION_FAILED') {
+			// Never surface the policy detail for a rejected new password.
+			if (error.name === 'InvalidPasswordException') {
 				setErrorState((prev) => ({
 					...prev,
 					password: t('credentials.passwordNotValid'),
@@ -65,22 +65,16 @@ export default function ChangePasswordScreen() {
 				return
 			}
 
-			// Otherwise, show a toast with the error message
 			showToast({
-				title:
-					error.code === 'UNKNOWN_ERROR'
-						? t('credentials.unknownError')
-						: error.message,
+				title: error.message || t('credentials.unknownError'),
 				preset: 'error',
 			})
 		},
-		onSuccess: async (updatedUser: User) => {
+		onSuccess: () => {
 			showToast({
 				title: t('credentials.passwordUpdated'),
 				preset: 'done',
 			})
-			// Instantly overwrite the local query data cache with the updated user
-			queryClient.setQueryData(tanstackKeys.PROFILE, updatedUser)
 			router.back()
 		},
 	})
@@ -152,14 +146,47 @@ export default function ChangePasswordScreen() {
 				description={t('credentials.changePasswordDescription')}
 			/>
 			<View>
-				<SectionTitle text={t('credentials.passwordDetails')} />
-				<EditableProfileInfoCard
-					password={inputState.password}
-					currentPassword={inputState.currentPassword}
-					onInfoChange={handleInputChange}
-					isCredentialChanging={true}
-					errorState={errorState}
-				/>
+				<View className="gap-4">
+					<View>
+						<Input
+							label={t('credentials.newPassword')}
+							value={inputState.password}
+							onChangeText={(value) => handleInputChange('password', value)}
+							secureTextEntry
+							autoCapitalize="none"
+							autoComplete="new-password"
+							textContentType="newPassword"
+							labelBackground={colors.surface}
+						/>
+						{errorState.password && (
+							<Text className="mt-1 text-body-medium" style={{ color: semantic.fault }}>
+								{errorState.password}
+							</Text>
+						)}
+					</View>
+					<View>
+						<Input
+							label={t('common.currentPasswordRequired')}
+							value={inputState.currentPassword}
+							onChangeText={(value) =>
+								handleInputChange('currentPassword', value)
+							}
+							secureTextEntry
+							autoCapitalize="none"
+							autoComplete="current-password"
+							textContentType="password"
+							labelBackground={colors.surface}
+						/>
+						{errorState.currentPassword && (
+							<Text className="mt-1 text-body-medium" style={{ color: semantic.fault }}>
+								{errorState.currentPassword}
+							</Text>
+						)}
+					</View>
+				</View>
+				<View className="mt-3">
+					<HydroHint text={t('credentials.passwordRequirements')} />
+				</View>
 				<Button
 					label={t('common.save')}
 					modifier={['full']}

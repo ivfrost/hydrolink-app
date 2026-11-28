@@ -211,7 +211,7 @@ export default function Button({
 				variant === 'tertiary' && isOutlined ? (outlineWidth ?? 1) : 0,
 			borderColor:
 				variant === 'tertiary' && isOutlined
-					? (outlineColor ?? semantic.textMuted)
+					? (outlineColor ?? semantic.fieldBorder)
 					: 'transparent',
 			...(isFab && {
 				shadowColor: '#000',

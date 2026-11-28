@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo } from 'react'
-import { Dimensions, Text, View } from 'react-native'
+import { Dimensions, View } from 'react-native'
 
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMachine } from '@xstate/react'
@@ -11,7 +11,6 @@ import StationCardItem from '@/components/areas/StationCardItem'
 import Card from '@/components/layout/Card'
 import ScrollView from '@/components/layout/ScrollView'
 import StatusScreen from '@/components/status/StatusScreen'
-import HydroHint from '@/components/ui/HintContainer'
 import LoadingScreen from '@/components/ui/LoadingScreen'
 import SectionTitle from '@/components/ui/SectionTitle'
 import { tanstackKeys } from '@/constants'
@@ -26,7 +25,6 @@ import { areasQueryFn } from '@/queries/areas'
 import { useHeaderStore } from '@/stores/headerStore'
 import { Station, StationAction } from '@/types/area'
 
-const IS_DEV = process.env.NODE_ENV !== 'production'
 
 export default function AreaInfoScreen() {
 	const { semantic, mode } = useMaterialTheme()
@@ -95,8 +93,6 @@ export default function AreaInfoScreen() {
 		isAreaOnline,
 		isUpdating,
 		manualOverrides,
-		sku,
-		mqttAreaData,
 	} = useAreaMqttData(key)
 
 	const {
@@ -152,23 +148,20 @@ export default function AreaInfoScreen() {
 	)
 
 	// API specific data rendering
-	const renderApiData = useCallback(
-		(apiOnly = false) => {
-			if (!dbArea) return null
+	const renderApiData = useCallback(() => {
+		if (!dbArea) return null
 
-			return (
-				<View className="gap-2">
-					<AreaHeader
-						dbArea={dbArea}
-						online={isAreaOnline}
-						updating={isUpdating}
-					/>
-					{apiOnly ? <HydroHint text={t('areas.liveDataUnavailable')} /> : null}
-				</View>
-			)
-		},
-		[dbArea, isAreaOnline, isUpdating, semantic.textMuted],
-	)
+		return (
+			<View className="gap-2">
+				<AreaHeader
+					dbArea={dbArea}
+					online={isAreaOnline}
+					stationCount={allStations.length}
+					updating={isUpdating}
+				/>
+			</View>
+		)
+	}, [allStations.length, dbArea, isAreaOnline, isUpdating])
 
 	// Station render item (display only, drag to reorder on edit screen)
 	const renderStation = useCallback(
@@ -177,7 +170,6 @@ export default function AreaInfoScreen() {
 			const isStationLoading = isStationActionPending(station.id)
 
 			const manualOverride = manualOverrides(dbArea.key, station.id)
-			if (!manualOverride) return null
 
 			// Merge optimistic/pending changes so the UI reflects a save
 			// immediately, instead of waiting for the device to echo it back.
@@ -191,7 +183,7 @@ export default function AreaInfoScreen() {
 						station={mergedStation}
 						isActionDisabled={isActionButtonDisabled(station.id)}
 						isLoading={isStationLoading}
-						manualOverride={manualOverride}
+						manualOverride={manualOverride ?? undefined}
 						onActionPress={(action, durationMs) =>
 							toggleAction(station.id, action, durationMs)
 						}
@@ -222,7 +214,7 @@ export default function AreaInfoScreen() {
 
 		// On MQTT error, show API data as fallback if available
 		if (error?.code === 'MQTT_ERROR') {
-			return <ScrollView>{renderApiData(true)}</ScrollView>
+			return <ScrollView>{renderApiData()}</ScrollView>
 		}
 
 		// Fallback for any other error
@@ -265,6 +257,7 @@ export default function AreaInfoScreen() {
 					<AreaHeader
 						dbArea={dbArea}
 						online={isAreaOnline}
+						stationCount={allStations.length}
 						updating={isUpdating}
 					/>
 				</View>
@@ -293,10 +286,7 @@ export default function AreaInfoScreen() {
 		if (!isAreaOnline) {
 			return (
 				<ScrollView>
-					<View style={{ gap: 8 }}>
-						{renderApiData()}
-						<HydroHint text={t('areas.offlineNotice')} />
-					</View>
+					<View style={{ gap: 8 }}>{renderApiData()}</View>
 				</ScrollView>
 			)
 		}
@@ -310,24 +300,14 @@ export default function AreaInfoScreen() {
 						text={t('stations.sectionTitle')}
 						style={{ marginBottom: 16 }}
 					/>
-					{sku ? (
-						<Text className="mb-3 text-body-small text-outline">
-							{t('stations.sku')}: {sku}
-						</Text>
-					) : null}
-					{IS_DEV && mqttAreaData?.boot != null && mqttAreaData.seq != null ? (
-						<Text className="mb-3 text-body-small text-outline">
-							boot {mqttAreaData.boot.toString(16)} · seq {mqttAreaData.seq}
-						</Text>
-					) : null}
 					<View className="gap-4">
-						{allStations.map((station) => (
-							<View key={`station-${station.id}`}>
-								{renderStation(station)}
-							</View>
-						))}
+						{allStations.map((station) => {
+							const node = renderStation(station)
+							return node ? (
+								<View key={`station-${station.id}`}>{node}</View>
+							) : null
+						})}
 					</View>
-					<HydroHint text={t('stations.roleTip')} />
 				</View>
 			</ScrollView>
 		)
