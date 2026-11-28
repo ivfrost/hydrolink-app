@@ -165,6 +165,7 @@ const en = {
 		unknown: 'Unknown',
 		replaceImage: 'Replace image',
 		removeImage: 'Remove image',
+		unavailable: 'Unavailable',
 		showPassword: 'Show password',
 		hidePassword: 'Hide password',
 		clearInput: 'Clear',

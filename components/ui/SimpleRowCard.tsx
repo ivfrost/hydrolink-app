@@ -3,6 +3,7 @@ import { Text } from 'react-native'
 import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons'
 
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
+import { t } from '@/i18n'
 
 import CardItem from './CardItem'
 
@@ -38,7 +39,9 @@ export default function SimpleCardItem({
 			statusBg={isFault ? semantic.faultBg : semantic.iconTint}
 			rightElement={
 				disabled ? (
-					<Text className="text-label-medium text-outline">Unavailable</Text>
+					<Text className="text-label-medium text-outline">
+						{t('common.unavailable')}
+					</Text>
 				) : (
 					<MaterialCommunityIcons
 						name="chevron-right"

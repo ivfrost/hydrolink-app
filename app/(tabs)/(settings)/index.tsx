@@ -148,6 +148,8 @@ export default function SettingTabScreen() {
 			sections={sections}
 			isOffline={isOffline}
 			hasServerError={!!error}
+			isRefreshing={isRefreshing}
+			onRefresh={onRefresh}
 		/>
 	)
 }

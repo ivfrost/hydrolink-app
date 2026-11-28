@@ -1,7 +1,9 @@
-import { View } from 'react-native'
+import { RefreshControl, View } from 'react-native'
 
 import { MaterialIcons } from '@expo/vector-icons'
 import { useRouter } from 'expo-router'
+
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 
 import Card from '../layout/Card'
 import ScrollView from '../layout/ScrollView'
@@ -26,6 +28,8 @@ export interface SettingScreenProps {
 	sections: SettingSection[]
 	isOffline: boolean
 	hasServerError: boolean
+	isRefreshing: boolean
+	onRefresh: () => void
 }
 
 export default function SettingScreen({
@@ -33,17 +37,31 @@ export default function SettingScreen({
 	sections,
 	isOffline,
 	hasServerError,
+	isRefreshing,
+	onRefresh,
 }: SettingScreenProps) {
 	const router = useRouter()
+	const { colors } = useMaterialTheme()
 	const serverUnavailable = isOffline || hasServerError
 
 	return (
-		<ScrollView tabScreen>
+		<ScrollView
+			tabScreen
+			refreshControl={
+				<RefreshControl
+					refreshing={isRefreshing}
+					onRefresh={onRefresh}
+					tintColor={colors.primary}
+					colors={[colors.primary]}
+				/>
+			}
+		>
 			<UserCard
 				name={profile.fullName}
 				email={profile.email}
 				imageUrl={profile.imageUrl}
 				avatarSize={62}
+				unavailable={serverUnavailable}
 				onPress={
 					!serverUnavailable
 						? () => router.push('/settings/profile')

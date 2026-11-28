@@ -167,6 +167,7 @@ const es = {
 		unknown: 'Desconocido',
 		replaceImage: 'Reemplazar imagen',
 		removeImage: 'Eliminar imagen',
+		unavailable: 'No disponible',
 		showPassword: 'Mostrar contraseña',
 		hidePassword: 'Ocultar contraseña',
 		clearInput: 'Borrar',

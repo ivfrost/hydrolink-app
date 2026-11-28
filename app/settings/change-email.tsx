@@ -14,7 +14,6 @@ import KeyboardAwareScrollView from '@/components/layout/KeyboardAwareScrollView
 import { CredentialChangeHeader } from '@/components/profile/CredentialChangeHeader'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
-import SectionTitle from '@/components/ui/SectionTitle'
 import { tanstackKeys } from '@/constants'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
@@ -235,12 +234,18 @@ export default function ChangeEmailScreen() {
 			</View>
 			<CredentialChangeHeader
 				title={t('credentials.changeEmailTitle')}
-				description={t('credentials.changeEmailDescription')}
-				currentValue={profile?.email}
+				description={
+					awaitingCode
+						? t('credentials.emailCodeSent')
+						: t('credentials.changeEmailDescription')
+				}
+				currentValue={awaitingCode ? inputState.email : profile?.email}
+				currentLabel={
+					awaitingCode ? t('credentials.newEmail') : t('common.current')
+				}
 			/>
 			{awaitingCode ? (
 				<View>
-					<SectionTitle text={t('credentials.emailCodeSent')} />
 					<Input
 						label={t('credentials.confirmationCode')}
 						value={confirmationCode}
