@@ -99,7 +99,13 @@ export default function AreaInfoScreen() {
 	// status bar here and restore the theme value on blur.
 	useFocusEffect(
 		useCallback(() => {
-			setStatusBarStyle(hasImage && areaHeaderOpacity <= 0.6 ? 'light' : 'dark')
+			setStatusBarStyle(
+				hasImage && areaHeaderOpacity <= 0.6
+					? 'light'
+					: mode === 'dark'
+						? 'light'
+						: 'dark',
+			)
 			return () => setStatusBarStyle(mode === 'dark' ? 'light' : 'dark')
 		}, [hasImage, areaHeaderOpacity, mode]),
 	)

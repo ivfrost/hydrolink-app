@@ -5,6 +5,7 @@ import {
 	Pressable,
 	Text,
 	TouchableOpacity,
+	useWindowDimensions,
 	View,
 } from 'react-native'
 
@@ -30,7 +31,7 @@ import { AppError } from '@/types/api'
 import { showToast } from '@/utils/toast'
 
 export default function AreaLayout() {
-	const { colors, semantic, rippleColor } = useMaterialTheme()
+	const { colors, semantic, rippleColor, mode } = useMaterialTheme()
 	const { reconnect: reconnectMqtt } = useMqtt()
 	const { ipAddress } = useNetwork()
 	const [infoKey, setInfoKey] = useState<string | null>(null)
@@ -39,6 +40,8 @@ export default function AreaLayout() {
 	const removeArea = useAreaStore((state) => state.removeArea)
 	const areaHeaderOpacity = useHeaderStore((state) => state.areaHeaderOpacity)
 	const areaHeaderScrollY = useHeaderStore((state) => state.areaHeaderScrollY)
+	const { width } = useWindowDimensions()
+	const heroHeight = (width * 9) / 16
 	const { data: areas } = useQuery({
 		queryKey: tanstackKeys.AREAS,
 		queryFn: areasQueryFn,
@@ -220,18 +223,35 @@ export default function AreaLayout() {
 						// Over the image the buttons carry a dark chip so they read
 						// against any photo. It goes away as soon as the header
 						// background starts to appear, on both buttons.
-						const showButtonBackground = hasImage && opacity === 0
+						// The chips fade out as the header background fades in.
+						const buttonChip = hasImage
+							? `rgba(0,0,0,${(0.3 * Math.max(0, 1 - opacity)).toFixed(3)})`
+							: 'transparent'
 						return {
+							// White icons over the image; once the bar paints its
+							// own background, follow the theme.
 							statusBarStyle:
-								hasImage && opacity <= 0.6 ? 'light' : 'dark',
-							headerTitle: '',
+								hasImage && opacity <= 0.6
+									? 'light'
+									: mode === 'dark'
+										? 'light'
+										: 'dark',
+							// The name shows in the bar once the name block has
+							// scrolled underneath it (the block overlaps the
+							// hero's last 32 px).
+							headerTitle:
+								areaHeaderScrollY > heroHeight - 32
+									? area?.friendlyName || area?.key || ''
+									: '',
 							headerShown: true,
 							headerTransparent: true,
 							headerShadowVisible: false,
-							headerTintColor: tintDark ? colors.onBackground : '#ffffff',
-							headerLeft: tintDark
-								? undefined
-								: () => (
+							headerTintColor: hasImage
+								? tintDark
+									? colors.onBackground
+									: '#ffffff'
+								: colors.onBackground,
+							headerLeft: () => (
 										<Pressable
 											accessibilityRole="button"
 											accessibilityLabel={t('ui.goBack')}
@@ -254,9 +274,7 @@ export default function AreaLayout() {
 												borderRadius: 20,
 												alignItems: 'center',
 												justifyContent: 'center',
-												backgroundColor: showButtonBackground
-													? 'rgba(0,0,0,0.3)'
-													: 'transparent',
+												backgroundColor: buttonChip,
 											}}
 										>
 											<MaterialCommunityIcons
@@ -294,11 +312,7 @@ export default function AreaLayout() {
 									iconColor={
 										hasImage && !tintDark ? '#ffffff' : colors.onBackground
 									}
-									triggerBackground={
-										showButtonBackground
-											? 'rgba(0,0,0,0.3)'
-											: 'transparent'
-									}
+									triggerBackground={buttonChip}
 								/>
 							),
 						}

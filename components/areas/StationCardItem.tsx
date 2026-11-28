@@ -134,7 +134,11 @@ export default function StationCardItem({
 										name={actionIcon}
 										size={26}
 										color={
-											isBlockedSolenoid ? semantic.buttonDisabledText : 'white'
+											isBlockedSolenoid
+												? semantic.buttonDisabledText
+												: isRunning
+													? semantic.buttonDestructiveText
+													: semantic.buttonPrimaryText
 										}
 									/>
 								}
