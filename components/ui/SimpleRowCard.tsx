@@ -35,7 +35,7 @@ export default function SimpleCardItem({
 			titleColor={isFault ? semantic.fault : semantic.textPrimary}
 			icon={icon}
 			statusColor={isFault ? semantic.fault : colors.primary}
-			statusBg={isFault ? semantic.faultBg : colors.primaryContainer}
+			statusBg={isFault ? semantic.faultBg : semantic.iconTint}
 			rightElement={
 				disabled ? (
 					<Text className="text-label-medium text-outline">Unavailable</Text>

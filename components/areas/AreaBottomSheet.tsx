@@ -81,6 +81,7 @@ export default function AreaBottomSheet({
 						label={t('areas.submit')}
 						variant="secondary"
 						modifier={['tall', 'full']}
+						loading={linkPending}
 						disabled={
 							serverUnavailable || linkCode.length !== 32 || linkPending
 						}

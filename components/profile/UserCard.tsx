@@ -23,9 +23,8 @@ export function UserCard({
 	extraStyles,
 	onPress,
 }: UserCardProps) {
-	const { colors, mode, rippleColor } = useMaterialTheme()
-	const raisedBackground =
-		mode === 'dark' ? colors.surfaceContainer : colors.surfaceContainerLowest
+	const { colors, rippleColor } = useMaterialTheme()
+	const raisedBackground = colors.surfaceContainer
 
 	return (
 		<Pressable

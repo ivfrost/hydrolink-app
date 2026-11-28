@@ -8,7 +8,6 @@ import { t } from '@/i18n'
 import Card from '../layout/Card'
 import ScrollView from '../layout/ScrollView'
 import { UserCard } from '../profile/UserCard'
-import OfflineBanner from '../ui/OfflineBanner'
 import SectionTitle from '../ui/SectionTitle'
 import SimpleCardItem from '../ui/SimpleRowCard'
 
@@ -42,16 +41,6 @@ export default function SettingScreen({
 
 	return (
 		<ScrollView tabScreen>
-			{serverUnavailable && (
-				<OfflineBanner
-					message={
-						isOffline
-							? t('settings.noInternet')
-							: t('settings.serverUnavailable')
-					}
-				/>
-			)}
-
 			<UserCard
 				name={profile.fullName}
 				email={profile.email}

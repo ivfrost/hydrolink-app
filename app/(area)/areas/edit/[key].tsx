@@ -37,6 +37,7 @@ import { AppError } from '@/types/api'
 import { AreaDbData, AreaUpdatePayload, Station } from '@/types/area'
 import { FileUploadPayload, UploadAreaImageVariables } from '@/types/storage'
 import resolveImageUrl from '@/utils/resolveImageUrl'
+import { showToast } from '@/utils/toast'
 
 export default function EditAreaScreen() {
 	const { colors, semantic } = useMaterialTheme()
@@ -85,7 +86,7 @@ export default function EditAreaScreen() {
 			mutationFn: ({ payload, areaId }: UploadAreaImageVariables) =>
 				areaFileUploadFn(payload, areaId),
 			onError: (error: AppError) => {
-				Burnt.toast({
+				showToast({
 					title:
 						error.code === 'UNKNOWN_ERROR'
 							? 'Image upload failed'
@@ -279,9 +280,9 @@ export default function EditAreaScreen() {
 				setSavedAreaValues((prev) => ({ ...prev, [field]: value }))
 			}
 			queryClient.invalidateQueries({ queryKey: tanstackKeys.AREAS })
-			Burnt.toast({ title: 'Saved', preset: 'done' })
+			showToast({ title: 'Saved', preset: 'done' })
 		} catch (err: any) {
-			Burnt.toast({
+			showToast({
 				title: err?.message || 'Failed to save',
 				preset: 'error',
 			})
@@ -559,7 +560,7 @@ export default function EditAreaScreen() {
 										value,
 									)
 									if (committed) {
-										Burnt.toast({
+										showToast({
 											title: 'Station updated',
 											preset: 'done',
 										})

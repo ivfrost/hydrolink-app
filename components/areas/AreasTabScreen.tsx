@@ -15,8 +15,6 @@ import { t } from '@/i18n'
 import { useDiscoveryStore } from '@/stores/discoveryStore'
 import type { AreaDbData, AreaMqttData } from '@/types/area'
 
-import OfflineBanner from '../ui/OfflineBanner'
-
 export interface AreasTabScreenProps {
 	areas: AreaDbData[]
 	mqttAreas: Record<string, AreaMqttData>
@@ -166,7 +164,7 @@ export default function AreasTabScreen({
 										}
 										icon="access-point"
 										statusColor={semantic.running}
-										statusBg={semantic.runningBg}
+										statusBg={semantic.iconTint}
 										onPress={onAddPress}
 										rightElement={
 											<MaterialCommunityIcons
@@ -234,15 +232,6 @@ export default function AreasTabScreen({
 				/>
 			}
 		>
-			{serverUnavailable && (
-				<OfflineBanner
-					message={
-						isOffline
-							? t('areas.offlineTitle')
-							: t('areas.serverUnavailableBanner')
-					}
-				/>
-			)}
 			{areas.map((area, idx) => {
 				const areaData = mqttAreas[area.key]
 				let subtitle: ReactNode
@@ -263,10 +252,12 @@ export default function AreasTabScreen({
 					subtitle = isUpdating ? (
 						<UpdatingLabel />
 					) : (
-						<Text className="text-body-medium text-on-surface-variant">
+						<View>
 							{locationText}
-							{` • ${t('areas.offline')}`}
-						</Text>
+							<Text className="text-body-medium text-on-surface-variant">
+								{t('areas.offline')}
+							</Text>
+						</View>
 					)
 					return (
 						<Card
@@ -319,16 +310,23 @@ export default function AreasTabScreen({
 				)
 
 				subtitle = (
-					<Text className="text-body-medium text-on-surface-variant">
+					<View>
 						{locationText}
-						{allStations.length > 0
-							? ` • ${
-									allStations.length === 1
+						<Text className="text-body-medium text-on-surface-variant">
+							{allStations.length > 0
+								? (allStations.length === 1
 										? t('stations.stationCount')
 										: t('stations.stationsCount')
-								}`.replace('{value}', String(allStations.length))
-							: ` • ${t('stations.noStations')}`}
-					</Text>
+									).replace('{value}', String(allStations.length))
+								: t('stations.noStations')}
+							{sensors.length > 0
+								? ` · ${(sensors.length === 1
+										? t('stations.sensorCount')
+										: t('stations.sensorsCount')
+									).replace('{value}', String(sensors.length))}`
+								: ''}
+						</Text>
+					</View>
 				)
 
 				return (
@@ -369,7 +367,7 @@ export default function AreasTabScreen({
 						}
 						icon="access-point"
 						statusColor={semantic.running}
-						statusBg={semantic.runningBg}
+						statusBg={semantic.iconTint}
 						onPress={onAddPress}
 						rightElement={
 							<MaterialCommunityIcons

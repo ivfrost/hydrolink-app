@@ -3,7 +3,7 @@ import { Text, View } from 'react-native'
 import { fetchAuthSession } from '@aws-amplify/core'
 import { useRouter } from 'expo-router'
 
-import WebDevicesIllustration from '@/assets/images/onboarding/undraw_web-devices_i15y.svg'
+import { WebDevicesIllustration } from '@/components/illustrations'
 import OnboardContainer from '@/components/onboard/OnboardContainer'
 import OnboardTextWrapper from '@/components/onboard/OnboardTextWrapper'
 import Button from '@/components/ui/Button'
@@ -45,7 +45,11 @@ export default function OnboardingStep1() {
 					<Subtitle text={t('onboarding.welcomeSubtitle')} />
 				</OnboardTextWrapper>
 			</View>
-			<Button label={t('onboarding.getStarted')} onPress={handleNextStep} />
+			<Button
+				label={t('onboarding.getStarted')}
+				modifier={['full']}
+				onPress={handleNextStep}
+			/>
 		</OnboardContainer>
 	)
 }

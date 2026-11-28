@@ -26,6 +26,7 @@ import { profileQueryFn } from '@/queries/profile'
 import { AppError } from '@/types/api'
 import type { UploadProfileImageVariables } from '@/types/storage'
 import { ProfileUpdatePayload, profileUpdateSchema, User } from '@/types/user'
+import { showToast } from '@/utils/toast'
 
 type ErrorState = Partial<Record<keyof ProfileUpdatePayload, string>>
 
@@ -83,7 +84,7 @@ export default function ProfileScreen() {
 			mutationFn: ({ payload, userId }: UploadProfileImageVariables) =>
 				profileFileUploadFn(payload, userId),
 			onError: (error: AppError) => {
-				Burnt.toast({
+				showToast({
 					title:
 						error.code === 'UNKNOWN_ERROR'
 							? 'An unknown error occurred while uploading your profile picture.'
@@ -107,12 +108,12 @@ export default function ProfileScreen() {
 						} as any)
 						queryClient.setQueryData(['profile'], updated)
 
-						Burnt.toast({ title: 'Profile picture saved', preset: 'done' })
+						showToast({ title: 'Profile picture saved', preset: 'done' })
 					}
 				} catch (err: any) {
 					console.error('Error saving profile image URL:', err)
 					// Let user know saving failed
-					Burnt.toast({
+					showToast({
 						title: 'Failed to save profile picture',
 						message: err?.message || 'Please try again',
 						preset: 'error',
@@ -126,7 +127,7 @@ export default function ProfileScreen() {
 		mutationKey: tanstackKeys.PROFILE_UPDATE,
 		mutationFn: profileUpdateFn,
 		onError: (error: AppError) => {
-			Burnt.toast({
+			showToast({
 				title:
 					error.code === 'UNKNOWN_ERROR'
 						? 'An unknown error occurred while updating your profile.'
@@ -135,7 +136,7 @@ export default function ProfileScreen() {
 			})
 		},
 		onSuccess: async (updatedUser: User) => {
-			Burnt.toast({
+			showToast({
 				title: 'Profile updated successfully',
 				preset: 'done',
 			})
@@ -160,9 +161,9 @@ export default function ProfileScreen() {
 			queryClient.setQueryData(['profile'], (old: User | undefined) =>
 				old ? { ...old, [field]: value } : old,
 			)
-			Burnt.toast({ title: 'Saved', preset: 'done' })
+			showToast({ title: 'Saved', preset: 'done' })
 		} catch (err: any) {
-			Burnt.toast({
+			showToast({
 				title: err?.message || 'Failed to save',
 				preset: 'error',
 			})

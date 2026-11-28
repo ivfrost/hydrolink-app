@@ -1,7 +1,6 @@
 import { Alert, Text, View } from 'react-native'
 
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
-import * as Burnt from 'burnt'
 import { Directory } from 'expo-file-system'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 
@@ -12,6 +11,7 @@ import Subtitle from '@/components/ui/Subtitle'
 import Title from '@/components/ui/Title'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
+import { showToast, hideToasts } from '@/utils/toast'
 
 export default function OnboardingStep3() {
 	const { semantic } = useMaterialTheme()
@@ -40,8 +40,8 @@ export default function OnboardingStep3() {
 						console.log(
 							"User indicated they haven't saved their recovery codes.",
 						)
-						Burnt.dismissAllAlerts()
-						Burnt.toast({
+						hideToasts()
+						showToast({
 							title: 'You must save your recovery codes before proceeding.',
 							preset: 'error',
 						})
@@ -73,7 +73,7 @@ export default function OnboardingStep3() {
 			file.write(codesString)
 
 			// Alert the user it successfully saved
-			Burnt.toast({
+			showToast({
 				title: 'Codes saved successfully!',
 				preset: 'done',
 			})
@@ -81,7 +81,7 @@ export default function OnboardingStep3() {
 			console.log(`Recovery codes saved to: ${file.uri}`)
 		} catch (error) {
 			console.error('Error selecting directory or saving file:', error)
-			Burnt.toast({
+			showToast({
 				title: 'Failed to save recovery codes.',
 				preset: 'error',
 			})

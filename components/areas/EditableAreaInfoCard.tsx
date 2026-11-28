@@ -26,9 +26,8 @@ export function EditableAreaInfoCard({
 	onFieldConfirm,
 	confirmingField,
 }: EditableAreaInfoCardProps) {
-	const { colors, mode } = useMaterialTheme()
-	const raisedBackground =
-		mode === 'dark' ? colors.surfaceContainer : colors.surfaceContainerLowest
+	const { colors } = useMaterialTheme()
+	const raisedBackground = colors.surfaceContainer
 
 	return (
 		<View

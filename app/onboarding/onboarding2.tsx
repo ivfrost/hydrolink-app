@@ -4,7 +4,7 @@ import { View } from 'react-native'
 import { fetchAuthSession } from '@aws-amplify/core'
 import { useRouter } from 'expo-router'
 
-import LoginIllustration from '@/assets/images/onboarding/undraw_login_weas.svg'
+import { LoginIllustration } from '@/components/illustrations'
 import ButtonColumnWrapper from '@/components/layout/ButtonColumnWrapper'
 import OnboardContainer from '@/components/onboard/OnboardContainer'
 import OnboardTextWrapper from '@/components/onboard/OnboardTextWrapper'
@@ -43,10 +43,12 @@ export default function OnboardingStep2() {
 			<ButtonColumnWrapper>
 				<Button
 					label={t('onboarding.signIn')}
+					modifier={['full']}
 					onPress={() => router.push('/(auth)/signin')}
 				/>
 				<Button
 					label={t('onboarding.createAccount')}
+					modifier={['full']}
 					variant="tertiary"
 					onPress={() => router.push('/(auth)/register')}
 				/>

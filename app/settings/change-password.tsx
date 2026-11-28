@@ -2,10 +2,9 @@ import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import * as Burnt from 'burnt'
 import { useRouter } from 'expo-router'
 
-import ChangePasswordIllustration from '@/assets/images/profile/undraw_enter-password_1kl4.svg'
+import { ChangePasswordIllustration } from '@/components/illustrations'
 import KeyboardAwareScrollView from '@/components/layout/KeyboardAwareScrollView'
 import { CredentialChangeHeader } from '@/components/profile/CredentialChangeHeader'
 import { EditableProfileInfoCard } from '@/components/profile/EditableProfileInfoCard'
@@ -17,6 +16,7 @@ import { profileUpdateFn } from '@/mutations/profile'
 import { profileQueryFn } from '@/queries/profile'
 import { AppError } from '@/types/api'
 import { ProfileUpdatePayload, profileUpdateSchema, User } from '@/types/user'
+import { showToast, hideToasts } from '@/utils/toast'
 
 type ErrorState = {
 	password?: string
@@ -65,7 +65,7 @@ export default function ChangePasswordScreen() {
 			}
 
 			// Otherwise, show a toast with the error message
-			Burnt.toast({
+			showToast({
 				title:
 					error.code === 'UNKNOWN_ERROR'
 						? t('credentials.unknownError')
@@ -74,7 +74,7 @@ export default function ChangePasswordScreen() {
 			})
 		},
 		onSuccess: async (updatedUser: User) => {
-			Burnt.toast({
+			showToast({
 				title: t('credentials.passwordUpdated'),
 				preset: 'done',
 			})
@@ -92,7 +92,7 @@ export default function ChangePasswordScreen() {
 
 	// Handlers for save and discard actions
 	const handleSave = () => {
-		Burnt.dismissAllAlerts()
+		hideToasts()
 		setErrorState({})
 
 		const payload = {

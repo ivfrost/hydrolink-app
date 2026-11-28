@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Animated, TextInput, TextInputProps, View } from 'react-native'
 
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
+import { ensureContrast } from '@/lib/color'
 
 export interface InputProps extends TextInputProps {
 	label: string
@@ -73,9 +74,15 @@ export default function Input({
 		<View className="w-full">
 			<View
 				style={{
-					borderWidth: 1.5,
-					borderColor: focused ? colors.primary : colors.outlineVariant,
-					borderRadius: 8,
+					borderWidth: 1,
+					borderColor: focused
+						? colors.primary
+						: ensureContrast(
+								colors.outline,
+								labelBackground ?? colors.surface,
+								3,
+							),
+					borderRadius: 4,
 					paddingHorizontal: 16,
 					height: isTall ? 62 : 56,
 					justifyContent: 'center',

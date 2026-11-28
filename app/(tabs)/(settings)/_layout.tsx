@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router'
 
+import ConnectivityStatus from '@/components/ui/ConnectivityStatus'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 
@@ -15,7 +16,13 @@ export default function SettingsLayout() {
 				headerShadowVisible: false,
 			}}
 		>
-			<Stack.Screen name="index" options={{ title: t('tabs.settings') }} />
+			<Stack.Screen
+				name="index"
+				options={{
+					title: t('tabs.settings'),
+					headerRight: () => <ConnectivityStatus />,
+				}}
+			/>
 		</Stack>
 	)
 }

@@ -3,7 +3,6 @@ import { Text, View } from 'react-native'
 
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useMutation } from '@tanstack/react-query'
-import * as Burnt from 'burnt'
 import * as DocumentPicker from 'expo-document-picker'
 
 import KeyboardAwareScrollView from '@/components/layout/KeyboardAwareScrollView'
@@ -15,6 +14,7 @@ import { t } from '@/i18n'
 import { firmwareUploadFn } from '@/mutations/storage'
 import { AppError } from '@/types/api'
 import { FileUploadPayload } from '@/types/storage'
+import { showToast } from '@/utils/toast'
 
 export default function AdminBinUpload() {
 	const { colors } = useMaterialTheme()
@@ -44,7 +44,7 @@ export default function AdminBinUpload() {
 				version: string
 			}) => firmwareUploadFn(payload, sku, version),
 			onError: (error: AppError) => {
-				Burnt.toast({
+				showToast({
 					title:
 						error.code === 'UNKNOWN_ERROR'
 							? 'Firmware upload failed'
@@ -53,7 +53,7 @@ export default function AdminBinUpload() {
 				})
 			},
 			onSuccess: () => {
-				Burnt.toast({
+				showToast({
 					title: 'Firmware uploaded successfully',
 					preset: 'done',
 				})
@@ -73,7 +73,7 @@ export default function AdminBinUpload() {
 			const asset = result.assets[0]
 
 			if (!asset.name.toLowerCase().endsWith('.bin')) {
-				Burnt.toast({
+				showToast({
 					title: 'Please select a .bin firmware file',
 					preset: 'error',
 				})
@@ -88,7 +88,7 @@ export default function AdminBinUpload() {
 			})
 		} catch (error) {
 			console.error('Error picking document:', error)
-			Burnt.toast({
+			showToast({
 				title: 'Failed to pick firmware file',
 				preset: 'error',
 			})
@@ -97,18 +97,18 @@ export default function AdminBinUpload() {
 
 	const handleUpload = async () => {
 		if (!file) {
-			Burnt.toast({
+			showToast({
 				title: 'Select a firmware .bin file first',
 				preset: 'error',
 			})
 			return
 		}
 		if (!sku.trim()) {
-			Burnt.toast({ title: 'SKU is required', preset: 'error' })
+			showToast({ title: 'SKU is required', preset: 'error' })
 			return
 		}
 		if (!version.trim()) {
-			Burnt.toast({ title: 'Version is required', preset: 'error' })
+			showToast({ title: 'Version is required', preset: 'error' })
 			return
 		}
 

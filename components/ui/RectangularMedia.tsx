@@ -26,13 +26,12 @@ export function RectangularMedia({
 	elevation,
 	aspectRatio,
 }: RectangularMediaProps) {
-	const { colors, mode } = useMaterialTheme()
+	const { colors } = useMaterialTheme()
 	const [pressed, setPressed] = useState(false)
 
 	const ringPadding = 4
 	const ringCol = ringColor || colors.primary
-	const innerBackground =
-		mode === 'dark' ? colors.surfaceContainer : colors.surfaceContainerLowest
+	const innerBackground = colors.surfaceContainer
 
 	// Handle full-width calculation dynamically
 	const containerStyle = isFullWidth

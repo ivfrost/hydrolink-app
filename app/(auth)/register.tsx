@@ -14,7 +14,6 @@ import {
 	SignUpInput,
 	SignUpOutput,
 } from 'aws-amplify/auth'
-import * as Burnt from 'burnt'
 import { useRouter } from 'expo-router'
 
 import KeyboardAwareScrollView from '@/components/layout/KeyboardAwareScrollView'
@@ -23,6 +22,7 @@ import Input from '@/components/ui/Input'
 import Logo from '@/components/ui/Logo'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
+import { showToast } from '@/utils/toast'
 
 type Step = 'signup' | 'confirm'
 
@@ -137,7 +137,7 @@ export default function Register() {
 		mutationFn: (input) => signUp(input),
 		onSuccess: ({ nextStep }) => {
 			if (nextStep.signUpStep === 'CONFIRM_SIGN_UP') {
-				Burnt.toast({
+				showToast({
 					title: t('auth.codeSent'),
 					preset: 'done',
 				})
@@ -151,7 +151,7 @@ export default function Register() {
 				setErrorState((prev) => ({ ...prev, [known.field]: known.message }))
 				return
 			}
-			Burnt.toast({
+			showToast({
 				title: t('auth.genericError'),
 				preset: 'error',
 			})
@@ -166,7 +166,7 @@ export default function Register() {
 		mutationFn: (input) => confirmSignUp(input),
 		onSuccess: ({ isSignUpComplete }) => {
 			if (isSignUpComplete) {
-				Burnt.toast({
+				showToast({
 					title: t('auth.accountConfirmed'),
 					preset: 'done',
 				})
@@ -179,7 +179,7 @@ export default function Register() {
 				setErrorState((prev) => ({ ...prev, [known.field]: known.message }))
 				return
 			}
-			Burnt.toast({
+			showToast({
 				title: t('auth.genericError'),
 				preset: 'error',
 			})
@@ -195,14 +195,14 @@ export default function Register() {
 			await resendSignUpCode({ username })
 		},
 		onSuccess: () => {
-			Burnt.toast({
+			showToast({
 				title: t('auth.newCodeSent'),
 				preset: 'done',
 			})
 			setResendCooldown(60)
 		},
 		onError: () => {
-			Burnt.toast({
+			showToast({
 				title: t('auth.resendFailed'),
 				preset: 'error',
 			})
@@ -281,7 +281,10 @@ export default function Register() {
 			<KeyboardAwareScrollView>
 				<View className="mb-4 w-full items-center">
 					<Logo />
-					<Text className="text-center text-headline-small font-medium text-on-background">
+					<Text
+						className="text-center text-headline-small font-medium text-on-background"
+						style={{ fontFamily: 'Inter_500Medium' }}
+					>
 						{step === 'signup'
 							? t('auth.createYourAccount')
 							: t('auth.confirmYourEmail')}
@@ -294,7 +297,7 @@ export default function Register() {
 				</View>
 
 				{step === 'signup' ? (
-					<View className="w-full gap-6">
+					<View className="w-full gap-4">
 						<View>
 							<Input
 								label={t('auth.fullName')}
@@ -343,7 +346,7 @@ export default function Register() {
 						</View>
 					</View>
 				) : (
-					<View className="w-full gap-6">
+					<View className="w-full gap-4">
 						<View>
 							<Input
 								label={t('auth.confirmationCode')}

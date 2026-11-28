@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Text, TouchableOpacity, View } from 'react-native'
 
 import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons'
-import * as Burnt from 'burnt'
 
 import { isRelayStation, STATION_TYPE_LABEL } from '@/data/area'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
@@ -14,6 +13,7 @@ import Button from '../ui/Button'
 import CardItem from '../ui/CardItem'
 import DurationControl from '../ui/DurationControl'
 import Input from '../ui/Input'
+import { showToast } from '@/utils/toast'
 
 export const STATION_TYPE_ICON: Record<
 	StationType,
@@ -101,7 +101,7 @@ export default function StationCardItem({
 	const handleActionPress = () => {
 		if (isActionDisabled) {
 			if (station.type === 'Solenoid' && !isRunning) {
-				Burnt.toast({
+				showToast({
 					title: 'Stop the running solenoid first',
 					preset: 'none',
 				})

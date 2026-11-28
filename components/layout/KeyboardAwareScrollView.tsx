@@ -29,10 +29,10 @@ export default function KeyboardAwareScrollView({
 				contentContainerStyle={[
 					{
 						flexGrow: 1,
-						marginHorizontal: spacing.lg,
+						marginHorizontal: spacing.xl,
 						paddingBottom: spacing.xl + Math.max(90, insets.bottom),
 						paddingTop: headerTransparent ? headerHeight + spacing.xxxl : 0,
-						gap: spacing.xl,
+						gap: spacing.lg,
 						justifyContent: 'center',
 					},
 					extraStyles,

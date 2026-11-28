@@ -98,7 +98,7 @@ export default function EditableInfoCardItem({
 				<HeadingIcon
 					icon={icon}
 					statusColor={colors.primary}
-					statusBg={colors.primaryContainer}
+					statusBg={semantic.iconTint}
 				/>
 				<View style={styles.inputMetaGroup}>
 					<Text style={styles.label}>{label}</Text>

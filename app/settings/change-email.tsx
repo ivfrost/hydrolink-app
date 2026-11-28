@@ -2,11 +2,10 @@ import { useEffect, useState } from 'react'
 import { ActivityIndicator, Text, View } from 'react-native'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import * as Burnt from 'burnt'
 import { useRouter } from 'expo-router'
 import { useDebounce } from 'use-debounce'
 
-import ChangeEmailIllustration from '@/assets/images/profile/undraw_message-sent_iyz6.svg'
+import { ChangeEmailIllustration } from '@/components/illustrations'
 import KeyboardAwareScrollView from '@/components/layout/KeyboardAwareScrollView'
 import { CredentialChangeHeader } from '@/components/profile/CredentialChangeHeader'
 import { EditableProfileInfoCard } from '@/components/profile/EditableProfileInfoCard'
@@ -25,6 +24,7 @@ import {
 	userSchema,
 } from '@/types/user'
 import { isValidEmailFormat } from '@/utils/isValidEmailFormat'
+import { showToast, hideToasts } from '@/utils/toast'
 
 type ErrorState = {
 	email?: string
@@ -67,7 +67,7 @@ export default function ChangeEmailScreen() {
 		mutationFn: profileUpdateFn,
 		mutationKey: tanstackKeys.EMAIL_UPDATE,
 		onError: (error: AppError) => {
-			Burnt.toast({
+			showToast({
 				title:
 					error.code === 'UNKNOWN_ERROR'
 						? t('auth.genericError')
@@ -76,7 +76,7 @@ export default function ChangeEmailScreen() {
 			})
 		},
 		onSuccess: async (updatedUser: User) => {
-			Burnt.toast({
+			showToast({
 				title: t('credentials.emailUpdated'),
 				preset: 'done',
 			})
@@ -94,7 +94,7 @@ export default function ChangeEmailScreen() {
 
 	// Handlers for save and discard actions
 	const handleSave = () => {
-		Burnt.dismissAllAlerts()
+		hideToasts()
 		setErrorState({})
 
 		const payload = {
@@ -173,7 +173,7 @@ export default function ChangeEmailScreen() {
 	// Guard routing fallback for failure configurations
 	useEffect(() => {
 		if (profileLoadError) {
-			Burnt.toast({
+			showToast({
 				title: 'Failed to load profile. Please try again.',
 				preset: 'error',
 			})

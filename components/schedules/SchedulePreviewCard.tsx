@@ -90,10 +90,9 @@ export default function SchedulePreviewCard({
 	stationName: (pin: number) => string
 	onPress?: () => void
 }) {
-	const { colors, mode, rippleColor } = useMaterialTheme()
+	const { colors, rippleColor } = useMaterialTheme()
 	const conflictIds = new Set(schedule.conflictingWindowIds)
-	const raisedBackground =
-		mode === 'dark' ? colors.surfaceContainer : colors.surfaceContainerLowest
+	const raisedBackground = colors.surfaceContainer
 
 	return (
 		<Pressable

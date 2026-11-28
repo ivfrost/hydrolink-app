@@ -16,13 +16,12 @@ export function CircleMedia({
 	ringColor,
 	children,
 }: CircleMediaProps) {
-	const { colors, mode } = useMaterialTheme()
+	const { colors } = useMaterialTheme()
 	const [pressed, setPressed] = useState(false)
 
 	const ringSize = size + 8
 	const ringCol = ringColor || colors.primary
-	const innerBackground =
-		mode === 'dark' ? colors.surfaceContainer : colors.surfaceContainerLowest
+	const innerBackground = colors.surfaceContainer
 
 	const content = (
 		<View

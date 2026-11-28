@@ -9,7 +9,6 @@ import {
 
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import * as Burnt from 'burnt'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 
 import KeyboardAwareScrollView from '@/components/layout/KeyboardAwareScrollView'
@@ -33,6 +32,7 @@ import type {
 	TimeWindowRequest,
 	TimeWindowStartType,
 } from '@/types/schedule'
+import { showToast } from '@/utils/toast'
 
 /** One window being composed in the UI before it is submitted. */
 interface DraftWindow {
@@ -206,11 +206,11 @@ export default function NewScheduleScreen() {
 		}) => scheduleUpsertMutationFn(areaKey, selectedDate, requestWindows),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: tanstackKeys.SCHEDULES })
-			Burnt.toast({ title: t('schedules.scheduleSaved'), preset: 'done' })
+			showToast({ title: t('schedules.scheduleSaved'), preset: 'done' })
 			if (router.canGoBack()) router.back()
 		},
 		onError: (error: AppError) => {
-			Burnt.toast({
+			showToast({
 				title: error?.message || t('schedules.failedToSave'),
 				preset: 'error',
 			})
@@ -220,11 +220,11 @@ export default function NewScheduleScreen() {
 		mutationFn: () => scheduleDeleteMutationFn(areaKey, selectedDate),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: tanstackKeys.SCHEDULES })
-			Burnt.toast({ title: t('schedules.scheduleDeleted'), preset: 'done' })
+			showToast({ title: t('schedules.scheduleDeleted'), preset: 'done' })
 			if (router.canGoBack()) router.back()
 		},
 		onError: (error: AppError) => {
-			Burnt.toast({
+			showToast({
 				title: error?.message || t('schedules.failedToDelete'),
 				preset: 'error',
 			})
@@ -233,13 +233,13 @@ export default function NewScheduleScreen() {
 
 	const handleAddWindow = () => {
 		if (stationId === null) {
-			Burnt.toast({ title: t('schedules.pickStation'), preset: 'error' })
+			showToast({ title: t('schedules.pickStation'), preset: 'error' })
 			return
 		}
 
 		const duration = Number.parseInt(durationMinutes, 10)
 		if (!Number.isFinite(duration) || duration < 1) {
-			Burnt.toast({
+			showToast({
 				title: t('schedules.durationMinimum'),
 				preset: 'error',
 			})
@@ -261,7 +261,7 @@ export default function NewScheduleScreen() {
 				linkedPin === stationId ||
 				!windows.some((window) => window.pin === linkedPin)
 			) {
-				Burnt.toast({
+				showToast({
 					title: t('schedules.pickExistingReference'),
 					preset: 'error',
 				})
@@ -269,7 +269,7 @@ export default function NewScheduleScreen() {
 			}
 			const offset = Number.parseInt(offsetMinutes, 10)
 			if (!Number.isFinite(offset)) {
-				Burnt.toast({ title: t('schedules.offsetNumber'), preset: 'error' })
+				showToast({ title: t('schedules.offsetNumber'), preset: 'error' })
 				return
 			}
 			draft.linkedPin = linkedPin
@@ -284,7 +284,7 @@ export default function NewScheduleScreen() {
 			new Map(candidateWindows.map((window) => [window.pin, window])),
 		)
 		if (candidateStart && candidateStart.getTime() <= Date.now()) {
-			Burnt.toast({
+			showToast({
 				title: t('schedules.cannotScheduleInPast'),
 				preset: 'error',
 			})
@@ -300,7 +300,7 @@ export default function NewScheduleScreen() {
 
 	const handleSave = () => {
 		if (windows.length === 0) {
-			Burnt.toast({
+			showToast({
 				title: t('schedules.addAtLeastOneWindow'),
 				preset: 'error',
 			})
@@ -316,7 +316,7 @@ export default function NewScheduleScreen() {
 					!windowPins.has(window.linkedPin)),
 		)
 		if (hasInvalidReference) {
-			Burnt.toast({
+			showToast({
 				title: t('schedules.pickExistingReference'),
 				preset: 'error',
 			})
@@ -328,7 +328,7 @@ export default function NewScheduleScreen() {
 			return start !== null && start.getTime() <= Date.now()
 		})
 		if (hasPastWindow) {
-			Burnt.toast({
+			showToast({
 				title: t('schedules.cannotScheduleInPast'),
 				preset: 'error',
 			})
@@ -524,7 +524,7 @@ export default function NewScheduleScreen() {
 									onValueChange={setLinkedPin}
 									disabled={linkedStationOptions.length === 0}
 									onDisabledPress={() =>
-										Burnt.toast({
+										showToast({
 											title: t('schedules.pickExistingReference'),
 											preset: 'error',
 										})

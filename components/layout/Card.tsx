@@ -23,14 +23,13 @@ export default function Card({
 	padded = true,
 	extraStyles,
 }: CardProps) {
-	const { colors, mode } = useMaterialTheme()
+	const { colors } = useMaterialTheme()
 	const items = Children.toArray(children)
-	const background =
-		mode === 'dark' ? colors.surfaceContainer : colors.surfaceContainerLowest
+	const background = colors.surfaceContainer
 
 	return (
 		<View
-			className="rounded-md3-lg"
+			className="rounded-md3-md"
 			style={[
 				{
 					flexDirection: flexDirection,
@@ -47,6 +46,7 @@ export default function Card({
 					<View
 						style={{
 							flex: 1,
+							justifyContent: 'center',
 						}}
 					>
 						{child}

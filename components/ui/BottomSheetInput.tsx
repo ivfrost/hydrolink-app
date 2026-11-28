@@ -5,6 +5,7 @@ import { BottomSheetTextInput } from '@gorhom/bottom-sheet'
 
 import { InputProps } from '@/components/ui/Input'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
+import { ensureContrast } from '@/lib/color'
 
 export default function BottomSheetInput({
 	label,
@@ -64,12 +65,18 @@ export default function BottomSheetInput({
 		<View
 			className="w-full"
 			style={{
-				borderWidth: 1.5,
-				borderColor: focused ? colors.primary : colors.outlineVariant,
-				borderRadius: 8,
+				borderWidth: 1,
+				borderColor: focused
+					? colors.primary
+					: ensureContrast(
+							colors.outline,
+							labelBackground ?? colors.surface,
+							3,
+						),
+				borderRadius: 4,
 				paddingHorizontal: 16,
-				paddingTop: 20,
-				paddingBottom: 12,
+				height: 56,
+				justifyContent: 'center',
 			}}
 		>
 			<Animated.Text

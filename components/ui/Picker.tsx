@@ -158,10 +158,7 @@ export function Picker<T extends string | number>({
 		drawer: {
 			position: 'absolute',
 			borderRadius: 8,
-			backgroundColor:
-				mode === 'dark'
-					? colors.surfaceContainer
-					: colors.surfaceContainerLowest,
+			backgroundColor: colors.surfaceContainer,
 			shadowColor: '#000',
 			shadowOffset: { width: 0, height: 2 },
 			shadowOpacity: 0.16,
@@ -190,6 +187,12 @@ export function Picker<T extends string | number>({
 					variant="tertiary"
 					activeOpacity={0.9}
 					label={displayLabel}
+					// Input height is 56.
+					extraStyles={
+						modifier?.includes('tall') || modifier?.includes('small')
+							? undefined
+							: { height: 56 }
+					}
 					loading={isLoading}
 					disabled={isLoading || disabled}
 					allowDisabledPress={!!onDisabledPress && disabled && !isLoading}

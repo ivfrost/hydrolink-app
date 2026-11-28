@@ -1,14 +1,16 @@
-import { Alert, Text, TouchableOpacity, View } from 'react-native'
+import { useState } from 'react'
+import { Alert, Linking, Text, TouchableOpacity, View } from 'react-native'
 
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import * as Burnt from 'burnt'
 import { router, Stack } from 'expo-router'
 
+import AreaInfoModal from '@/components/areas/AreaInfoModal'
 import Badge from '@/components/ui/Badge'
 import DropdownMenu from '@/components/ui/DropdownMenu'
 import { tanstackKeys } from '@/constants'
 import { useMqtt } from '@/context/MqttContext'
+import { useNetwork } from '@/context/NetworkContext'
 import { AreaMenuOptionValue, getAreaMenuOptions } from '@/data/area'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
@@ -18,10 +20,13 @@ import { sendDeviceCommand } from '@/services/deviceCommands'
 import { useAreaStore } from '@/stores/areaStore'
 import { useHeaderStore } from '@/stores/headerStore'
 import { AppError } from '@/types/api'
+import { showToast } from '@/utils/toast'
 
 export default function AreaLayout() {
 	const { colors, mode, semantic } = useMaterialTheme()
 	const { reconnect: reconnectMqtt } = useMqtt()
+	const { ipAddress } = useNetwork()
+	const [infoVisible, setInfoVisible] = useState(false)
 	const queryClient = useQueryClient()
 	const isOnline = useAreaStore((state) => state.isOnline)
 	const removeArea = useAreaStore((state) => state.removeArea)
@@ -42,7 +47,7 @@ export default function AreaLayout() {
 				queryClient.invalidateQueries({ queryKey: tanstackKeys.AREAS })
 				reconnectMqtt()
 			}
-			Burnt.toast({
+			showToast({
 				title:
 					error.code === 'UNKNOWN_ERROR'
 						? 'An unknown error occurred while unlinking the area.'
@@ -57,12 +62,15 @@ export default function AreaLayout() {
 			removeArea(areaKey)
 			queryClient.invalidateQueries({ queryKey: tanstackKeys.AREAS })
 			reconnectMqtt()
-			Burnt.toast({ title: 'Area unlinked successfully.', preset: 'done' })
+			showToast({ title: 'Area unlinked successfully.', preset: 'done' })
 		},
 	})
 
 	const handleTappedOption = (option: AreaMenuOptionValue, areaKey: string) => {
 		switch (option) {
+			case 'info':
+				setInfoVisible(true)
+				break
 			case 'edit':
 				if (!areaKey) return
 				router.push(`/areas/edit/${areaKey}`)
@@ -120,145 +128,168 @@ export default function AreaLayout() {
 			case 'logs':
 				router.push(`/areas/${areaKey}/logs`)
 				break
-			case 'connectivity':
-				router.push(`/areas/${areaKey}/connectivity`)
+			case 'connectivity': {
+				// On the device access point the phone gets 192.168.4.x. On the
+				// home network the device answers at hydrolink.local.
+				const onDeviceAp = ipAddress?.startsWith('192.168.4.') ?? false
+				void Linking.openURL(
+					onDeviceAp ? 'http://192.168.4.1' : 'http://hydrolink.local',
+				)
 				break
+			}
 			default:
 				break
 		}
 	}
 
 	return (
-		<Stack
-			screenOptions={{
-				headerTintColor: colors.onBackground,
-			}}
-		>
-			<Stack.Screen
-				name="scan"
-				options={{
-					headerShown: true,
-					headerShadowVisible: false,
-					animation: 'slide_from_right',
-					headerTitle: t('areas.scanQrCode'),
-					contentStyle: {
-						backgroundColor: colors.background,
-					},
-					headerStyle: {
-						backgroundColor: colors.background,
-					},
+		<>
+			<Stack
+				screenOptions={{
+					headerTintColor: colors.onBackground,
 				}}
-			/>
-			<Stack.Screen
-				name="areas/edit/[key]"
-				options={{
-					headerShown: true,
-					headerShadowVisible: false,
-					animation: 'slide_from_bottom',
-					headerTitle: 'Edit Area',
-					contentStyle: {
-						backgroundColor: colors.background,
-					},
-					headerStyle: {
-						backgroundColor: colors.background,
-					},
-				}}
-			/>
-
-			<Stack.Screen
-				name="areas/OTA-update"
-				options={{
-					headerShown: true,
-					headerShadowVisible: false,
-					animation: 'slide_from_right',
-					headerTitle: 'OTA Update',
-					contentStyle: {
-						backgroundColor: colors.background,
-					},
-					headerStyle: {
-						backgroundColor: colors.background,
-					},
-				}}
-			/>
-
-			<Stack.Screen
-				name="areas/[key]/connectivity"
-				options={({ navigation, route }) => {
-					const { key } = route.params as { key: string }
-
-					return {
+			>
+				<Stack.Screen
+					name="scan"
+					options={{
 						headerShown: true,
 						headerShadowVisible: false,
 						animation: 'slide_from_right',
-						headerTitle: '',
-						headerLeft: () => (
-							<View className="flex-row items-center gap-2">
-								<TouchableOpacity
-									hitSlop={40}
-									onPress={() => {
-										if (router.canGoBack()) {
-											router.back()
-										} else {
-											router.dismissTo({ pathname: '/(tabs)/areas' })
-										}
-									}}
-								>
-									<MaterialCommunityIcons
-										name="arrow-left"
-										size={22}
-										color={colors.onBackground}
-									/>
-								</TouchableOpacity>
-								<Text
-									className="shrink text-title-medium font-medium text-on-background"
-									numberOfLines={1}
-								>
-									Connectivity for {key}
-								</Text>
-							</View>
-						),
+						headerTitle: t('areas.scanQrCode'),
 						contentStyle: {
 							backgroundColor: colors.background,
 						},
 						headerStyle: {
-							backgroundColor: 'transparent',
+							backgroundColor: colors.background,
 						},
-					}
-				}}
-			/>
-
-			<Stack.Screen
-				name="areas/[key]"
-				options={({ navigation, route }) => {
-					const { key } = route.params as { key: string }
-					const area = areas?.find((a) => a.key === key)
-					const hasImage = Boolean(area?.imageUrl)
-					// No image: header is always opaque. With an image it fades in
-					// as you scroll past the hero.
-					const opacity = hasImage ? areaHeaderOpacity : 1
-					const tintDark = opacity > 0.6
-					// The status bar mirrors the header tint: white icons over the
-					// hero image, dark icons once the opaque header fades in.
-					const statusBarStyle = tintDark
-						? mode === 'dark'
-							? 'light'
-							: 'dark'
-						: 'light'
-
-					return {
-						headerTitle: '',
+					}}
+				/>
+				<Stack.Screen
+					name="areas/edit/[key]"
+					options={{
 						headerShown: true,
-						headerTransparent: true,
 						headerShadowVisible: false,
-						headerTintColor: tintDark ? colors.onBackground : '#ffffff',
-						statusBarStyle,
-						headerLeft: tintDark
-							? undefined
-							: () => (
+						animation: 'slide_from_bottom',
+						headerTitle: 'Edit Area',
+						contentStyle: {
+							backgroundColor: colors.background,
+						},
+						headerStyle: {
+							backgroundColor: colors.background,
+						},
+					}}
+				/>
+
+				<Stack.Screen
+					name="areas/OTA-update"
+					options={{
+						headerShown: true,
+						headerShadowVisible: false,
+						animation: 'slide_from_right',
+						headerTitle: 'OTA Update',
+						contentStyle: {
+							backgroundColor: colors.background,
+						},
+						headerStyle: {
+							backgroundColor: colors.background,
+						},
+					}}
+				/>
+
+				<Stack.Screen
+					name="areas/[key]"
+					options={({ navigation, route }) => {
+						const { key } = route.params as { key: string }
+						const area = areas?.find((a) => a.key === key)
+						const hasImage = Boolean(area?.imageUrl)
+						// No image: header is always opaque. With an image it fades in
+						// as you scroll past the hero.
+						const opacity = hasImage ? areaHeaderOpacity : 1
+						const tintDark = opacity > 0.6
+						// The status bar mirrors the header tint: white icons over the
+						// hero image, dark icons once the opaque header fades in.
+						const statusBarStyle = tintDark
+							? mode === 'dark'
+								? 'light'
+								: 'dark'
+							: 'light'
+
+						return {
+							headerTitle: '',
+							headerShown: true,
+							headerTransparent: true,
+							headerShadowVisible: false,
+							headerTintColor: tintDark ? colors.onBackground : '#ffffff',
+							statusBarStyle,
+							headerLeft: tintDark
+								? undefined
+								: () => (
+										<TouchableOpacity
+											accessibilityRole="button"
+											accessibilityLabel="Go back"
+											hitSlop={12}
+											onPress={() => {
+												if (router.canGoBack()) {
+													router.back()
+												} else {
+													router.dismissTo({ pathname: '/(tabs)/areas' })
+												}
+											}}
+											style={{
+												width: 40,
+												height: 40,
+												borderRadius: 20,
+												alignItems: 'center',
+												justifyContent: 'center',
+												marginLeft: 8,
+												backgroundColor: 'rgba(0,0,0,0.45)',
+											}}
+										>
+											<MaterialCommunityIcons
+												name="arrow-left"
+												size={22}
+												color="#ffffff"
+											/>
+										</TouchableOpacity>
+									),
+							headerBackground: () => (
+								<View
+									style={{
+										flex: 1,
+										backgroundColor: colors.background,
+										opacity,
+									}}
+								/>
+							),
+							contentStyle: {
+								backgroundColor: colors.background,
+							},
+							presentation: 'modal',
+							headerRight: () => (
+								<DropdownMenu
+									options={getAreaMenuOptions(isOnline(key))}
+									onClick={(optionValue) =>
+										handleTappedOption(optionValue, key)
+									}
+									iconColor={tintDark ? colors.onBackground : '#ffffff'}
+									triggerBackground={tintDark ? undefined : 'rgba(0,0,0,0.45)'}
+								/>
+							),
+						}
+					}}
+				/>
+				<Stack.Screen
+					name="areas/[key]/logs"
+					options={({ route }) => ({
+						headerShown: true,
+						headerTitle: '',
+						headerLeft: () => {
+							const { key } = route.params as { key: string }
+
+							return (
+								<View className="flex-row items-center gap-2">
 									<TouchableOpacity
-										accessibilityRole="button"
-										accessibilityLabel="Go back"
-										hitSlop={12}
+										hitSlop={40}
 										onPress={() => {
 											if (router.canGoBack()) {
 												router.back()
@@ -266,99 +297,46 @@ export default function AreaLayout() {
 												router.dismissTo({ pathname: '/(tabs)/areas' })
 											}
 										}}
-										style={{
-											width: 40,
-											height: 40,
-											borderRadius: 20,
-											alignItems: 'center',
-											justifyContent: 'center',
-											marginLeft: 8,
-											backgroundColor: 'rgba(0,0,0,0.45)',
-										}}
 									>
 										<MaterialCommunityIcons
 											name="arrow-left"
 											size={22}
-											color="#ffffff"
+											color={colors.onBackground}
 										/>
 									</TouchableOpacity>
-								),
-						headerBackground: () => (
-							<View
-								style={{
-									flex: 1,
-									backgroundColor: colors.background,
-									opacity,
-								}}
-							/>
-						),
-						contentStyle: {
-							backgroundColor: colors.background,
+									<Text className="text-title-medium font-medium text-on-background">
+										Logs for {key}
+									</Text>
+								</View>
+							)
 						},
-						presentation: 'modal',
-						headerRight: () => (
-							<DropdownMenu
-								options={getAreaMenuOptions(isOnline(key))}
-								onClick={(optionValue) => handleTappedOption(optionValue, key)}
-								iconColor={tintDark ? colors.onBackground : '#ffffff'}
-								triggerBackground={tintDark ? undefined : 'rgba(0,0,0,0.45)'}
-							/>
-						),
-					}
-				}}
-			/>
-			<Stack.Screen
-				name="areas/[key]/logs"
-				options={({ route }) => ({
-					headerShown: true,
-					headerTitle: '',
-					headerLeft: () => {
-						const { key } = route.params as { key: string }
+						headerShadowVisible: false,
+						contentStyle: { backgroundColor: colors.background },
+						headerStyle: { backgroundColor: colors.background },
+						headerRight: () => {
+							const { key } = route.params as { key: string }
 
-						return (
-							<View className="flex-row items-center gap-2">
-								<TouchableOpacity
-									hitSlop={40}
-									onPress={() => {
-										if (router.canGoBack()) {
-											router.back()
-										} else {
-											router.dismissTo({ pathname: '/(tabs)/areas' })
-										}
-									}}
-								>
-									<MaterialCommunityIcons
-										name="arrow-left"
-										size={22}
-										color={colors.onBackground}
-									/>
-								</TouchableOpacity>
-								<Text className="text-title-medium font-medium text-on-background">
-									Logs for {key}
-								</Text>
-							</View>
-						)
-					},
-					headerShadowVisible: false,
-					contentStyle: { backgroundColor: colors.background },
-					headerStyle: { backgroundColor: colors.background },
-					headerRight: () => {
-						const { key } = route.params as { key: string }
-
-						return (
-							<Badge
-								text={isOnline(key) ? t('status.online') : t('status.offline')}
-								icon="circle"
-								iconSize={8}
-								color={isOnline(key) ? semantic.online : semantic.offline}
-								backgroundColor={
-									isOnline(key) ? semantic.onlineBg : semantic.offlineBg
-								}
-							/>
-						)
-					},
-				})}
+							return (
+								<Badge
+									text={
+										isOnline(key) ? t('status.online') : t('status.offline')
+									}
+									icon="circle"
+									iconSize={8}
+									color={isOnline(key) ? semantic.online : semantic.offline}
+									backgroundColor={
+										isOnline(key) ? semantic.onlineBg : semantic.offlineBg
+									}
+								/>
+							)
+						},
+					})}
+				/>
+			</Stack>
+			<AreaInfoModal
+				visible={infoVisible}
+				onClose={() => setInfoVisible(false)}
 			/>
-		</Stack>
+		</>
 	)
 }

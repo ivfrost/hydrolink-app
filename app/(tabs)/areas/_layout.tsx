@@ -1,6 +1,9 @@
+import { View } from 'react-native'
+
 import { useQuery } from '@tanstack/react-query'
 import { Stack, useRouter } from 'expo-router'
 
+import ConnectivityStatus from '@/components/ui/ConnectivityStatus'
 import DropdownMenu from '@/components/ui/DropdownMenu'
 import { AreaMenuOptionValue, getAreasScreenHeaderOptions } from '@/data/area'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
@@ -29,8 +32,10 @@ export default function AreasLayout() {
 				name="index"
 				options={{
 					title: t('tabs.areas'),
-					headerRight: isAdmin
-						? () => (
+					headerRight: () => (
+						<View className="flex-row items-center">
+							<ConnectivityStatus />
+							{isAdmin ? (
 								<DropdownMenu
 									options={getAreasScreenHeaderOptions()}
 									onClick={(option) => {
@@ -40,8 +45,9 @@ export default function AreasLayout() {
 									}}
 									iconColor={colors.onBackground}
 								/>
-							)
-						: undefined,
+							) : null}
+						</View>
+					),
 				}}
 			/>
 		</Stack>

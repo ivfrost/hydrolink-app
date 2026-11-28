@@ -11,8 +11,13 @@ export default function Subtitle({
 }) {
 	return (
 		<Text
-			className="px-1 text-body-large text-on-surface-variant"
-			style={{ textAlign }}
+			className="px-1 text-on-surface-variant"
+			style={{
+				textAlign,
+				fontFamily: 'Inter_400Regular',
+				fontSize: 15,
+				lineHeight: 22,
+			}}
 		>
 			{children ?? text}
 		</Text>

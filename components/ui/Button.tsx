@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { cloneElement, isValidElement, useState } from 'react'
 import {
 	ActivityIndicator,
 	Pressable,
@@ -21,10 +21,13 @@ const ICON_ONLY_BUTTON_SIZE = 46
 const BUTTON_SIZE = 50
 const TALL_BUTTON_SIZE = 62
 const ICON_SIZE = 22
+const ICON_SIZE_TALL = 24
 const ICON_SIZE_SM = 14
 const SMALL_BUTTON_VERTICAL_PADDING = 8
 const SMALL_BUTTON_HORIZONTAL_PADDING = 12
 const BUTTON_VERTICAL_PADDING = 12
+const BUTTON_LABEL_FONT_SIZE = 16
+const BUTTON_LABEL_LINE_HEIGHT = 24
 const BUTTON_HORIZONTAL_PADDING = 24
 const TALL_BUTTON_VERTICAL_PADDING = 16
 const TALL_BUTTON_HORIZONTAL_PADDING = 24
@@ -183,7 +186,7 @@ export default function Button({
 				height: TALL_BUTTON_SIZE,
 				paddingVertical: TALL_BUTTON_VERTICAL_PADDING,
 				paddingHorizontal: TALL_BUTTON_HORIZONTAL_PADDING,
-				iconSize: ICON_SIZE,
+				iconSize: ICON_SIZE_TALL,
 			}
 		}
 
@@ -208,7 +211,7 @@ export default function Button({
 				variant === 'tertiary' && isOutlined ? (outlineWidth ?? 1) : 0,
 			borderColor:
 				variant === 'tertiary' && isOutlined
-					? (outlineColor ?? semantic.outline)
+					? (outlineColor ?? semantic.textMuted)
 					: 'transparent',
 			...(isFab && {
 				shadowColor: '#000',
@@ -219,11 +222,10 @@ export default function Button({
 			}),
 		},
 		text: {
-			// MD3 label-large: 14/20, tracking 0.1, weight 500
-			fontSize: 14,
-			lineHeight: 20,
+			fontFamily: 'Inter_500Medium',
+			fontSize: BUTTON_LABEL_FONT_SIZE,
+			lineHeight: BUTTON_LABEL_LINE_HEIGHT,
 			letterSpacing: 0.1,
-			fontWeight: '500',
 			textAlign: 'center',
 			flexShrink: 1,
 			color: isMuted
@@ -275,6 +277,16 @@ export default function Button({
 			}
 		}
 
+		if (isValidElement(effectiveIcon)) {
+			return cloneElement(
+				effectiveIcon as React.ReactElement<{ color?: string; size?: number }>,
+				{
+					size: iconSize || sizeConfig.iconSize,
+					...(isMuted ? { color: semantic.buttonDisabledText } : {}),
+				},
+			)
+		}
+
 		return effectiveIcon as React.ReactNode
 	}
 
@@ -288,7 +300,6 @@ export default function Button({
 			hitSlop={variant === 'confirm' ? 30 : 20}
 			style={[
 				baseStyles.button,
-				extraStyles,
 				{
 					width: sizeConfig.width,
 					height: sizeConfig.height,
@@ -297,6 +308,7 @@ export default function Button({
 					transform: [{ scale: isPressed ? 0.97 : 1 }],
 					backgroundColor: bgColor,
 				},
+				extraStyles,
 			]}
 		>
 			{iconPosition === 'left' && effectiveIcon && resolveIcon()}

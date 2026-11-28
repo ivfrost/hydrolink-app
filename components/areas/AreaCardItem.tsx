@@ -86,9 +86,8 @@ function ScheduleRow({
 	schedule: StationSchedule
 	active?: boolean
 }) {
-	const { colors, semantic, mode } = useMaterialTheme()
-	const raisedBackground =
-		mode === 'dark' ? colors.surfaceContainer : colors.surfaceContainerLowest
+	const { colors, semantic } = useMaterialTheme()
+	const raisedBackground = colors.surfaceContainer
 
 	return (
 		<View
@@ -125,10 +124,9 @@ function RunningPill({
 	color: string
 	borderColor: string
 }) {
-	const { colors, mode } = useMaterialTheme()
+	const { colors } = useMaterialTheme()
 	const [opacity] = useState(() => new Animated.Value(1))
-	const raisedBackground =
-		mode === 'dark' ? colors.surfaceContainer : colors.surfaceContainerLowest
+	const raisedBackground = colors.surfaceContainer
 
 	useEffect(() => {
 		const loop = Animated.loop(

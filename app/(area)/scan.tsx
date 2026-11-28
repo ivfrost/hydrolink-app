@@ -3,7 +3,7 @@ import { View, StyleSheet } from 'react-native'
 import { CameraView, useCameraPermissions } from 'expo-camera'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 
-import QrCodeIllustration from '@/assets/images/onboarding/undraw_qr-code-scan_bewe.svg'
+import { QrCodeIllustration } from '@/components/illustrations'
 import OnboardContainer from '@/components/onboard/OnboardContainer'
 import OnboardTextWrapper from '@/components/onboard/OnboardTextWrapper'
 import Button from '@/components/ui/Button'
@@ -29,11 +29,7 @@ export default function AreaQRScan() {
 		}
 		router.dismissTo({
 			pathname:
-				origin === 'onboarding'
-					? '/onboarding/onboarding4'
-					: origin === 'schedules'
-						? '/(tabs)/(schedules)'
-						: '/(tabs)/areas',
+				origin === 'schedules' ? '/(tabs)/(schedules)' : '/(tabs)/areas',
 			params: { scanned: code },
 		})
 	}

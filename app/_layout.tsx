@@ -5,10 +5,12 @@ import { KeyboardProvider } from 'react-native-keyboard-controller'
 import Toast from 'react-native-toast-message'
 
 import { Ionicons } from '@expo/vector-icons'
+import { Inter_400Regular, Inter_500Medium } from '@expo-google-fonts/inter'
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet'
 import { PortalProvider } from '@gorhom/portal'
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
 import { fetchAuthSession } from 'aws-amplify/auth'
+import { useFonts } from 'expo-font'
 import {
 	Stack,
 	useGlobalSearchParams,
@@ -19,6 +21,7 @@ import { StatusBar } from 'expo-status-bar'
 import * as SystemUI from 'expo-system-ui'
 
 import { LinkAreaSheetProvider } from '@/components/areas/LinkAreaSheetProvider'
+import { toastConfig } from '@/components/ui/AppToast'
 import { MqttProvider } from '@/context/MqttContext'
 import { NetworkProvider } from '@/context/NetworkContext'
 import '@/global.css'
@@ -58,6 +61,8 @@ function AppContent() {
 	const segments = useSegments()
 	const { scanned } = useGlobalSearchParams<{ scanned?: string }>()
 	const [authChecked, setAuthChecked] = useState(false)
+	const [authenticated, setAuthenticated] = useState(false)
+	const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium })
 	const isTabsRoute = segments[0] === '(tabs)'
 	const isOnboardingLink =
 		segments[0] === 'onboarding' && segments[1] === 'onboarding4'
@@ -82,11 +87,16 @@ function AppContent() {
 
 			if (cancelled) return
 
+			setAuthenticated(isAuthenticated)
 			setAuthChecked(true)
 			if (isAuthenticated) return
 
 			if (isTabsRoute) {
-				router.replace('/onboarding/onboarding2')
+				router.replace(
+					scanned
+						? { pathname: '/(auth)/signin', params: { scanned } }
+						: '/onboarding/onboarding2',
+				)
 			} else if (isOnboardingLink && scanned) {
 				// The link opened the app while signed out. Keep the code for
 				// after sign-in instead of spinning on the link screen.
@@ -103,7 +113,13 @@ function AppContent() {
 		}
 	}, [isTabsRoute, isOnboardingLink, scanned, router])
 
-	if (!authChecked) {
+	// Hold the screen while a signed-out user is being sent to sign in, so the
+	// areas empty state never flashes first.
+	const waitingForAuthRedirect =
+		!authenticated &&
+		(isTabsRoute || (isOnboardingLink && scanned !== undefined))
+
+	if (!authChecked || !fontsLoaded) {
 		return (
 			<View
 				className="flex-1 items-center justify-center"
@@ -209,7 +225,7 @@ function AppContent() {
 													}}
 												/>
 											</Stack>
-											<Toast />
+											<Toast config={toastConfig} position="bottom" />
 											<StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
 										</KeyboardProvider>
 									</LinkAreaSheetProvider>
@@ -218,6 +234,26 @@ function AppContent() {
 						</NetworkProvider>
 					</BottomSheetModalProvider>
 				</PersistQueryClientProvider>
+
+				{/* Cover the tabs while a signed-out user is sent to sign in. The
+				    navigator stays mounted so the redirect can run. */}
+				{waitingForAuthRedirect ? (
+					<View
+						style={{
+							position: 'absolute',
+							top: 0,
+							left: 0,
+							right: 0,
+							bottom: 0,
+							zIndex: 50,
+							alignItems: 'center',
+							justifyContent: 'center',
+							backgroundColor: colors.background,
+						}}
+					>
+						<ActivityIndicator size="large" color={colors.onBackground} />
+					</View>
+				) : null}
 			</View>
 		</GestureHandlerRootView>
 	)

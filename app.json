@@ -54,7 +54,15 @@
           "locationAlwaysAndWhenInUsePermission": "Allow app to access high-accuracy GPS coordinates for area location precision."
         }
       ],
-      "expo-localization"
+      "expo-localization",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

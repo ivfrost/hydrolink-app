@@ -9,7 +9,6 @@ import {
 
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import * as Burnt from 'burnt'
 import { useGlobalSearchParams, usePathname, useRouter } from 'expo-router'
 
 import { tanstackKeys } from '@/constants'
@@ -20,6 +19,7 @@ import { areaLinkMutationFn } from '@/mutations/areas'
 import { AppError } from '@/types/api'
 
 import AreaBottomSheet from './AreaBottomSheet'
+import { showToast, hideToasts } from '@/utils/toast'
 
 interface LinkAreaSheetContextValue {
 	/** Expand the shared link-device sheet from wherever the user is. */
@@ -65,7 +65,7 @@ export function LinkAreaSheetProvider({
 		mutationKey: ['linkArea'],
 		mutationFn: areaLinkMutationFn,
 		onError: (error: AppError) => {
-			Burnt.toast({
+			showToast({
 				title:
 					error.code === 'UNKNOWN_ERROR'
 						? t('auth.genericError')
@@ -74,7 +74,7 @@ export function LinkAreaSheetProvider({
 			})
 		},
 		onSuccess: async () => {
-			Burnt.toast({ title: t('areas.linkedSuccess'), preset: 'done' })
+			showToast({ title: t('areas.linkedSuccess'), preset: 'done' })
 			await queryClient.invalidateQueries({ queryKey: tanstackKeys.AREAS })
 			reconnect()
 			bottomSheetRef.current?.close()
@@ -86,8 +86,8 @@ export function LinkAreaSheetProvider({
 
 	const submitCode = useCallback(() => {
 		if (linkCode.length !== 32) {
-			Burnt.dismissAllAlerts()
-			Burnt.toast({ title: t('areas.linkCodeInvalid') })
+			hideToasts()
+			showToast({ title: t('areas.linkCodeInvalid') })
 			return
 		}
 		mutate(linkCode)
@@ -103,19 +103,21 @@ export function LinkAreaSheetProvider({
 		})
 	}, [pathname, router])
 
-	// The scanner returns the code as a route param; link it wherever the user
-	// came from, then clear the param so it cannot run twice.
+	// Onboarding and sign-in read the same param from a deep link. This provider
+	// is mounted above both and must not consume or clear their code.
+	const ownsScanned = pathname === '/areas' || pathname.startsWith('/schedules')
+
 	useEffect(() => {
-		if (!scanned) return
+		if (!scanned || !ownsScanned) return
 
 		const cleanedCode = scanned.trim()
 		if (cleanedCode.length === 32) {
 			mutate(cleanedCode)
 		} else {
-			Burnt.toast({ title: t('areas.linkCodeInvalid') })
+			showToast({ title: t('areas.linkCodeInvalid') })
 		}
 		router.setParams({ scanned: undefined })
-	}, [scanned, mutate, router])
+	}, [scanned, ownsScanned, mutate, router])
 
 	return (
 		<LinkAreaSheetContext.Provider value={{ open }}>

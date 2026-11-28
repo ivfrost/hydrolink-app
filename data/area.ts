@@ -29,6 +29,7 @@ export const groupStations = (stations: Station[]) => ({
 })
 
 export enum AreaMenuOptionValue {
+	Info = 'info',
 	Edit = 'edit',
 	Unlink = 'unlink',
 	Reboot = 'reboot',
@@ -40,7 +41,10 @@ export enum AreaMenuOptionValue {
 export const getAreaMenuOptions = (
 	isOnline: boolean,
 ): AreaMenuOptionValue[] => {
-	const options: AreaMenuOptionValue[] = [AreaMenuOptionValue.Edit]
+	const options: AreaMenuOptionValue[] = [
+		AreaMenuOptionValue.Info,
+		AreaMenuOptionValue.Edit,
+	]
 
 	if (isOnline) {
 		options.push(AreaMenuOptionValue.Connectivity)

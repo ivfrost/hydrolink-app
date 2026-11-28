@@ -5,5 +5,9 @@ export default function ButtonColumnWrapper({
 }: {
 	children: React.ReactNode
 }) {
-	return <View className="items-center justify-center gap-4">{children}</View>
+	return (
+		<View className="self-stretch items-center justify-center gap-3">
+			{children}
+		</View>
+	)
 }

@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 
-import WaterLinkSvg from '@/assets/images/water-link.svg'
+import DropletsSvg from '@/assets/images/droplets.svg'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 
 /** The same water drop the setup wizard shows on its first screen. */
@@ -16,7 +16,7 @@ export default function Logo() {
 				height: 68,
 			}}
 		>
-			<WaterLinkSvg width={36} height={36} color={colors.primary} />
+			<DropletsSvg width={36} height={36} color={colors.primary} />
 		</View>
 	)
 }

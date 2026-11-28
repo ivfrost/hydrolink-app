@@ -190,8 +190,8 @@ export default function DropdownMenu({
 					accessibilityRole="button"
 					accessibilityLabel="More options"
 					onPress={openMenu}
-					android_ripple={{ color: rippleColor }}
-					className="h-12 w-12 items-center justify-center overflow-hidden rounded-full"
+					android_ripple={{ color: rippleColor, borderless: true, radius: 24 }}
+					className="h-12 w-12 items-center justify-center rounded-full"
 					style={
 						triggerBackground
 							? { backgroundColor: triggerBackground }
@@ -226,10 +226,7 @@ export default function DropdownMenu({
 									left: menuLeft,
 									top: menuTop,
 									zIndex: 1001,
-									backgroundColor:
-										mode === 'dark'
-											? colors.surfaceContainer
-											: colors.surfaceContainerLowest,
+									backgroundColor: colors.surfaceContainer,
 									borderRadius: 8,
 									paddingVertical: 8,
 									overflow: 'hidden',
@@ -275,88 +272,24 @@ export default function DropdownMenu({
 											}}
 											hitSlop={8}
 										>
-											<View
+											<Text
 												style={{
-													flexDirection: 'row',
-													alignItems: 'center',
-													flexShrink: 0,
-													gap: 8,
+													color: colors.onBackground,
+													// MD3 label-large: 14/20, tracking 0.1
+													fontSize: 14,
+													lineHeight: 20,
+													letterSpacing: 0.1,
+													fontWeight: '500',
 												}}
 											>
-												<View
-													style={{
-														alignItems: 'center',
-														justifyContent: 'flex-start',
-														flexShrink: 0,
-														width: 32,
-													}}
-												>
-													{value === AreaMenuOptionValue.Edit ? (
-														<MaterialCommunityIcons
-															name="pencil-outline"
-															size={24}
-															color={colors.onBackground}
-														/>
-													) : value === AreaMenuOptionValue.Unlink ? (
-														<MaterialCommunityIcons
-															name="link-off"
-															size={24}
-															color={colors.onBackground}
-														/>
-													) : value === AreaMenuOptionValue.Reboot ? (
-														<MaterialCommunityIcons
-															name="restart"
-															size={24}
-															color={colors.onBackground}
-														/>
-													) : value === AreaMenuOptionValue.Connectivity ? (
-														<MaterialCommunityIcons
-															name="wifi"
-															size={24}
-															color={colors.onBackground}
-														/>
-													) : value === AreaMenuOptionValue.OTAUpdate ? (
-														<MaterialCommunityIcons
-															name="file-upload-outline"
-															size={24}
-															color={colors.onBackground}
-														/>
-													) : value === AreaMenuOptionValue.Logs ? (
-														<MaterialCommunityIcons
-															name="file-document-outline"
-															size={24}
-															color={colors.onBackground}
-														/>
-													) : null}
-												</View>
-
-												<View
-													style={{
-														marginLeft: 4,
-														flexShrink: 0,
-													}}
-												>
-													<Text
-														style={{
-															color: colors.onBackground,
-															// MD3 label-large: 14/20, tracking 0.1
-															fontSize: 14,
-															lineHeight: 20,
-															letterSpacing: 0.1,
-															fontWeight: '500',
-															flexShrink: 0,
-														}}
-													>
-														{value
-															.split('-')
-															.map(
-																(word) =>
-																	word.charAt(0).toUpperCase() + word.slice(1),
-															)
-															.join(' ')}
-													</Text>
-												</View>
-											</View>
+												{value
+													.split('-')
+													.map(
+														(word) =>
+															word.charAt(0).toUpperCase() + word.slice(1),
+													)
+													.join(' ')}
+											</Text>
 										</Pressable>
 									</View>
 								))}

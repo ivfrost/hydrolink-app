@@ -85,7 +85,7 @@ export default function SignIn() {
 				await verifySyncFn()
 				if (scanned) {
 					router.replace({
-						pathname: '/onboarding/onboarding4',
+						pathname: '/(tabs)/areas',
 						params: { scanned },
 					})
 				} else {
@@ -143,15 +143,25 @@ export default function SignIn() {
 			<KeyboardAwareScrollView>
 				<View className="mb-4 w-full items-center justify-center">
 					<Logo />
-					<Text className="text-center text-headline-small font-medium text-on-background">
+					<Text
+						className="text-center text-headline-small font-medium text-on-background"
+						style={{ fontFamily: 'Inter_500Medium' }}
+					>
 						{t('auth.welcomeBack')}
 					</Text>
-					<Text className="mt-1 text-center text-body-medium text-on-surface-variant">
+					<Text
+						className="mt-1 text-center text-on-surface-variant"
+						style={{
+							fontFamily: 'Inter_400Regular',
+							fontSize: 15,
+							lineHeight: 22,
+						}}
+					>
 						{t('auth.signInToContinue')}
 					</Text>
 				</View>
 
-				<View className="w-full gap-6">
+				<View className="w-full gap-4">
 					<View>
 						<Input
 							label={t('auth.email')}

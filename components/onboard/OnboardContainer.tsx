@@ -16,7 +16,7 @@ export default function OnboardContainer({
 			colors={[semantic.gradientStart, semantic.gradientEnd]}
 			style={{ flex: 1 }}
 		>
-			<SafeAreaView className="flex-1 items-center justify-evenly px-4">
+			<SafeAreaView className="flex-1 items-center justify-evenly px-5">
 				{children}
 			</SafeAreaView>
 		</LinearGradient>
