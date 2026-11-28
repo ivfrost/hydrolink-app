@@ -22,14 +22,14 @@ export default function ImageOptionsSheet({
 
 	return (
 		<Portal>
-			<BottomSheet ref={sheetRef} snapPoints={[hasImage ? 220 : 150]}>
+			<BottomSheet ref={sheetRef} snapPoints={[hasImage ? 300 : 220]}>
 				<Button
 					label={t('common.replaceImage')}
 					icon="image-edit-outline"
 					modifier={['full', 'tall']}
 					onPress={() => {
-						close()
 						onReplace()
+						close()
 					}}
 				/>
 				{hasImage ? (
@@ -39,8 +39,8 @@ export default function ImageOptionsSheet({
 						icon="trash-can-outline"
 						modifier={['full', 'tall']}
 						onPress={() => {
-							close()
 							onRemove()
+							close()
 						}}
 					/>
 				) : null}

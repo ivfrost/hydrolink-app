@@ -12,7 +12,7 @@ import { profileQueryFn } from '@/queries/profile'
 
 export default function AreasLayout() {
 	const router = useRouter()
-	const { colors } = useMaterialTheme()
+	const { colors, mode } = useMaterialTheme()
 	const { data: profile } = useQuery({
 		queryKey: ['profile'],
 		queryFn: profileQueryFn,
@@ -22,6 +22,7 @@ export default function AreasLayout() {
 	return (
 		<Stack
 			screenOptions={{
+				statusBarStyle: mode === 'dark' ? 'light' : 'dark',
 				headerStyle: { backgroundColor: colors.background },
 				headerTintColor: colors.onBackground,
 				contentStyle: { backgroundColor: colors.background },

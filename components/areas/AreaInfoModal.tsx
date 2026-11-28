@@ -13,6 +13,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useNetwork } from '@/context/NetworkContext'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
+import { deviceStateQueryFn } from '@/queries/deviceState'
 
 interface DeviceInfo {
 	id?: string
@@ -26,6 +27,13 @@ interface DeviceInfo {
 		sku?: string
 		stations?: { role?: string; type?: string }[]
 	}
+}
+
+interface Snapshot {
+	boots?: number
+	sku?: string
+	ts?: number
+	stations?: { role?: string; type?: string }[]
 }
 
 const RESET_KEYS: Record<string, string> = {
@@ -54,9 +62,11 @@ function Row({ label, value }: { label: string; value: string }) {
 
 export default function AreaInfoModal({
 	visible,
+	areaKey,
 	onClose,
 }: {
 	visible: boolean
+	areaKey: string | null
 	onClose: () => void
 }) {
 	const { colors, semantic } = useMaterialTheme()
@@ -65,11 +75,7 @@ export default function AreaInfoModal({
 		? 'http://192.168.4.1'
 		: 'http://hydrolink.local'
 
-	const {
-		data: info,
-		isPending,
-		isError,
-	} = useQuery<DeviceInfo>({
+	const { data: info, isPending: infoPending } = useQuery<DeviceInfo>({
 		queryKey: ['device-info', base],
 		queryFn: async () => {
 			const response = await fetch(`${base}/api/device`)
@@ -78,11 +84,22 @@ export default function AreaInfoModal({
 		},
 		enabled: visible,
 		retry: false,
+		staleTime: 30_000,
 	})
 
-	const sensors = (info?.status?.stations ?? []).filter(
-		(station) => station.role === 'sensor',
-	).length
+	const { data: snapshot } = useQuery<Snapshot | null>({
+		queryKey: ['device-state', areaKey],
+		queryFn: async () =>
+			(await deviceStateQueryFn(areaKey!)) as Snapshot | null,
+		enabled: visible && !!areaKey,
+		retry: false,
+	})
+
+	const stations = info?.status?.stations ?? snapshot?.stations ?? []
+	const sensors = stations.filter((station) => station.role === 'sensor').length
+	const boots = info?.status?.boots ?? snapshot?.boots
+	const sku = info?.status?.sku ?? snapshot?.sku
+	const lastKnown = !info && Boolean(snapshot)
 
 	return (
 		<Modal
@@ -114,49 +131,57 @@ export default function AreaInfoModal({
 						</Pressable>
 					</View>
 
-					{isPending ? (
+					{infoPending && !snapshot ? (
 						<View className="items-center py-8">
 							<ActivityIndicator color={colors.primary} />
 						</View>
-					) : isError || !info ? (
+					) : !info && !snapshot ? (
 						<Text className="py-4 text-body-medium text-on-surface-variant">
 							{t('areaInfo.unreachable')}
 						</Text>
 					) : (
 						<ScrollView className="max-h-96">
-							<Row label={t('areaInfo.device')} value={info.id ?? '—'} />
-							<Row
-								label={t('areaInfo.firmware')}
-								value={info.firmware ?? '—'}
-							/>
-							<Row label={t('areaInfo.uptime')} value={info.uptime ?? '—'} />
-							<Row
-								label={t('areaInfo.boots')}
-								value={String(info.status?.boots ?? '—')}
-							/>
-							<Row
-								label={t('areaInfo.lastRestart')}
-								value={t(
-									(RESET_KEYS[info.reset ?? ''] ??
-										'areaInfo.resetUnknown') as Parameters<typeof t>[0],
-								)}
-							/>
-							<Row
-								label={t('areaInfo.cloud')}
-								value={
-									info.cloud ? t('areaInfo.connected') : t('areaInfo.offline')
-								}
-							/>
+							<Row label={t('areaInfo.device')} value={areaKey ?? '—'} />
+							{info?.firmware ? (
+								<Row label={t('areaInfo.firmware')} value={info.firmware} />
+							) : null}
+							{info?.uptime ? (
+								<Row label={t('areaInfo.uptime')} value={info.uptime} />
+							) : null}
+							{boots !== undefined ? (
+								<Row label={t('areaInfo.boots')} value={String(boots)} />
+							) : null}
+							{info?.reset ? (
+								<Row
+									label={t('areaInfo.lastRestart')}
+									value={t(
+										(RESET_KEYS[info.reset] ??
+											'areaInfo.resetUnknown') as Parameters<typeof t>[0],
+									)}
+								/>
+							) : null}
+							{info ? (
+								<Row
+									label={t('areaInfo.cloud')}
+									value={
+										info.cloud ? t('areaInfo.connected') : t('areaInfo.offline')
+									}
+								/>
+							) : null}
 							<Row
 								label={t('areaInfo.stations')}
-								value={String(info.status?.stations?.length ?? '—')}
+								value={String(stations.length)}
 							/>
 							<Row label={t('areaInfo.loraSensors')} value={String(sensors)} />
-							{info.status?.sku ? (
-								<Row label={t('areaInfo.sku')} value={info.status.sku} />
-							) : null}
+							{sku ? <Row label={t('areaInfo.sku')} value={sku} /> : null}
 						</ScrollView>
 					)}
+
+					{lastKnown ? (
+						<Text className="mt-2 text-body-small text-on-surface-variant">
+							{t('areaInfo.lastKnown')}
+						</Text>
+					) : null}
 				</Pressable>
 			</Pressable>
 		</Modal>

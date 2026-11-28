@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useMemo } from 'react'
 import { Dimensions, Text, View } from 'react-native'
 
-import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMachine } from '@xstate/react'
-import { useLocalSearchParams } from 'expo-router'
+import { useFocusEffect, useLocalSearchParams } from 'expo-router'
+import { setStatusBarStyle } from 'expo-status-bar'
 
 import AreaHeader from '@/components/areas/AreaHeader'
 import StationCardItem from '@/components/areas/StationCardItem'
 import Card from '@/components/layout/Card'
 import ScrollView from '@/components/layout/ScrollView'
 import StatusScreen from '@/components/status/StatusScreen'
+import HydroHint from '@/components/ui/HintContainer'
 import LoadingScreen from '@/components/ui/LoadingScreen'
 import SectionTitle from '@/components/ui/SectionTitle'
 import { tanstackKeys } from '@/constants'
@@ -28,12 +29,13 @@ import { Station, StationAction } from '@/types/area'
 const IS_DEV = process.env.NODE_ENV !== 'production'
 
 export default function AreaInfoScreen() {
-	const { semantic } = useMaterialTheme()
+	const { semantic, mode } = useMaterialTheme()
 	const queryClient = useQueryClient()
 	const { key } = useLocalSearchParams() as { key: string }
 	const setAreaHeaderOpacity = useHeaderStore(
 		(state) => state.setAreaHeaderOpacity,
 	)
+	const areaHeaderOpacity = useHeaderStore((state) => state.areaHeaderOpacity)
 
 	// The hero image is 16:9 full-bleed; the header fades in as you scroll past it.
 	const heroHeight = (Dimensions.get('window').width * 9) / 16
@@ -76,6 +78,17 @@ export default function AreaInfoScreen() {
 			dbAreas?.find((a) => a.key === key),
 		[liveAreas, dbAreas, key],
 	)
+	const hasImage = Boolean(dbArea?.imageUrl)
+
+	// The native header option does not reset when this screen pops, so set the
+	// status bar here and restore the theme value on blur.
+	useFocusEffect(
+		useCallback(() => {
+			setStatusBarStyle(hasImage && areaHeaderOpacity <= 0.6 ? 'light' : 'dark')
+			return () => setStatusBarStyle(mode === 'dark' ? 'light' : 'dark')
+		}, [hasImage, areaHeaderOpacity, mode]),
+	)
+
 	// Store derived area state (MQTT data)
 	const {
 		allStations,
@@ -144,25 +157,14 @@ export default function AreaInfoScreen() {
 			if (!dbArea) return null
 
 			return (
-				<>
+				<View className="gap-2">
 					<AreaHeader
 						dbArea={dbArea}
 						online={isAreaOnline}
 						updating={isUpdating}
 					/>
-					{apiOnly ? (
-						<View className="flex-row items-center gap-2 px-2">
-							<MaterialCommunityIcons
-								name="information-variant-circle-outline"
-								size={16}
-								color={semantic.textMuted}
-							/>
-							<Text className="flex-1 text-body-small text-outline">
-								{t('areas.liveDataUnavailable')}
-							</Text>
-						</View>
-					) : null}
-				</>
+					{apiOnly ? <HydroHint text={t('areas.liveDataUnavailable')} /> : null}
+				</View>
 			)
 		},
 		[dbArea, isAreaOnline, isUpdating, semantic.textMuted],
@@ -291,18 +293,9 @@ export default function AreaInfoScreen() {
 		if (!isAreaOnline) {
 			return (
 				<ScrollView>
-					{renderApiData()}
-					<View className="gap-6">
-						<View className="flex-row items-center gap-2 px-2">
-							<MaterialCommunityIcons
-								name="information-variant-circle-outline"
-								size={20}
-								color={semantic.textMuted}
-							/>
-							<Text className="flex-1 text-body-small text-outline">
-								{t('areas.offlineNotice')}
-							</Text>
-						</View>
+					<View style={{ gap: 8 }}>
+						{renderApiData()}
+						<HydroHint text={t('areas.offlineNotice')} />
 					</View>
 				</ScrollView>
 			)
@@ -334,16 +327,7 @@ export default function AreaInfoScreen() {
 							</View>
 						))}
 					</View>
-					<View className="mt-2 flex-row items-center gap-2 px-2">
-						<MaterialCommunityIcons
-							name="information-variant-circle-outline"
-							size={20}
-							color={semantic.textMuted}
-						/>
-						<Text className="flex-1 text-body-small text-outline">
-							{t('stations.roleTip')}
-						</Text>
-					</View>
+					<HydroHint text={t('stations.roleTip')} />
 				</View>
 			</ScrollView>
 		)

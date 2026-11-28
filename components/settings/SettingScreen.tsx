@@ -3,8 +3,6 @@ import { View } from 'react-native'
 import { MaterialIcons } from '@expo/vector-icons'
 import { useRouter } from 'expo-router'
 
-import { t } from '@/i18n'
-
 import Card from '../layout/Card'
 import ScrollView from '../layout/ScrollView'
 import { UserCard } from '../profile/UserCard'

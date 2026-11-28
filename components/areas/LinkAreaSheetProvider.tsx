@@ -17,9 +17,9 @@ import { useNetwork } from '@/context/NetworkContext'
 import { t } from '@/i18n'
 import { areaLinkMutationFn } from '@/mutations/areas'
 import { AppError } from '@/types/api'
+import { showToast, hideToasts } from '@/utils/toast'
 
 import AreaBottomSheet from './AreaBottomSheet'
-import { showToast, hideToasts } from '@/utils/toast'
 
 interface LinkAreaSheetContextValue {
 	/** Expand the shared link-device sheet from wherever the user is. */

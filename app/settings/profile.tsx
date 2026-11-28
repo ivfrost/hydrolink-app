@@ -110,13 +110,13 @@ export default function ProfileScreen() {
 						} as any)
 						queryClient.setQueryData(['profile'], updated)
 
-						showToast({ title: 'Profile picture saved', preset: 'done' })
+						showToast({ title: t('profile.imageSaved'), preset: 'done' })
 					}
 				} catch (err: any) {
 					console.error('Error saving profile image URL:', err)
 					// Let user know saving failed
 					showToast({
-						title: 'Failed to save profile picture',
+						title: t('profile.imageSaveFailed'),
 						message: err?.message || 'Please try again',
 						preset: 'error',
 					})
@@ -139,14 +139,12 @@ export default function ProfileScreen() {
 		},
 		onSuccess: async (updatedUser: User) => {
 			showToast({
-				title: 'Profile updated successfully',
+				title: t('profile.updated'),
 				preset: 'done',
 			})
 			// The update response already carries a signed imageUrl; never inject a
 			// stored image key here or the avatar would try to render it directly.
 			queryClient.setQueryData(['profile'], updatedUser)
-
-			router.back()
 		},
 	})
 
@@ -156,9 +154,9 @@ export default function ProfileScreen() {
 			queryClient.setQueryData(['profile'], (old: User | undefined) =>
 				old ? { ...old, imageUrl: '' } : old,
 			)
-			showToast({ title: 'Image removed', preset: 'done' })
+			showToast({ title: t('profile.imageRemoved'), preset: 'done' })
 		} catch {
-			showToast({ title: 'Failed to remove image', preset: 'error' })
+			showToast({ title: t('profile.imageRemoveFailed'), preset: 'error' })
 		}
 	}
 
@@ -194,8 +192,8 @@ export default function ProfileScreen() {
 			if (!result.canceled && result.assets.length > 0) {
 				if (result.assets.length > 1) {
 					Burnt.alert({
-						title: 'Multiple Images Selected',
-						message: 'Please select only one image for your profile picture.',
+						title: t('profile.multipleImagesTitle'),
+						message: t('profile.multipleImagesBody'),
 					})
 					return
 				}
@@ -223,16 +221,15 @@ export default function ProfileScreen() {
 				}
 			} else {
 				Burnt.alert({
-					title: 'Image Selection Cancelled',
-					message: 'No image was selected.',
+					title: t('profile.imageCancelledTitle'),
+					message: t('profile.imageCancelledBody'),
 				})
 			}
 		} catch (error) {
 			console.error('Error picking image:', error)
 			Burnt.alert({
-				title: 'Image Selection Error',
-				message:
-					'An error occurred while selecting an image. Please try again.',
+				title: t('profile.imageErrorTitle'),
+				message: t('profile.imageErrorBody'),
 			})
 		}
 	}
@@ -466,7 +463,7 @@ export default function ProfileScreen() {
 				{isUploadingImage && (
 					<View className="mt-2 items-center">
 						<Text className="text-body-medium text-on-surface-variant">
-							Uploading image...
+							{t('profile.uploadingImage')}
 						</Text>
 					</View>
 				)}
@@ -496,7 +493,7 @@ export default function ProfileScreen() {
 						<SectionTitle text={t('profile.account')} />
 						<Card padded={false} overflow="hidden">
 							<SimpleCardItem
-								label="Change email"
+								label={t('profile.changeEmail')}
 								icon="email-outline"
 								compact
 								onPress={() =>
@@ -504,7 +501,7 @@ export default function ProfileScreen() {
 								}
 							/>
 							<SimpleCardItem
-								label="Change password"
+								label={t('profile.changePassword')}
 								icon="lock-outline"
 								compact
 								onPress={() =>
@@ -512,7 +509,7 @@ export default function ProfileScreen() {
 								}
 							/>
 							<SimpleCardItem
-								label="Delete account"
+								label={t('profile.deleteAccount')}
 								modifiers={['fault']}
 								icon="account-remove-outline"
 								compact

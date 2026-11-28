@@ -4,11 +4,12 @@ import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 
 export default function SchedulesLayout() {
-	const { colors } = useMaterialTheme()
+	const { colors, mode } = useMaterialTheme()
 
 	return (
 		<Stack
 			screenOptions={{
+				statusBarStyle: mode === 'dark' ? 'light' : 'dark',
 				headerStyle: { backgroundColor: colors.background },
 				headerTintColor: colors.onBackground,
 				contentStyle: { backgroundColor: colors.background },

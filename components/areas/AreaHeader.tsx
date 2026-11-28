@@ -1,9 +1,14 @@
 import { useMemo, useState } from 'react'
-import { StyleSheet, Pressable, Text, View } from 'react-native'
+import {
+	Pressable,
+	StyleSheet,
+	Text,
+	useWindowDimensions,
+	View,
+} from 'react-native'
 
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { LinearGradient } from 'expo-linear-gradient'
-import { useHeaderHeight } from 'expo-router/build/react-navigation'
 
 import { UpdatingLabel } from '@/components/areas/AreaCardItem'
 import AuthenticatedImage from '@/components/ui/AuthenticatedImage'
@@ -25,8 +30,8 @@ export default function AreaHeader({
 	online,
 	updating = false,
 }: AreaHeaderProps) {
-	const { semantic } = useMaterialTheme()
-	const headerHeight = useHeaderHeight()
+	const { colors, semantic } = useMaterialTheme()
+	const { width: windowWidth } = useWindowDimensions()
 	const [descriptionExpanded, setDescriptionExpanded] = useState(false)
 	const [descriptionNeedsToggle, setDescriptionNeedsToggle] = useState(false)
 	const imageUri = useMemo(
@@ -50,9 +55,10 @@ export default function AreaHeader({
 				<Badge
 					text={online ? t('status.online') : t('status.offline')}
 					icon="circle"
-					iconSize={6}
-					color={statusColor}
-					backgroundColor={statusBg}
+					iconSize={8}
+					color={semantic.textSecondary}
+					iconColor={statusColor}
+					backgroundColor={colors.surfaceContainer}
 				/>
 			</View>
 
@@ -66,16 +72,18 @@ export default function AreaHeader({
 						<Badge
 							text={dbArea.key || 'Unknown Key'}
 							icon="pound"
-							iconSize={12}
-							color={semantic.textMuted}
-							backgroundColor={semantic.surfaceSunken}
+							iconSize={16}
+							color={semantic.textSecondary}
+							backgroundColor={colors.surfaceContainer}
+							borderColor={colors.outlineVariant}
 						/>
 						<Badge
 							text={dbArea.locationLabel || 'Unknown Location'}
 							icon="map-marker"
-							iconSize={12}
-							color={semantic.textMuted}
-							backgroundColor={semantic.surfaceSunken}
+							iconSize={16}
+							color={semantic.textSecondary}
+							backgroundColor={colors.surfaceContainer}
+							borderColor={colors.outlineVariant}
 						/>
 					</View>
 					{dbArea.description?.trim() && (
@@ -132,8 +140,10 @@ export default function AreaHeader({
 				<>
 					{/* Full-bleed hero image — extends behind the transparent header. */}
 					<View
-						className="-mx-4"
 						style={{
+							alignSelf: 'flex-start',
+							width: windowWidth,
+							marginLeft: -16,
 							aspectRatio: 16 / 9,
 							backgroundColor: semantic.surfaceSunken,
 						}}
@@ -161,21 +171,37 @@ export default function AreaHeader({
 						/>
 					</View>
 					{/* Name block overlaps the image with rounded top corners. */}
-					<View className="-mx-4 -mt-8 rounded-t-md3-lg bg-background px-4 pb-4 pt-6">
+					<View
+						className="-mx-4 -mt-8 rounded-t-md3-lg bg-background px-4 pb-4 pt-6"
+						style={{ width: windowWidth, marginLeft: -16 }}
+					>
 						{renderNameBlock()}
 					</View>
 				</>
 			) : (
-				/* No image: profile-header style - icon on the left, name and
-				   location/status on the right. */
-				<View
-					className="flex-row items-center gap-5"
-					style={{
-						paddingTop: headerHeight + 12,
-					}}
-				>
-					{renderNameBlock()}
-				</View>
+				/* No image: same layout as the hero, media slot shows the icon. */
+				<>
+					<View
+						style={{
+							alignSelf: 'flex-start',
+							width: windowWidth,
+							marginLeft: -16,
+							aspectRatio: 16 / 9,
+							backgroundColor: colors.surfaceContainerHigh,
+							alignItems: 'center',
+							justifyContent: 'center',
+						}}
+					>
+						<MaterialCommunityIcons
+							name="map-marker-outline"
+							size={56}
+							color={semantic.textMuted}
+						/>
+					</View>
+					<View className="-mx-4 -mt-8 rounded-t-md3-lg bg-background px-4 pb-4 pt-6">
+						{renderNameBlock()}
+					</View>
+				</>
 			)}
 		</View>
 	)

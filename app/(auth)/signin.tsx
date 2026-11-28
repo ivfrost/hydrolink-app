@@ -52,7 +52,7 @@ const signInErrors: Record<
 }
 
 export default function SignIn() {
-	const { colors, semantic } = useMaterialTheme()
+	const { semantic } = useMaterialTheme()
 	const router = useRouter()
 	const { scanned } = useLocalSearchParams<{ scanned?: string }>()
 	const [form, setForm] = useState<SignInForm>({ username: '', password: '' })

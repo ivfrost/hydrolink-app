@@ -3,11 +3,12 @@ import { Stack } from 'expo-router'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 
 export default function SettingsLayout() {
-	const { colors } = useMaterialTheme()
+	const { colors, mode } = useMaterialTheme()
 
 	return (
 		<Stack
 			screenOptions={{
+				statusBarStyle: mode === 'dark' ? 'light' : 'dark',
 				headerShown: true,
 				headerShadowVisible: false,
 				animation: 'slide_from_right',

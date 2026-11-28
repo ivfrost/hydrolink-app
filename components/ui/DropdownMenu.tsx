@@ -15,7 +15,18 @@ import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { Portal } from '@gorhom/portal'
 
 import { AreaMenuOptionValue } from '@/data/area'
+import { t } from '@/i18n'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
+
+const MENU_LABELS: Record<AreaMenuOptionValue, string> = {
+	[AreaMenuOptionValue.Info]: 'areas.menuInfo',
+	[AreaMenuOptionValue.Edit]: 'areas.menuEdit',
+	[AreaMenuOptionValue.Unlink]: 'areas.menuUnlink',
+	[AreaMenuOptionValue.Reboot]: 'areas.menuReboot',
+	[AreaMenuOptionValue.Connectivity]: 'areas.menuConnectivity',
+	[AreaMenuOptionValue.OTAUpdate]: 'areas.menuOta',
+	[AreaMenuOptionValue.Logs]: 'areas.menuLogs',
+}
 
 export default function DropdownMenu({
 	options,
@@ -43,11 +54,11 @@ export default function DropdownMenu({
 	const [menuWidth, setMenuWidth] = useState<number | null>(null)
 
 	const wrapperRef = useRef<View | null>(null)
-	const { colors, mode, rippleColor } = useMaterialTheme()
+	const { colors, rippleColor } = useMaterialTheme()
 	const windowWidth = Dimensions.get('window').width
 	const windowHeight = Dimensions.get('window').height
 
-	const [opacity, setOpacity] = useState(new Animated.Value(0))
+	const [opacity] = useState(new Animated.Value(0))
 
 	const lastLayout = useRef<{
 		x: number
@@ -282,13 +293,7 @@ export default function DropdownMenu({
 													fontWeight: '500',
 												}}
 											>
-												{value
-													.split('-')
-													.map(
-														(word) =>
-															word.charAt(0).toUpperCase() + word.slice(1),
-													)
-													.join(' ')}
+												{t(MENU_LABELS[value] as Parameters<typeof t>[0])}
 											</Text>
 										</Pressable>
 									</View>

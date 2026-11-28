@@ -7,13 +7,13 @@ import { isRelayStation, STATION_TYPE_LABEL } from '@/data/area'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 import { ManualOverride, Station, StationType } from '@/types/area'
+import { showToast } from '@/utils/toast'
 
 import Badge from '../ui/Badge'
 import Button from '../ui/Button'
 import CardItem from '../ui/CardItem'
 import DurationControl from '../ui/DurationControl'
 import Input from '../ui/Input'
-import { showToast } from '@/utils/toast'
 
 export const STATION_TYPE_ICON: Record<
 	StationType,

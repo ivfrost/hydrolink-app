@@ -22,6 +22,7 @@ import StatusScreen from '@/components/status/StatusScreen'
 import AuthenticatedImage from '@/components/ui/AuthenticatedImage'
 import Button from '@/components/ui/Button'
 import { CircleMedia } from '@/components/ui/CircleMedia'
+import HydroHint from '@/components/ui/HintContainer'
 import ImageOptionsSheet from '@/components/ui/ImageOptionsSheet'
 import LoadingScreen from '@/components/ui/LoadingScreen'
 import SectionTitle from '@/components/ui/SectionTitle'
@@ -53,6 +54,7 @@ export default function EditAreaScreen() {
 		type: '',
 	})
 	const [savingInfo, setSavingInfo] = useState(false)
+	const [imageRemoved, setImageRemoved] = useState(false)
 	const imageSheetRef = useRef<BottomSheetMethods>(null)
 	const [reorderEnabled, setReorderEnabled] = useState(false)
 
@@ -324,6 +326,7 @@ export default function EditAreaScreen() {
 					asset.fileName || imageUri.split('/').pop() || 'area_image.jpg'
 				const mimeType = asset.mimeType || 'image/jpeg'
 
+				setImageRemoved(false)
 				setLocalAreaImage({
 					uri: imageUri,
 					name: filename,
@@ -383,21 +386,39 @@ export default function EditAreaScreen() {
 	// Handle remove area image press. Clears local draft state and persists the removal.
 	const handleRemoveImage = async () => {
 		setLocalAreaImage({ uri: '', name: '', type: '' })
-		await areaUpdateMutationFn({
-			key: dbArea?.key || '',
-			imageUrl: '',
-		} as Partial<AreaUpdatePayload>)
-		queryClient.invalidateQueries({ queryKey: tanstackKeys.AREAS })
+		setImageRemoved(true)
 		setAreaFormState((prev) => ({ ...prev, imageUrl: '' }))
+		queryClient.setQueryData(tanstackKeys.AREAS, (old: any) =>
+			Array.isArray(old)
+				? old.map((area) =>
+						area.key === dbArea?.key ? { ...area, imageUrl: '' } : area,
+					)
+				: old,
+		)
+		try {
+			await areaUpdateMutationFn({
+				key: dbArea?.key || '',
+				imageUrl: '',
+			} as Partial<AreaUpdatePayload>)
+			queryClient.invalidateQueries({ queryKey: tanstackKeys.AREAS })
+			showToast({ title: 'Image removed', preset: 'done' })
+		} catch (err: any) {
+			showToast({
+				title: err?.message || 'Failed to remove image',
+				preset: 'error',
+			})
+		}
 	}
+
+	const displayUri = resolveImageUrl(
+		localAreaImage.uri ||
+			(imageRemoved ? '' : areaFormState.imageUrl || dbArea?.imageUrl),
+	)
 
 	// API specific editable data
 	const renderApiEditableData = useCallback(
 		(apiOnly = false) => {
 			if (!dbArea) return null
-
-			// Helper to determine active display URI
-			const displayUri = resolveImageUrl(localAreaImage.uri || dbArea.imageUrl)
 
 			return (
 				<View style={{ flex: 1, paddingTop: 16 }}>
@@ -429,7 +450,7 @@ export default function EditAreaScreen() {
 									}}
 								>
 									<MaterialCommunityIcons
-										name="image-plus"
+										name="map-marker-outline"
 										size={28}
 										color={semantic.textMuted}
 									/>
@@ -490,15 +511,8 @@ export default function EditAreaScreen() {
 						extraStyles={{ marginTop: 16 }}
 					/>
 					{apiOnly ? (
-						<View className="my-2 flex-row items-center gap-2">
-							<MaterialCommunityIcons
-								name="information-variant-circle-outline"
-								size={16}
-								color={semantic.textMuted}
-							/>
-							<Text className="flex-1 text-body-small text-outline">
-								{t('areas.liveEditDataUnavailable')}
-							</Text>
+						<View className="mt-6">
+							<HydroHint text={t('areas.liveEditDataUnavailable')} />
 						</View>
 					) : null}
 				</View>
@@ -514,6 +528,8 @@ export default function EditAreaScreen() {
 			handleSaveInfo,
 			isUploadingImage,
 			localAreaImage.uri,
+			imageRemoved,
+			displayUri,
 			colors,
 			semantic,
 		],
@@ -707,18 +723,14 @@ export default function EditAreaScreen() {
 								className="gap-6"
 								style={{ paddingBottom: insets.bottom + 32 }}
 							>
-								<View className="flex-row items-center gap-3 px-2">
-									<MaterialCommunityIcons
-										name="information-variant-circle-outline"
-										size={16}
-										color={semantic.textMuted}
+								<View className="mt-6">
+									<HydroHint
+										text={`${
+											reorderEnabled
+												? 'Hold and drag stations up or down to change their display order.'
+												: 'Station names can be edited here. Station roles and pin directions are fixed by the device model and cannot be changed.'
+										} There can only ever be one solenoid active at a time.`}
 									/>
-									<Text className="flex-1 text-body-medium text-outline">
-										{reorderEnabled
-											? 'Hold and drag stations up or down to change their display order.'
-											: 'Station names can be edited here. Station roles and pin directions are fixed by the device model and cannot be changed.'}{' '}
-										There can only ever be one solenoid active at a time.
-									</Text>
 								</View>
 							</View>
 						}

@@ -30,7 +30,7 @@ export const HYDROLINK_COLORS = {
 		outline: '#e7ecf2',
 		accent: '#4a6a8a',
 		accentTint: '#eef2f7',
-		iconTint: '#e1ecf6',
+		iconTint: '#eef2f7',
 		gradientStart: '#f4f6f9',
 		gradientEnd: '#eef1fb',
 		buttonPrimary: '#1b2a3b',

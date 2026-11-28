@@ -2,40 +2,47 @@ import { Text, View } from 'react-native'
 
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
+
 export interface BadgeProps {
 	icon?: keyof typeof MaterialCommunityIcons.glyphMap
 	iconSize?: number
 	text: string
 	color: string
+	iconColor?: string
 	borderColor?: string
 	backgroundColor: string
 }
 
 export default function Badge({
 	icon,
-	iconSize = 11,
+	iconSize = 16,
 	text,
 	color,
+	iconColor,
 	borderColor,
 	backgroundColor,
 }: BadgeProps) {
+	const { colors } = useMaterialTheme()
+	const border = borderColor ?? colors.outlineVariant
+
 	return (
 		<View
-			className="flex-row items-center justify-center gap-1 rounded-md3-full px-2 py-1"
+			className="h-8 flex-row items-center justify-center gap-2 rounded-md3-full border px-4"
 			style={{
 				backgroundColor,
-				borderWidth: borderColor ? 1 : 0,
-				borderColor: borderColor ?? 'transparent',
+				borderColor: border,
 			}}
 		>
 			{icon && (
-				<MaterialCommunityIcons name={icon} size={iconSize} color={color} />
+				<MaterialCommunityIcons
+					name={icon}
+					size={iconSize}
+					color={iconColor ?? color}
+				/>
 			)}
 			<View>
-				<Text
-					className="text-label-medium font-medium"
-					style={{ color, paddingEnd: icon ? 4 : 0 }}
-				>
+				<Text className="text-label-medium font-medium" style={{ color }}>
 					{text}
 				</Text>
 			</View>

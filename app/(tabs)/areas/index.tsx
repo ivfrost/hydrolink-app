@@ -23,7 +23,7 @@ export default function AreaTabScreen() {
 	const router = useRouter()
 	const { open: openLinkArea } = useLinkAreaSheet()
 	const { isRefreshing, refresh } = usePullToRefresh()
-	const { reconnect: reconnectMqtt, requestStatusSnapshot } = useMqtt()
+	const { reconnect: reconnectMqtt } = useMqtt()
 	const { rescan: rescanLocal } = useLocalDiscovery()
 
 	useFocusEffect(

@@ -1,5 +1,4 @@
 import { Text, View } from 'react-native'
-
 import type { ToastConfig } from 'react-native-toast-message'
 
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'

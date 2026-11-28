@@ -59,7 +59,7 @@ export function Picker<T extends string | number>({
 	onDisabledPress,
 	modifier = ['outlined', 'small'],
 }: PickerProps<T>) {
-	const { colors, mode } = useMaterialTheme()
+	const { colors } = useMaterialTheme()
 	const anchorRef = useRef(null)
 	const [isOpen, setIsOpen] = useState<boolean>(false)
 	const [menuOpacity] = useState(() => new Animated.Value(0))

@@ -4,6 +4,13 @@ const es = {
 		current: 'Actual',
 		next: 'Siguiente',
 		foundOnNetwork: 'Detectado en tu red • Toca para vincular',
+		menuInfo: 'Información',
+		menuEdit: 'Editar',
+		menuUnlink: 'Desvincular',
+		menuReboot: 'Reiniciar',
+		menuConnectivity: 'Conectividad',
+		menuOta: 'Actualización OTA',
+		menuLogs: 'Registros',
 		local: 'Local',
 		offline: 'Sin conexión',
 		unknownLocation: 'Ubicación desconocida',
@@ -251,6 +258,20 @@ const es = {
 		profileDataUnavailable: 'Datos del perfil no disponibles',
 		profileDataUnavailableHint:
 			'No se pudieron cargar algunos datos del perfil.',
+		imageSaved: 'Foto de perfil guardada',
+		imageSaveFailed: 'No se pudo guardar la foto de perfil',
+		updated: 'Perfil actualizado correctamente',
+		imageRemoved: 'Imagen eliminada',
+		imageRemoveFailed: 'No se pudo eliminar la imagen',
+		uploadingImage: 'Subiendo imagen...',
+		multipleImagesTitle: 'Varias imágenes seleccionadas',
+		multipleImagesBody: 'Selecciona solo una imagen para tu foto de perfil.',
+		imageCancelledTitle: 'Selección de imagen cancelada',
+		imageCancelledBody: 'No se seleccionó ninguna imagen.',
+		imageErrorTitle: 'Error al seleccionar la imagen',
+		imageErrorBody:
+			'Ocurrió un error al seleccionar una imagen. Inténtalo de nuevo.',
+		loadFailed: 'No se pudo cargar el perfil. Inténtalo de nuevo.',
 	},
 	status: {
 		idle: 'Inactiva',
@@ -325,6 +346,8 @@ const es = {
 		sku: 'SKU',
 		unreachable:
 			'No se pudo contactar con el dispositivo. Conéctate a la misma red o al punto de acceso del dispositivo.',
+		lastKnown:
+			'No se pudo contactar con el dispositivo. Se muestran los últimos datos conocidos.',
 		resetPowerOn: 'Encendido',
 		resetSoftware: 'Reinicio software',
 		resetCrash: 'Fallo',

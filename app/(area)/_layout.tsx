@@ -23,10 +23,10 @@ import { AppError } from '@/types/api'
 import { showToast } from '@/utils/toast'
 
 export default function AreaLayout() {
-	const { colors, mode, semantic } = useMaterialTheme()
+	const { colors, semantic } = useMaterialTheme()
 	const { reconnect: reconnectMqtt } = useMqtt()
 	const { ipAddress } = useNetwork()
-	const [infoVisible, setInfoVisible] = useState(false)
+	const [infoKey, setInfoKey] = useState<string | null>(null)
 	const queryClient = useQueryClient()
 	const isOnline = useAreaStore((state) => state.isOnline)
 	const removeArea = useAreaStore((state) => state.removeArea)
@@ -69,7 +69,7 @@ export default function AreaLayout() {
 	const handleTappedOption = (option: AreaMenuOptionValue, areaKey: string) => {
 		switch (option) {
 			case 'info':
-				setInfoVisible(true)
+				setInfoKey(areaKey)
 				break
 			case 'edit':
 				if (!areaKey) return
@@ -204,23 +204,14 @@ export default function AreaLayout() {
 						const hasImage = Boolean(area?.imageUrl)
 						// No image: header is always opaque. With an image it fades in
 						// as you scroll past the hero.
-						const opacity = hasImage ? areaHeaderOpacity : 1
-						const tintDark = opacity > 0.6
-						// The status bar mirrors the header tint: white icons over the
-						// hero image, dark icons once the opaque header fades in.
-						const statusBarStyle = tintDark
-							? mode === 'dark'
-								? 'light'
-								: 'dark'
-							: 'light'
-
+						const opacity = hasImage ? areaHeaderOpacity : 0
+						const tintDark = hasImage ? opacity > 0.6 : false
 						return {
 							headerTitle: '',
 							headerShown: true,
 							headerTransparent: true,
 							headerShadowVisible: false,
 							headerTintColor: tintDark ? colors.onBackground : '#ffffff',
-							statusBarStyle,
 							headerLeft: tintDark
 								? undefined
 								: () => (
@@ -242,13 +233,17 @@ export default function AreaLayout() {
 												alignItems: 'center',
 												justifyContent: 'center',
 												marginLeft: 8,
-												backgroundColor: 'rgba(0,0,0,0.45)',
+												backgroundColor: 'rgba(0,0,0,0.03)',
 											}}
 										>
 											<MaterialCommunityIcons
 												name="arrow-left"
 												size={22}
-												color="#ffffff"
+												color={
+													hasImage && !tintDark
+														? '#ffffff'
+														: colors.onBackground
+												}
 											/>
 										</TouchableOpacity>
 									),
@@ -271,8 +266,10 @@ export default function AreaLayout() {
 									onClick={(optionValue) =>
 										handleTappedOption(optionValue, key)
 									}
-									iconColor={tintDark ? colors.onBackground : '#ffffff'}
-									triggerBackground={tintDark ? undefined : 'rgba(0,0,0,0.45)'}
+									iconColor={
+										hasImage && !tintDark ? '#ffffff' : colors.onBackground
+									}
+									triggerBackground="rgba(0,0,0,0.03)"
 								/>
 							),
 						}
@@ -334,8 +331,9 @@ export default function AreaLayout() {
 				/>
 			</Stack>
 			<AreaInfoModal
-				visible={infoVisible}
-				onClose={() => setInfoVisible(false)}
+				visible={infoKey !== null}
+				areaKey={infoKey}
+				onClose={() => setInfoKey(null)}
 			/>
 		</>
 	)

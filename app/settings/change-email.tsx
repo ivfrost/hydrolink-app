@@ -175,7 +175,7 @@ export default function ChangeEmailScreen() {
 	useEffect(() => {
 		if (profileLoadError) {
 			showToast({
-				title: 'Failed to load profile. Please try again.',
+				title: t('profile.loadFailed'),
 				preset: 'error',
 			})
 			router.back()
