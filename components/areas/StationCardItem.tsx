@@ -28,7 +28,7 @@ export interface StationCardItemProps {
 		newValue: string,
 	) => void
 	isEditable?: boolean
-	isMqttEditable?: boolean
+	isEditing?: boolean
 }
 
 export default function StationCardItem({
@@ -39,7 +39,7 @@ export default function StationCardItem({
 	onDrag,
 	onActionPress,
 	onDataChange,
-	isMqttEditable = false,
+	isEditing = false,
 }: StationCardItemProps) {
 	const { semantic } = useMaterialTheme()
 	const [minutes, setMinutes] = useState(15)
@@ -94,12 +94,12 @@ export default function StationCardItem({
 				)}
 				<CardItem
 					title={
-						isMqttEditable ? stationLabel : station.name?.trim() || stationLabel
+						isEditing ? stationLabel : station.name?.trim() || stationLabel
 					}
 					titleFontWeight="600"
 					verticalPadding={16}
 					subtitle={
-						isMqttEditable
+						isEditing
 							? undefined
 							: station.status.state === 'Running'
 								? t('status.running')
@@ -118,7 +118,7 @@ export default function StationCardItem({
 							: semantic.offlineBg
 					}
 					rightElement={
-						isMqttEditable ? null : isReadOnly ? (
+						isEditing ? null : isReadOnly ? (
 							// Sensors are read-only; a live reading will be
 							// shown here in the future.
 							<Text className="text-body-medium text-outline">—</Text>
@@ -147,7 +147,7 @@ export default function StationCardItem({
 						)
 					}
 					bottomElement={
-						isMqttEditable ? (
+						isEditing ? (
 							<Input
 								label={t('stations.name')}
 								value={station.name ?? ''}

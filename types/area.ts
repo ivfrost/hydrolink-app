@@ -102,13 +102,16 @@ export interface AreaMqttData {
 	seq?: number
 }
 
-export const stationUpdateSchema = stationSchema.omit({
-	id: true,
-	status: true,
-	schedules: true,
-	type: true,
-	role: true,
+/** Station labels stored by the API, keyed by station index. */
+export const stationMetaSchema = z.object({
+	id: z.number(),
+	stationIdx: z.number(),
+	name: z.string().nullable().optional(),
+	description: z.string().nullable().optional(),
+	imageUrl: z.string().max(2048).nullable().optional(),
 })
+
+export type StationMeta = z.infer<typeof stationMetaSchema>
 
 // Combined area data structure for editing
 export const areaUpdatePayloadSchema = z.object({
@@ -120,8 +123,6 @@ export const areaUpdatePayloadSchema = z.object({
 	description: z.string().optional(),
 	// The upload response returns an object key, so this is not necessarily a URL.
 	imageUrl: z.string().max(2048).optional(),
-	// MQTT side fields (stations are keyed by station ID)
-	stations: z.record(z.number(), stationUpdateSchema),
 })
 
 export type AreaUpdatePayload = z.infer<typeof areaUpdatePayloadSchema>

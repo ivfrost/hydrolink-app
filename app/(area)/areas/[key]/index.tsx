@@ -15,7 +15,7 @@ import LoadingScreen from '@/components/ui/LoadingScreen'
 import SectionTitle from '@/components/ui/SectionTitle'
 import { tanstackKeys } from '@/constants'
 import { useMqtt } from '@/context/MqttContext'
-import { useAreaMqttData } from '@/hooks/useAreaMqttData'
+import { useAreaStations } from '@/hooks/useAreaStations'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import useStationAction from '@/hooks/useStationAction'
 import useStationActionTimeout from '@/hooks/useStationActionTimeout'
@@ -24,7 +24,6 @@ import { currentScreenMachine } from '@/machines/currentScreenMachine'
 import { areasQueryFn } from '@/queries/areas'
 import { useHeaderStore } from '@/stores/headerStore'
 import { Station, StationAction } from '@/types/area'
-
 
 export default function AreaInfoScreen() {
 	const { semantic, mode } = useMaterialTheme()
@@ -77,9 +76,8 @@ export default function AreaInfoScreen() {
 		},
 	)
 
-	// State machine derived area state (API data)
-	const { areas: dbAreas, pendingStationNameChange } =
-		currentScreenState.context
+	// State machine derived area state
+	const { areas: dbAreas } = currentScreenState.context
 	// Subscribe to the shared areas cache so this screen reflects server-side
 	// changes (e.g. renames saved on the edit screen) while it stays mounted.
 	// The machine context is a snapshot and doesn't update on its own.
@@ -110,12 +108,8 @@ export default function AreaInfoScreen() {
 		}, [hasImage, areaHeaderOpacity, mode]),
 	)
 
-	// Store derived area state (MQTT data)
-	const {
-		allStations,
-		isAreaOnline,
-		isUpdating,
-	} = useAreaMqttData(key)
+	// Live relay state merged with the API station labels
+	const { allStations, isAreaOnline, isUpdating } = useAreaStations(key)
 
 	const {
 		isActionButtonDisabled,
@@ -191,17 +185,10 @@ export default function AreaInfoScreen() {
 			if (!dbArea) return null
 			const isStationLoading = isStationActionPending(station.id)
 
-
-			// Merge optimistic/pending changes so the UI reflects a save
-			// immediately, instead of waiting for the device to echo it back.
-			const pendingName = pendingStationNameChange[station.id]
-			const mergedStation =
-				pendingName !== undefined ? { ...station, name: pendingName } : station
-
 			return (
 				<Card key={station.id} padded={false} overflow="hidden">
 					<StationCardItem
-						station={mergedStation}
+						station={station}
 						isActionDisabled={isActionButtonDisabled(station.id)}
 						isLoading={isStationLoading}
 						onActionPress={(action, durationMs) =>
@@ -212,13 +199,7 @@ export default function AreaInfoScreen() {
 				</Card>
 			)
 		},
-		[
-			dbArea,
-			pendingStationNameChange,
-			isStationActionPending,
-			isActionButtonDisabled,
-			toggleAction,
-		],
+		[dbArea, isStationActionPending, isActionButtonDisabled, toggleAction],
 	)
 
 	// Loading
@@ -237,11 +218,18 @@ export default function AreaInfoScreen() {
 		}
 
 		// Fallback for any other error
+		const areaMissing = error?.code === 'DEVICE_NOT_FOUND'
 		return (
 			<StatusScreen
 				variant="network-error"
-				title={t('areas.somethingWentWrong')}
-				subtitle={error?.message ?? t('ui.tryAgain')}
+				title={
+					areaMissing ? t('areas.areaNotFound') : t('areas.somethingWentWrong')
+				}
+				subtitle={
+					areaMissing
+						? t('areas.areaNotFoundBody')
+						: (error?.message ?? t('ui.tryAgain'))
+				}
 				hint={t('ui.onlyLocal')}
 				onRefresh={() => send({ type: 'RETRY' })}
 				isRefreshing={isRefreshing}

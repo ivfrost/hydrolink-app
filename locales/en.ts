@@ -16,8 +16,7 @@ const en = {
 		unknownLocation: 'Unknown Location',
 		scanQrCode: 'Scan QR Code',
 		cameraAccessNeeded: 'Camera access needed',
-		cameraScanHint:
-			'We need access to your camera to scan the QR code.',
+		cameraScanHint: 'We need access to your camera to scan the QR code.',
 		allowCameraAccess: 'Allow camera access',
 		enterLinkCode: 'Enter link code',
 		submit: 'Submit',
@@ -42,7 +41,6 @@ const en = {
 		noAreasFound: 'No areas found',
 		tryAddingOne: 'Try adding one.',
 		savingChanges: 'Saving changes…',
-		syncingChanges: 'Syncing changes to the area…',
 		sku: 'SKU',
 		version: 'Version',
 		forceInstall: 'Force install',

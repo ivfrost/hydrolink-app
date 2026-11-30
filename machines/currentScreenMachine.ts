@@ -8,12 +8,6 @@ import { areasQueryFn } from '@/queries/areas'
 import { AppError } from '@/types/api'
 import { AreaDbData, AreaUpdatePayload } from '@/types/area'
 
-const fieldToContextKey = {
-	name: 'pendingStationNameChange',
-	description: 'pendingStationDescriptionChange',
-	imageUrl: 'pendingStationImageUrlChange',
-} as const
-
 export const currentScreenMachine = setup({
 	types: {
 		input: {} as {
@@ -26,9 +20,6 @@ export const currentScreenMachine = setup({
 			areas: AreaDbData[] | undefined
 			error: AppError | null
 			pendingSave: Partial<AreaUpdatePayload> | null
-			pendingStationNameChange: Record<number, string | undefined>
-			pendingStationDescriptionChange: Record<number, string | undefined>
-			pendingStationImageUrlChange: Record<number, string | undefined>
 			pendingStationActions: Record<number, { targetState: 'Running' | 'Idle' }>
 		},
 		events: {} as
@@ -37,22 +28,6 @@ export const currentScreenMachine = setup({
 			| { type: 'DISCARD' }
 			| { type: 'RETRY' }
 			| { type: 'RETRY_MQTT' }
-			// Request to set a station field, sent from the UI to the state machine
-			// context and then to the MQTT context.
-			| {
-					type: 'SET_STATION_FIELD'
-					field: 'name' | 'description' | 'imageUrl'
-					stationId: number
-					newValue: string
-			  }
-			// Confirmation from ESP that a station field has been updated, used to
-			// clear pending changes from the state machine context.
-			| {
-					type: 'STATION_STATUS_UPDATE'
-					field: 'name' | 'description' | 'imageUrl'
-					stationId: number
-					newValue: string
-			  }
 			| {
 					type: 'INITIATE_STATION_ACTION'
 					stationId: number
@@ -114,9 +89,6 @@ export const currentScreenMachine = setup({
 		areas: undefined,
 		error: null,
 		pendingSave: null,
-		pendingStationNameChange: {},
-		pendingStationDescriptionChange: {},
-		pendingStationImageUrlChange: {},
 		pendingStationActions: {},
 	}),
 	states: {
@@ -208,29 +180,6 @@ export const currentScreenMachine = setup({
 						return {}
 					}),
 				},
-				SET_STATION_FIELD: {
-					actions: assign(({ context, event }) => {
-						const key = fieldToContextKey[event.field]
-						const currentMap = context[key]
-						if (currentMap[event.stationId] === event.newValue) return {}
-						return {
-							[key]: { ...currentMap, [event.stationId]: event.newValue },
-						}
-					}),
-				},
-				STATION_STATUS_UPDATE: {
-					actions: assign(({ context, event }) => {
-						const key = fieldToContextKey[event.field]
-						const currentMap = context[key]
-						const requestedValue = currentMap[event.stationId]
-
-						if (requestedValue && requestedValue === event.newValue) {
-							const { [event.stationId]: _, ...rest } = currentMap
-							return { [key]: rest }
-						}
-						return {}
-					}),
-				},
 			},
 		},
 		saving: {
@@ -241,7 +190,7 @@ export const currentScreenMachine = setup({
 					payload: context.pendingSave!,
 				}),
 				onDone: {
-					target: 'syncingDevice',
+					target: 'ready',
 					actions: assign({
 						areas: ({ context, event }) =>
 							context.areas?.map((a) =>
@@ -258,35 +207,6 @@ export const currentScreenMachine = setup({
 						pendingSave: () => null,
 					}),
 				},
-			},
-		},
-		syncingDevice: {
-			on: {
-				// Keep listening for updates from the ESP until all pending changes
-				// have been cleared, then go back to ready state
-				STATION_STATUS_UPDATE: {
-					actions: assign(({ context, event }) => {
-						const currentMap = context[
-							fieldToContextKey[event.field]
-						] as Record<number, string | undefined>
-						const requestedValue = currentMap[event.stationId]
-
-						if (requestedValue && requestedValue === event.newValue) {
-							const { [event.stationId]: _, ...rest } = currentMap
-							return { [fieldToContextKey[event.field]]: rest }
-						}
-						return {}
-					}),
-				},
-			},
-			// First check if there are any pending changes for station fields, if
-			// there are, wait for them to be cleared before going back to ready state
-			always: {
-				target: 'ready',
-				guard: ({ context }) =>
-					Object.keys(context.pendingStationNameChange).length === 0 &&
-					Object.keys(context.pendingStationDescriptionChange).length === 0 &&
-					Object.keys(context.pendingStationImageUrlChange).length === 0,
 			},
 		},
 		failure: {

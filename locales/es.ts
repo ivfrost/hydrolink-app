@@ -43,7 +43,6 @@ const es = {
 		noAreasFound: 'No hay áreas',
 		tryAddingOne: 'Prueba a añadir una.',
 		savingChanges: 'Guardando cambios…',
-		syncingChanges: 'Sincronizando los cambios con el área…',
 		sku: 'SKU',
 		version: 'Versión',
 		forceInstall: 'Forzar instalación',
@@ -463,8 +462,7 @@ const es = {
 		incoming: 'Próximas',
 		noRunningStations: 'Ninguna estación en marcha ahora mismo.',
 		noUpcomingStations: 'No hay estaciones programadas próximamente.',
-		emptyHeaderSubtitle:
-			'Vincula un área para ver tu riego de un vistazo.',
+		emptyHeaderSubtitle: 'Vincula un área para ver tu riego de un vistazo.',
 		emptyTitle: 'Aún no hay áreas vinculadas',
 		emptyBody: 'Vincula tu primera área para dar vida a este panel.',
 		hintLive: 'Estado de las estaciones en directo',

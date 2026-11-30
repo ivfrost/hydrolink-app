@@ -51,7 +51,7 @@ export const MqttProvider: React.FC<{ children: React.ReactNode }> = ({
 				Promise.all(
 					areas.map((area) =>
 						sendDeviceCommand(area.key, {
-							action: 'GetAllStatus',
+							action: 'GetStatus',
 							cause: 'Manual',
 						}),
 					),

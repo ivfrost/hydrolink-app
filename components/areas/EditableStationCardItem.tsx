@@ -3,9 +3,9 @@ import { View } from 'react-native'
 import StationCardItem, { StationCardItemProps } from './StationCardItem'
 
 export default function EditableStationCardItem({
-	isMqttEditable,
+	isEditing,
 	...props
-}: StationCardItemProps & { isMqttEditable: boolean }) {
+}: StationCardItemProps & { isEditing: boolean }) {
 	return (
 		<View
 			style={{
@@ -16,7 +16,7 @@ export default function EditableStationCardItem({
 			}}
 		>
 			<View style={{ flex: 1 }}>
-				<StationCardItem {...props} isMqttEditable={isMqttEditable} />
+				<StationCardItem {...props} isEditing={isEditing} />
 			</View>
 		</View>
 	)

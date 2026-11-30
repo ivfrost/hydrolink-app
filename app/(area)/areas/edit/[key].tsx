@@ -28,13 +28,13 @@ import LoadingScreen from '@/components/ui/LoadingScreen'
 import SectionTitle from '@/components/ui/SectionTitle'
 import { tanstackKeys } from '@/constants'
 import { useMqtt } from '@/context/MqttContext'
-import { useAreaMqttData } from '@/hooks/useAreaMqttData'
+import { useAreaStations } from '@/hooks/useAreaStations'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import useStationAction from '@/hooks/useStationAction'
-import useStationMqttUpdate from '@/hooks/useStationMqttUpdate'
 import { t } from '@/i18n'
 import { currentScreenMachine } from '@/machines/currentScreenMachine'
 import { areaUpdateMutationFn } from '@/mutations/areas'
+import { stationUpdateMutationFn } from '@/mutations/stations'
 import { areaFileUploadFn } from '@/mutations/storage'
 import { AppError } from '@/types/api'
 import { AreaDbData, AreaUpdatePayload, Station } from '@/types/area'
@@ -93,9 +93,11 @@ export default function EditAreaScreen() {
 			onError: (error: AppError) => {
 				showToast({
 					title:
-						error.code === 'UNKNOWN_ERROR'
-							? t('ui.imageUploadFailed')
-							: error.message,
+						error.code === 'DEVICE_NOT_FOUND'
+							? t('areas.areaNotFound')
+							: error.code === 'UNKNOWN_ERROR'
+								? t('ui.imageUploadFailed')
+								: error.message,
 					preset: 'error',
 				})
 			},
@@ -112,7 +114,7 @@ export default function EditAreaScreen() {
 		currentScreenMachine.provide({
 			actions: {
 				// Sync area state from store to local state when the machine enters
-				// the "ready" state (API data only)
+				// the "ready" state
 				syncAreaState: ({ context }) => {
 					if (!context.areas) return
 					const area = context.areas.find((a) => a.key === key)
@@ -133,7 +135,7 @@ export default function EditAreaScreen() {
 					}
 				},
 				// Reset area state to the last known values from the store when
-				// discarding changes (API data only)
+				// discarding changes
 				resetAreaState: ({ context }) => {
 					if (!context.areas) return
 					const area = context.areas.find((a) => a.key === key)
@@ -165,33 +167,16 @@ export default function EditAreaScreen() {
 		},
 	)
 
-	// State machine derived area state (API data)
-	const {
-		areas: dbAreas,
-		pendingStationNameChange,
-		pendingStationDescriptionChange,
-		pendingStationImageUrlChange,
-	} = currentScreenState.context
+	// State machine derived area state
+	const { areas: dbAreas } = currentScreenState.context
 	const dbArea = useMemo(
 		() => dbAreas?.find((a) => a.key === key),
 		[dbAreas, key],
 	)
 
-	const changeSet = useMemo(() => {
-		return new Map<string, Record<number, string | undefined>>([
-			['name', pendingStationNameChange],
-			['description', pendingStationDescriptionChange],
-			['imageUrl', pendingStationImageUrlChange],
-		])
-	}, [
-		pendingStationNameChange,
-		pendingStationDescriptionChange,
-		pendingStationImageUrlChange,
-	])
-
-	// Store derived area state (MQTT data)
-	const { allStations, isAreaOnline, sortStations } =
-		useAreaMqttData(key)
+	// Live relay state merged with the API station labels
+	const { allStations, isAreaOnline, sortStations, stationsLoaded } =
+		useAreaStations(key)
 
 	const { isStationActionPending } = useStationAction(
 		key,
@@ -199,17 +184,21 @@ export default function EditAreaScreen() {
 		currentScreenState.context.pendingStationActions,
 	)
 
-	// Store derived setter functions for station updates via MQTT (adds pending
-	// changes to the state machine context)
-	const { setNewValueForStation } = useStationMqttUpdate(key, changeSet, send)
+	const { mutateAsync: saveStationAsync } = useMutation({
+		mutationKey: [tanstackKeys.STATIONS(key)],
+		mutationFn: stationUpdateMutationFn,
+		onSuccess: () =>
+			queryClient.invalidateQueries({ queryKey: tanstackKeys.STATIONS(key) }),
+	})
 
 	// Handler for reordering stations
 	const handleStationReorder = (stationIds: number[]) => {
 		sortStations(key, stationIds)
 	}
 
-	// Fills station draft state from live MQTT data. Used both for the initial
-	// one-time load and for resetting drafts on discard.
+	// Fills station draft state from the merged list: API labels plus live
+	// state. Used both for the initial one-time load and for resetting drafts
+	// on discard.
 	const resetStationDrafts = useCallback(() => {
 		if (!dbArea) return
 		setAreaFormState((prev) => ({
@@ -242,17 +231,18 @@ export default function EditAreaScreen() {
 		}))
 	}, [dbArea])
 
-	// Seed station drafts once on load. Guarded so live MQTT updates afterward
-	// don't overwrite in-progress edits.
+	// Seed station drafts once on load. Waits for the API labels so a late
+	// fetch does not look like an in-progress rename. Guarded so live MQTT
+	// updates afterward don't overwrite in-progress edits.
 	useEffect(() => {
 		if (initializedRef.current) return
-		if (!dbArea) return
+		if (!dbArea || !stationsLoaded) return
 		initializedRef.current = true
 		queueMicrotask(() => {
 			resetStationDrafts()
 			loadAreaDrafts()
 		})
-	}, [dbArea, resetStationDrafts, loadAreaDrafts])
+	}, [dbArea, stationsLoaded, resetStationDrafts, loadAreaDrafts])
 
 	// Handler for updating station data in local state when the user edits a field
 	const handleStationDataChange = useCallback(
@@ -290,9 +280,26 @@ export default function EditAreaScreen() {
 		try {
 			for (const station of changedStations) {
 				const draft = areaFormState.stations.find((s) => s.id === station.id)
-				if (draft) await setNewValueForStation(station.id, 'name', draft.name)
+				if (!draft) continue
+				await saveStationAsync({
+					areaKey: key,
+					stationIdx: station.id,
+					name: draft.name,
+					description: draft.description,
+					imageUrl: draft.imageUrl || null,
+				})
 			}
 			showToast({ title: t('ui.stationsUpdated'), preset: 'done' })
+		} catch (err) {
+			showToast({
+				title:
+					err instanceof AppError && err.code === 'DEVICE_NOT_FOUND'
+						? t('areas.areaNotFound')
+						: err instanceof AppError
+							? err.message
+							: t('ui.saveFailed'),
+				preset: 'error',
+			})
 		} finally {
 			setSavingStations(false)
 		}
@@ -322,7 +329,10 @@ export default function EditAreaScreen() {
 			showToast({ title: t('ui.stationsUpdated'), preset: 'done' })
 		} catch (err: any) {
 			showToast({
-				title: err?.message || t('ui.saveFailed'),
+				title:
+					err instanceof AppError && err.code === 'DEVICE_NOT_FOUND'
+						? t('areas.areaNotFound')
+						: err?.message || t('ui.saveFailed'),
 				preset: 'error',
 			})
 		} finally {
@@ -408,8 +418,7 @@ export default function EditAreaScreen() {
 			console.error('Error picking image:', error)
 			Burnt.alert({
 				title: t('ui.imagePickErrorTitle'),
-				message:
-					t('ui.imagePickErrorBody'),
+				message: t('ui.imagePickErrorBody'),
 			})
 		}
 	}
@@ -435,7 +444,10 @@ export default function EditAreaScreen() {
 			showToast({ title: t('ui.imageRemoved'), preset: 'done' })
 		} catch (err: any) {
 			showToast({
-				title: err?.message || t('ui.imageRemoveFailed'),
+				title:
+					err instanceof AppError && err.code === 'DEVICE_NOT_FOUND'
+						? t('areas.areaNotFound')
+						: err?.message || t('ui.imageRemoveFailed'),
 				preset: 'error',
 			})
 		}
@@ -450,115 +462,109 @@ export default function EditAreaScreen() {
 	const renderApiEditableData = useCallback(() => {
 		if (!dbArea) return null
 
-			return (
-				<View style={{ flex: 1, paddingTop: 16 }}>
-					<View className="flex-row items-center gap-3">
-						<CircleMedia
-							size={72}
-							onPress={() =>
-								displayUri
-									? imageSheetRef.current?.expand()
-									: handleChooseImage()
-							}
-						>
-							{displayUri ? (
-								<AuthenticatedImage
-									uri={displayUri}
-									style={StyleSheet.absoluteFill}
-									contentFit="cover"
-									onError={(e) =>
-										console.log('Failed to load image from URI:', displayUri, e)
-									}
+		return (
+			<View style={{ flex: 1, paddingTop: 16 }}>
+				<View className="flex-row items-center gap-3">
+					<CircleMedia
+						size={72}
+						onPress={() =>
+							displayUri ? imageSheetRef.current?.expand() : handleChooseImage()
+						}
+					>
+						{displayUri ? (
+							<AuthenticatedImage
+								uri={displayUri}
+								style={StyleSheet.absoluteFill}
+								contentFit="cover"
+								onError={(e) =>
+									console.log('Failed to load image from URI:', displayUri, e)
+								}
+							/>
+						) : (
+							<View
+								style={{
+									width: 72,
+									height: 72,
+									alignItems: 'center',
+									justifyContent: 'center',
+								}}
+							>
+								<MaterialCommunityIcons
+									name="map-marker-outline"
+									size={28}
+									color={semantic.textMuted}
 								/>
-							) : (
-								<View
-									style={{
-										width: 72,
-										height: 72,
-										alignItems: 'center',
-										justifyContent: 'center',
-									}}
-								>
-									<MaterialCommunityIcons
-										name="map-marker-outline"
-										size={28}
-										color={semantic.textMuted}
-									/>
-								</View>
-							)}
-							{isUploadingImage && (
-								<View
-									className="items-center justify-center"
-									style={[
-										StyleSheet.absoluteFill,
-										{ backgroundColor: semantic.surfaceRaised },
-									]}
-								>
-									<ActivityIndicator color={colors.primary} />
-								</View>
-							)}
-						</CircleMedia>
-						<View style={{ flexShrink: 1 }}>
-							<Text
-								numberOfLines={1}
-								className="text-headline-small font-medium text-on-background"
+							</View>
+						)}
+						{isUploadingImage && (
+							<View
+								className="items-center justify-center"
+								style={[
+									StyleSheet.absoluteFill,
+									{ backgroundColor: semantic.surfaceRaised },
+								]}
 							>
-								{areaFormState.friendlyName || t('ui.unnamedArea')}
-							</Text>
-							<Text
-								numberOfLines={1}
-								className="mt-1 text-body-medium text-on-surface-variant"
-							>
-								{areaFormState.locationLabel || t('areas.unknownLocation')}
-							</Text>
-						</View>
+								<ActivityIndicator color={colors.primary} />
+							</View>
+						)}
+					</CircleMedia>
+					<View style={{ flexShrink: 1 }}>
+						<Text
+							numberOfLines={1}
+							className="text-headline-small font-medium text-on-background"
+						>
+							{areaFormState.friendlyName || t('ui.unnamedArea')}
+						</Text>
+						<Text
+							numberOfLines={1}
+							className="mt-1 text-body-medium text-on-surface-variant"
+						>
+							{areaFormState.locationLabel || t('areas.unknownLocation')}
+						</Text>
 					</View>
-
-					<ImageOptionsSheet
-						sheetRef={imageSheetRef}
-						hasImage={Boolean(displayUri)}
-						onReplace={handleChooseImage}
-						onRemove={handleRemoveImage}
-					/>
-
-					<View className="h-5" />
-					<SectionTitle text={t('ui.editAreaTitle')} />
-					<EditableAreaInfoCard
-						friendlyName={areaFormState.friendlyName}
-						locationLabel={areaFormState.locationLabel}
-						locationCoordinates={areaFormState.locationCoordinates}
-						description={areaFormState.description}
-						onInfoChange={(field, newValue) => {
-							setAreaFormState((prev) => ({ ...prev, [field]: newValue }))
-						}}
-					/>
-					<Button
-						label={t('common.save')}
-						modifier={['full']}
-						loading={savingInfo}
-						disabled={!infoChanged}
-						onPress={handleSaveInfo}
-						extraStyles={{ marginTop: 16 }}
-					/>
 				</View>
-			)
-		},
-		[
-			dbArea,
-			areaFormState,
-			infoChanged,
-			savingInfo,
-			handleChooseImage,
-			handleRemoveImage,
-			handleSaveInfo,
-			isUploadingImage,
-			localAreaImage.uri,
-			imageRemoved,
-			displayUri,
-			colors,
-			semantic,
-		],
-	)
+
+				<ImageOptionsSheet
+					sheetRef={imageSheetRef}
+					hasImage={Boolean(displayUri)}
+					onReplace={handleChooseImage}
+					onRemove={handleRemoveImage}
+				/>
+
+				<View className="h-5" />
+				<SectionTitle text={t('ui.editAreaTitle')} />
+				<EditableAreaInfoCard
+					friendlyName={areaFormState.friendlyName}
+					locationLabel={areaFormState.locationLabel}
+					locationCoordinates={areaFormState.locationCoordinates}
+					description={areaFormState.description}
+					onInfoChange={(field, newValue) => {
+						setAreaFormState((prev) => ({ ...prev, [field]: newValue }))
+					}}
+				/>
+				<Button
+					label={t('common.save')}
+					modifier={['full']}
+					loading={savingInfo}
+					disabled={!infoChanged}
+					onPress={handleSaveInfo}
+					extraStyles={{ marginTop: 16 }}
+				/>
+			</View>
+		)
+	}, [
+		dbArea,
+		areaFormState,
+		infoChanged,
+		savingInfo,
+		handleChooseImage,
+		handleRemoveImage,
+		handleSaveInfo,
+		isUploadingImage,
+		displayUri,
+		colors,
+		semantic,
+	])
 
 	// Station render item for DraggableFlatList
 	const renderStation = useCallback(
@@ -573,7 +579,7 @@ export default function EditAreaScreen() {
 
 			return (
 				<ScaleDecorator>
-					{/* 
+					{/*
             Baking the spacing directly into the item container. This ensures
 						the spacer scales and animates atomically with the card, removing
 						layout recalculation pops.
@@ -584,9 +590,9 @@ export default function EditAreaScreen() {
 								station={mergedStation}
 								isActive={isActive}
 								isLoading={isStationLoading}
-										onDrag={reorderEnabled ? drag : undefined}
+								onDrag={reorderEnabled ? drag : undefined}
 								onDataChange={handleStationDataChange}
-								isMqttEditable={isAreaOnline}
+								isEditing
 							/>
 						</Card>
 					</View>
@@ -626,11 +632,6 @@ export default function EditAreaScreen() {
 		return <LoadingScreen label={t('areas.savingChanges')} />
 	}
 
-	// Syncing device
-	if (currentScreenState.matches('syncingDevice')) {
-		return <LoadingScreen label={t('areas.syncingChanges')} />
-	}
-
 	// Failure
 	if (currentScreenState.matches('failure')) {
 		const error = currentScreenState.context.error
@@ -646,11 +647,18 @@ export default function EditAreaScreen() {
 		}
 
 		// Fallback for NETWORK_ERROR, DEVICE_FETCH_FAILED, UNKNOWN_ERROR, etc.
+		const areaMissing = error?.code === 'DEVICE_NOT_FOUND'
 		return (
 			<StatusScreen
 				variant="network-error"
-				title={t('areas.somethingWentWrong')}
-				subtitle={error?.message ?? t('ui.tryAgain')}
+				title={
+					areaMissing ? t('areas.areaNotFound') : t('areas.somethingWentWrong')
+				}
+				subtitle={
+					areaMissing
+						? t('areas.areaNotFoundBody')
+						: (error?.message ?? t('ui.tryAgain'))
+				}
 				hint={t('ui.onlyLocal')}
 				onRefresh={() => send({ type: 'RETRY' })}
 				isRefreshing={isRefreshing}
@@ -736,9 +744,7 @@ export default function EditAreaScreen() {
 										disabled={changedStations.length === 0}
 										onPress={handleSaveStations}
 									/>
-									{reorderEnabled && (
-										<HydroHint text={t('ui.holdDragHint')} />
-									)}
+									{reorderEnabled && <HydroHint text={t('ui.holdDragHint')} />}
 								</View>
 							</View>
 						}

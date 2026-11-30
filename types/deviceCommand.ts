@@ -5,11 +5,7 @@ export type DeviceAction =
 	| 'Stop'
 	| 'Reboot'
 	| 'GetStatus'
-	| 'GetAllStatus'
 	| 'SetSecret'
-	| 'SetName'
-	| 'SetDescription'
-	| 'SetImage'
 	| 'OtaUpdate'
 	| 'SetSchedule'
 
