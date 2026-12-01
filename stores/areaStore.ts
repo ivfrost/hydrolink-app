@@ -8,6 +8,7 @@ import {
 	Station,
 	stationArrSchema,
 } from '@/types/area'
+import type { Sensor } from '@/types/sensor'
 import { normalizeMqttPayload, parseMqttJson } from '@/utils/mqttPayload'
 
 import { useLogStore } from './logStore'
@@ -62,6 +63,7 @@ function scheduleUpdatingTimeout(areaKey: string) {
 
 interface AreaState {
 	areas: Record<string, AreaMqttData>
+	sensors: Record<string, Record<number, Sensor>>
 	clearAreas: () => void
 	removeArea: (areaKey: string) => void
 	updateStations: (areaKey: string, stations: AreaMqttData['stations']) => void
@@ -89,13 +91,16 @@ export const useAreaStore = create<AreaState>()(
 	persist(
 		(set, get) => ({
 			areas: {},
+			sensors: {},
 			stationDisplayOrder: {},
-			clearAreas: () => set({ areas: {} }),
+			clearAreas: () => set({ areas: {}, sensors: {} }),
 			removeArea: (areaKey) => {
 				set((state) => {
 					const newAreas = { ...state.areas }
+					const newSensors = { ...state.sensors }
 					delete newAreas[areaKey]
-					return { areas: newAreas }
+					delete newSensors[areaKey]
+					return { areas: newAreas, sensors: newSensors }
 				})
 			},
 			updateStations: (areaKey, stations) => {
@@ -212,6 +217,34 @@ export const useAreaStore = create<AreaState>()(
 								}
 							})
 						}
+						return
+					}
+
+					if (subTopic === 'sensors') {
+						const data = JSON.parse(trimmed)
+						const nodeId = Number(data.node)
+						if (!Number.isFinite(nodeId)) return
+						set((state) => ({
+							sensors: {
+								...state.sensors,
+								[areaKey]: {
+									...(state.sensors[areaKey] ?? {}),
+									[nodeId]: {
+										id: 0,
+										nodeId,
+										moistureMv: data.moisture_mv ?? null,
+										moisturePct: data.moisture_pct ?? null,
+										batteryMv: data.battery_mv ?? null,
+										rssi: data.rssi ?? null,
+										snr: data.snr ?? null,
+										flags: data.flags ?? null,
+										lastReadingAt: new Date(
+											(data.ts ?? Date.now() / 1000) * 1000,
+										).toISOString(),
+									},
+								},
+							},
+						}))
 						return
 					}
 

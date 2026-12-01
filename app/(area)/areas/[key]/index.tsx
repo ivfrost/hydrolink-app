@@ -7,6 +7,7 @@ import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { setStatusBarStyle } from 'expo-status-bar'
 
 import AreaHeader from '@/components/areas/AreaHeader'
+import SensorCardItem from '@/components/areas/SensorCardItem'
 import StationCardItem from '@/components/areas/StationCardItem'
 import Card from '@/components/layout/Card'
 import ScrollView from '@/components/layout/ScrollView'
@@ -15,6 +16,7 @@ import LoadingScreen from '@/components/ui/LoadingScreen'
 import SectionTitle from '@/components/ui/SectionTitle'
 import { tanstackKeys } from '@/constants'
 import { useMqtt } from '@/context/MqttContext'
+import { useAreaSensors } from '@/hooks/useAreaSensors'
 import { useAreaStations } from '@/hooks/useAreaStations'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import useStationAction from '@/hooks/useStationAction'
@@ -110,6 +112,7 @@ export default function AreaInfoScreen() {
 
 	// Live relay state merged with the API station labels
 	const { allStations, isAreaOnline, isUpdating } = useAreaStations(key)
+	const sensors = useAreaSensors(key)
 
 	const {
 		isActionButtonDisabled,
@@ -302,6 +305,23 @@ export default function AreaInfoScreen() {
 		return (
 			<ScrollView onScroll={handleScroll} scrollEventThrottle={16}>
 				{renderApiData()}
+				{sensors.length > 0 ? (
+					<View>
+						<SectionTitle
+							text={t('stations.sensorsSection')}
+							style={{ marginBottom: 16 }}
+						/>
+						<View className="gap-4">
+							{sensors.map((sensor) => (
+								<View key={`sensor-${sensor.nodeId}`}>
+									<Card padded={false} overflow="hidden">
+										<SensorCardItem sensor={sensor} />
+									</Card>
+								</View>
+							))}
+						</View>
+					</View>
+				) : null}
 				<View>
 					<SectionTitle
 						text={t('stations.sectionTitle')}

@@ -60,6 +60,7 @@ export const tanstackKeys = {
 	PROFILE: ['profile'] as const,
 	AREAS: ['areas'] as const,
 	STATIONS: (areaKey: string) => ['stations', areaKey] as const,
+	SENSORS: (areaKey: string) => ['sensors', areaKey] as const,
 	SCHEDULES: ['schedules'] as const,
 	VALID_EMAIL_USERNAME: ['validEmailUsername'] as const,
 	AREA_LINK: ['linkArea'] as const,

@@ -120,6 +120,7 @@ async function getLiveTopics(): Promise<string[]> {
 			`hydro/${area.key}/status`,
 			`hydro/${area.key}/logs`,
 			`hydro/${area.key}/announce`,
+			`hydro/${area.key}/sensors`,
 		])
 }
 

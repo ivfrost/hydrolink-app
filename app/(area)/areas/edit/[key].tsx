@@ -24,16 +24,19 @@ import Button from '@/components/ui/Button'
 import { CircleMedia } from '@/components/ui/CircleMedia'
 import HydroHint from '@/components/ui/HintContainer'
 import ImageOptionsSheet from '@/components/ui/ImageOptionsSheet'
+import Input from '@/components/ui/Input'
 import LoadingScreen from '@/components/ui/LoadingScreen'
 import SectionTitle from '@/components/ui/SectionTitle'
 import { tanstackKeys } from '@/constants'
 import { useMqtt } from '@/context/MqttContext'
+import { useAreaSensors } from '@/hooks/useAreaSensors'
 import { useAreaStations } from '@/hooks/useAreaStations'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import useStationAction from '@/hooks/useStationAction'
 import { t } from '@/i18n'
 import { currentScreenMachine } from '@/machines/currentScreenMachine'
 import { areaUpdateMutationFn } from '@/mutations/areas'
+import { sensorUpdateMutationFn } from '@/mutations/sensors'
 import { stationUpdateMutationFn } from '@/mutations/stations'
 import { areaFileUploadFn } from '@/mutations/storage'
 import { AppError } from '@/types/api'
@@ -55,6 +58,9 @@ export default function EditAreaScreen() {
 	})
 	const [savingInfo, setSavingInfo] = useState(false)
 	const [savingStations, setSavingStations] = useState(false)
+	const [savingSensors, setSavingSensors] = useState(false)
+	const [sensorDrafts, setSensorDrafts] = useState<Record<number, string>>({})
+	const sensorsSeeded = useRef(false)
 	const [imageRemoved, setImageRemoved] = useState(false)
 	const imageSheetRef = useRef<BottomSheetMethods>(null)
 	const [reorderEnabled, setReorderEnabled] = useState(false)
@@ -177,6 +183,7 @@ export default function EditAreaScreen() {
 	// Live relay state merged with the API station labels
 	const { allStations, isAreaOnline, sortStations, stationsLoaded } =
 		useAreaStations(key)
+	const sensors = useAreaSensors(key)
 
 	const { isStationActionPending } = useStationAction(
 		key,
@@ -302,6 +309,46 @@ export default function EditAreaScreen() {
 			})
 		} finally {
 			setSavingStations(false)
+		}
+	}
+
+	// Seed sensor name drafts once, when the list first arrives.
+	useEffect(() => {
+		if (sensorsSeeded.current || sensors.length === 0) return
+		sensorsSeeded.current = true
+		const drafts: Record<number, string> = {}
+		for (const sensor of sensors) {
+			drafts[sensor.nodeId] = sensor.name ?? ''
+		}
+		setSensorDrafts(drafts)
+	}, [sensors])
+
+	const changedSensors = sensors.filter(
+		(sensor) => (sensorDrafts[sensor.nodeId] ?? '') !== (sensor.name ?? ''),
+	)
+
+	const handleSaveSensors = async () => {
+		if (changedSensors.length === 0) return
+		setSavingSensors(true)
+		try {
+			for (const sensor of changedSensors) {
+				await sensorUpdateMutationFn({
+					areaKey: key,
+					nodeId: sensor.nodeId,
+					name: sensorDrafts[sensor.nodeId] || null,
+				})
+			}
+			queryClient.invalidateQueries({
+				queryKey: tanstackKeys.SENSORS(key),
+			})
+			showToast({ title: t('stations.sensorsUpdated'), preset: 'done' })
+		} catch (err) {
+			showToast({
+				title: err instanceof AppError ? err.message : t('ui.saveFailed'),
+				preset: 'error',
+			})
+		} finally {
+			setSavingSensors(false)
 		}
 	}
 
@@ -601,7 +648,6 @@ export default function EditAreaScreen() {
 		},
 		[
 			dbArea,
-			isAreaOnline,
 			isStationActionPending,
 			handleStationDataChange,
 			areaFormState.stations,
@@ -716,6 +762,42 @@ export default function EditAreaScreen() {
 						ListHeaderComponent={
 							<>
 								{renderApiEditableData()}
+								{sensors.length > 0 ? (
+									<View className="mt-6 gap-3">
+										<SectionTitle text={t('stations.sensorsSection')} />
+										{sensors.map((sensor) => (
+											<View key={`sensor-${sensor.nodeId}`} className="gap-2">
+												<Text className="text-label-medium text-outline">
+													{t('stations.sensorFallback').replace(
+														'{value}',
+														sensor.nodeId
+															.toString(16)
+															.toUpperCase()
+															.padStart(4, '0'),
+													)}
+												</Text>
+												<Input
+													label={t('stations.name')}
+													value={sensorDrafts[sensor.nodeId] ?? ''}
+													labelBackground={semantic.surfaceRaised}
+													onChangeText={(text) =>
+														setSensorDrafts((prev) => ({
+															...prev,
+															[sensor.nodeId]: text,
+														}))
+													}
+												/>
+											</View>
+										))}
+										<Button
+											label={t('common.save')}
+											modifier={['full']}
+											loading={savingSensors}
+											disabled={changedSensors.length === 0}
+											onPress={handleSaveSensors}
+										/>
+									</View>
+								) : null}
 								<View className="my-6" />
 								<View className="flex-row items-center justify-between gap-3">
 									<SectionTitle text={t('ui.editStationsTitle')} />
