@@ -3,6 +3,7 @@ import { Platform } from 'react-native'
 import { Sha256 } from '@aws-crypto/sha256-js'
 import { HttpRequest } from '@smithy/protocol-http'
 import { SignatureV4 } from '@smithy/signature-v4'
+import { fetchAuthSession } from 'aws-amplify/auth'
 import * as Application from 'expo-application'
 import * as SecureStore from 'expo-secure-store'
 import mqtt, { type MqttClient } from 'mqtt'
@@ -322,6 +323,14 @@ export const initMqtt = async (): Promise<boolean> => {
 		} catch (error) {
 			console.error('[AWS IoT] failed to initialize read channel:', error)
 			mqttClient = null
+			// A signed-out or expired session cannot be fixed by retrying. Without
+			// this guard the 2 s reconnect keeps calling /me/devices, which 401s
+			// and drives the signed-out redirect in apiFetch in a loop.
+			const session = await fetchAuthSession().catch(() => null)
+			if (!session?.tokens?.idToken) {
+				connectionStateHandler?.('DISCONNECTED')
+				return false
+			}
 			scheduleReconnect(generation)
 			return false
 		} finally {

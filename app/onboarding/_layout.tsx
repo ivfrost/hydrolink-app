@@ -1,12 +1,16 @@
 import { Stack } from 'expo-router'
 
+import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 
 export default function Layout() {
+	const { colors } = useMaterialTheme()
+
 	return (
 		<Stack
 			screenOptions={{
 				headerShown: true,
+				headerTintColor: colors.onBackground,
 				animation: 'slide_from_right',
 				headerTransparent: true,
 				headerShadowVisible: false,
