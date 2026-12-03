@@ -219,7 +219,11 @@ export default function AreaInfoScreen() {
 
 		// On MQTT error, show API data as fallback if available
 		if (error?.code === 'MQTT_ERROR') {
-			return <ScrollView>{renderApiData()}</ScrollView>
+			return (
+				<ScrollView extraStyles={{ paddingTop: 0 }}>
+					{renderApiData()}
+				</ScrollView>
+			)
 		}
 
 		// Fallback for any other error
@@ -298,7 +302,7 @@ export default function AreaInfoScreen() {
 		// Area is offline, show API data only
 		if (!isAreaOnline) {
 			return (
-				<ScrollView>
+				<ScrollView extraStyles={{ paddingTop: 0 }}>
 					<View style={{ gap: 8 }}>{renderApiData()}</View>
 				</ScrollView>
 			)
@@ -306,7 +310,11 @@ export default function AreaInfoScreen() {
 
 		// Normal area UI
 		return (
-			<ScrollView onScroll={handleScroll} scrollEventThrottle={16}>
+			<ScrollView
+				onScroll={handleScroll}
+				scrollEventThrottle={16}
+				extraStyles={{ paddingTop: 0 }}
+			>
 				{renderApiData()}
 				{sensors.length > 0 ? (
 					<View>
