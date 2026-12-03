@@ -209,6 +209,22 @@ export default function AreaLayout() {
 				/>
 
 				<Stack.Screen
+					name="areas/[key]/firmware"
+					options={{
+						headerShown: true,
+						headerShadowVisible: false,
+						animation: 'slide_from_right',
+						headerTitle: t('firmware.sectionTitle'),
+						contentStyle: {
+							backgroundColor: colors.background,
+						},
+						headerStyle: {
+							backgroundColor: colors.background,
+						},
+					}}
+				/>
+
+				<Stack.Screen
 					name="areas/[key]"
 					options={({ navigation, route }) => {
 						const { key } = route.params as { key: string }
