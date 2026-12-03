@@ -41,7 +41,9 @@ export default function AreaBottomSheet({
 		<Portal>
 			<BottomSheet
 				ref={bottomSheetRef}
-				dynamicSizing
+				// Fixed height: with dynamic sizing, a downward drag re-measured
+				// the content and collapsed the sheet to the handle.
+				snapPoints={[Math.round(340 + insets.bottom)]}
 				extraStyles={{ paddingBottom: insets.bottom + 32 }}
 			>
 				<Button
