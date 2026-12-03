@@ -448,6 +448,9 @@ const es = {
 		stations: 'Estaciones',
 		loraSensors: 'Sensores LoRa',
 		sku: 'SKU',
+		mac: 'Dirección MAC',
+		chip: 'Chip',
+		heap: 'Memoria libre',
 		unreachable:
 			'No se pudo contactar con el dispositivo. Conéctate a la misma red o al punto de acceso del dispositivo.',
 		lastKnown:

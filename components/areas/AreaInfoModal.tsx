@@ -22,6 +22,13 @@ interface DeviceInfo {
 	uptime?: string
 	reset?: string
 	cloud?: boolean
+	mac?: string
+	heap?: number
+	chip?: {
+		model?: string
+		cores?: number
+		revision?: number
+	}
 	status?: {
 		boots?: number
 		seq?: number
@@ -108,6 +115,14 @@ export default function AreaInfoModal({
 	const sensors = stations.filter((station) => station.role === 'sensor').length
 	const boots = info?.status?.boots ?? snapshot?.boots
 	const sku = info?.status?.sku ?? snapshot?.sku
+	const revision = info?.chip?.revision
+	const chip =
+		info?.chip?.model != null && revision != null
+			? `${info.chip.model.toUpperCase()} rev ${Math.floor(revision / 100)}.${
+					revision % 100
+				}, ${info.chip.cores ?? 0} cores`
+			: null
+	const heap = info?.heap != null ? `${Math.round(info.heap / 1024)} KB` : null
 	const lastKnown = !info && Boolean(snapshot)
 
 	return (
@@ -183,6 +198,11 @@ export default function AreaInfoModal({
 							/>
 							<Row label={t('areaInfo.loraSensors')} value={String(sensors)} />
 							{sku ? <Row label={t('areaInfo.sku')} value={sku} /> : null}
+							{info?.mac ? (
+								<Row label={t('areaInfo.mac')} value={info.mac} />
+							) : null}
+							{chip ? <Row label={t('areaInfo.chip')} value={chip} /> : null}
+							{heap ? <Row label={t('areaInfo.heap')} value={heap} /> : null}
 						</ScrollView>
 					)}
 

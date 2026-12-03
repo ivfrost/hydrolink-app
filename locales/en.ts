@@ -442,6 +442,9 @@ const en = {
 		stations: 'Stations',
 		loraSensors: 'LoRa sensors',
 		sku: 'SKU',
+		mac: 'MAC address',
+		chip: 'Chip',
+		heap: 'Free memory',
 		unreachable:
 			'Could not reach the device. Connect to the same network or the device access point.',
 		lastKnown: 'Device not reachable. Showing last known data.',
