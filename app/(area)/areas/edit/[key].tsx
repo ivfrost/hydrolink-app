@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
+import {
+	ActivityIndicator,
+	StyleSheet,
+	Text,
+	TouchableOpacity,
+	View,
+} from 'react-native'
 import DraggableFlatList, {
 	RenderItemParams,
 	ScaleDecorator,
@@ -15,8 +21,6 @@ import * as ImagePicker from 'expo-image-picker'
 import { useLocalSearchParams } from 'expo-router'
 
 import { EditableAreaInfoCard } from '@/components/areas/EditableAreaInfoCard'
-import EditableStationCardItem from '@/components/areas/EditableStationCardItem'
-import Card from '@/components/layout/Card'
 import ScrollView from '@/components/layout/ScrollView'
 import StatusScreen from '@/components/status/StatusScreen'
 import AuthenticatedImage from '@/components/ui/AuthenticatedImage'
@@ -32,7 +36,6 @@ import { useMqtt } from '@/context/MqttContext'
 import { useAreaSensors } from '@/hooks/useAreaSensors'
 import { useAreaStations } from '@/hooks/useAreaStations'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
-import useStationAction from '@/hooks/useStationAction'
 import { t } from '@/i18n'
 import { currentScreenMachine } from '@/machines/currentScreenMachine'
 import { areaUpdateMutationFn } from '@/mutations/areas'
@@ -184,12 +187,6 @@ export default function EditAreaScreen() {
 	const { allStations, isAreaOnline, sortStations, stationsLoaded } =
 		useAreaStations(key)
 	const sensors = useAreaSensors(key)
-
-	const { isStationActionPending } = useStationAction(
-		key,
-		send,
-		currentScreenState.context.pendingStationActions,
-	)
 
 	const { mutateAsync: saveStationAsync } = useMutation({
 		mutationKey: [tanstackKeys.STATIONS(key)],
@@ -618,40 +615,57 @@ export default function EditAreaScreen() {
 		({ item: station, drag, isActive }: RenderItemParams<Station>) => {
 			if (!dbArea) return null
 
-			const isStationLoading = isStationActionPending(station.id)
 			const localStateMatch = areaFormState.stations.find(
 				(s) => s.id === station.id,
 			)
 			const mergedStation = { ...station, ...localStateMatch }
+			const stationLabel = t('stations.stationFallback').replace(
+				'{value}',
+				String(station.id + 1),
+			)
 
+			// Same layout as the sensors section: a small label and the name
+			// input, without a per-station card.
 			return (
 				<ScaleDecorator>
-					{/*
-            Baking the spacing directly into the item container. This ensures
-						the spacer scales and animates atomically with the card, removing
-						layout recalculation pops.
-          */}
-					<View className="mb-4">
-						<Card padded={false} overflow="hidden">
-							<EditableStationCardItem
-								station={mergedStation}
-								isActive={isActive}
-								isLoading={isStationLoading}
-								onDrag={reorderEnabled ? drag : undefined}
-								onDataChange={handleStationDataChange}
-								isEditing
-							/>
-						</Card>
+					<View className="mb-4 gap-2">
+						<View className="flex-row items-center gap-2">
+							{reorderEnabled ? (
+								<TouchableOpacity
+									onLongPress={drag}
+									disabled={isActive}
+									hitSlop={12}
+									accessibilityRole="button"
+									accessibilityLabel={t('ui.reorder')}
+								>
+									<MaterialCommunityIcons
+										name="drag-vertical"
+										size={22}
+										color={semantic.textMuted}
+									/>
+								</TouchableOpacity>
+							) : null}
+							<Text className="text-label-medium text-outline">
+								{stationLabel}
+							</Text>
+						</View>
+						<Input
+							label={t('stations.name')}
+							value={mergedStation.name ?? ''}
+							onChangeText={(text) =>
+								handleStationDataChange('name', station.id, text)
+							}
+						/>
 					</View>
 				</ScaleDecorator>
 			)
 		},
 		[
 			dbArea,
-			isStationActionPending,
 			handleStationDataChange,
 			areaFormState.stations,
 			reorderEnabled,
+			semantic.textMuted,
 		],
 	)
 
@@ -779,7 +793,6 @@ export default function EditAreaScreen() {
 												<Input
 													label={t('stations.name')}
 													value={sensorDrafts[sensor.nodeId] ?? ''}
-													labelBackground={semantic.surfaceRaised}
 													onChangeText={(text) =>
 														setSensorDrafts((prev) => ({
 															...prev,
