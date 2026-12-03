@@ -6,10 +6,12 @@ import {
 	View,
 } from 'react-native'
 
+import { useQuery } from '@tanstack/react-query'
 import { useLocalSearchParams } from 'expo-router'
 
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
+import { profileQueryFn } from '@/queries/profile'
 import { useLogStore } from '@/stores/logStore'
 
 const LEVELS = ['debug', 'info', 'warning', 'error', 'critical'] as const
@@ -38,6 +40,11 @@ export default function AreaLogs() {
 	const { semantic } = useMaterialTheme()
 	const terminal = semantic.terminal
 	const { key } = useLocalSearchParams() as { key: string }
+	const { data: profile } = useQuery({
+		queryKey: ['profile'],
+		queryFn: profileQueryFn,
+	})
+	const isAdmin = Boolean(profile?.roles.includes('ADMIN'))
 	const logs = useLogStore((state) => state.getLogs(key))
 	const [filter, setFilter] = useState<FilterOption>('all')
 	const scrollRef = useRef<RNScrollView>(null)
@@ -64,6 +71,21 @@ export default function AreaLogs() {
 			})
 		}
 	}, [])
+
+	// Hidden from the menu for non-admins; this also blocks a deep link.
+	if (profile === undefined) return null
+	if (!isAdmin) {
+		return (
+			<View className="flex-1 items-center justify-center p-6">
+				<Text
+					className="text-body-medium"
+					style={{ color: semantic.textMuted }}
+				>
+					{t('firmware.adminOnly')}
+				</Text>
+			</View>
+		)
+	}
 
 	return (
 		<View className="flex-1" style={{ backgroundColor: terminal.bg }}>

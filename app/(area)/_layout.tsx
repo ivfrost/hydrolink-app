@@ -24,6 +24,7 @@ import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 import { areaUnlinkMutationFn } from '@/mutations/areas'
 import { areasQueryFn } from '@/queries/areas'
+import { profileQueryFn } from '@/queries/profile'
 import { sendDeviceCommand } from '@/services/deviceCommands'
 import { useAreaStore } from '@/stores/areaStore'
 import { useHeaderStore } from '@/stores/headerStore'
@@ -47,6 +48,12 @@ export default function AreaLayout() {
 		queryKey: tanstackKeys.AREAS,
 		queryFn: areasQueryFn,
 	})
+	// Shared cache entry with the areas tab; used to hide developer options.
+	const { data: profile } = useQuery({
+		queryKey: ['profile'],
+		queryFn: profileQueryFn,
+	})
+	const isAdmin = Boolean(profile?.roles.includes('ADMIN'))
 	const { mutate: unlinkArea } = useMutation({
 		mutationFn: areaUnlinkMutationFn,
 		mutationKey: ['unlinkArea'],
@@ -322,7 +329,7 @@ export default function AreaLayout() {
 							presentation: 'modal',
 							headerRight: () => (
 								<DropdownMenu
-									options={getAreaMenuOptions(isOnline(key))}
+									options={getAreaMenuOptions(isOnline(key), isAdmin)}
 									onClick={(optionValue) =>
 										handleTappedOption(optionValue, key)
 									}

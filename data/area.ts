@@ -41,6 +41,7 @@ export enum AreaMenuOptionValue {
 
 export const getAreaMenuOptions = (
 	isOnline: boolean,
+	isAdmin: boolean,
 ): AreaMenuOptionValue[] => {
 	const options: AreaMenuOptionValue[] = [
 		AreaMenuOptionValue.Info,
@@ -55,7 +56,9 @@ export const getAreaMenuOptions = (
 	options.push(AreaMenuOptionValue.Unlink)
 
 	if (isOnline) {
-		options.push(AreaMenuOptionValue.Reboot, AreaMenuOptionValue.Logs)
+		options.push(AreaMenuOptionValue.Reboot)
+		// Raw device logs are developer material; keep them for admins only.
+		if (isAdmin) options.push(AreaMenuOptionValue.Logs)
 	}
 
 	return options
