@@ -9,7 +9,6 @@ import { useLinkAreaSheet } from '@/components/areas/LinkAreaSheetProvider'
 import { tanstackKeys } from '@/constants'
 import { useMqtt } from '@/context/MqttContext'
 import { useNetwork } from '@/context/NetworkContext'
-import { useLocalDiscovery } from '@/hooks/useLocalDiscovery'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 import { t } from '@/i18n'
@@ -24,14 +23,14 @@ export default function AreaTabScreen() {
 	const { open: openLinkArea } = useLinkAreaSheet()
 	const { isRefreshing, refresh } = usePullToRefresh()
 	const { reconnect: reconnectMqtt } = useMqtt()
-	const { rescan: rescanLocal } = useLocalDiscovery()
 
+	// Local discovery runs once from the tabs layout. Starting a scan here too
+	// stops the shared native discovery and devices vanish at random.
 	useFocusEffect(
 		useCallback(() => {
-			rescanLocal()
 			// Refresh the cached presence and snapshots whenever the tab opens.
 			void hydrateAreasFromApi()
-		}, [rescanLocal]),
+		}, []),
 	)
 
 	// Query for fetching user's areas
@@ -61,7 +60,6 @@ export default function AreaTabScreen() {
 		refresh(async () => {
 			await queryClient.invalidateQueries({ queryKey: tanstackKeys.AREAS })
 			reconnectMqtt()
-			rescanLocal()
 		}).catch((error) => {
 			console.error('Error refreshing areas:', error)
 		})
