@@ -17,7 +17,6 @@ import { useNetwork } from '@/context/NetworkContext'
 import { t } from '@/i18n'
 import { areaLinkMutationFn } from '@/mutations/areas'
 import { AppError } from '@/types/api'
-import { useDiscoveryStore } from '@/stores/discoveryStore'
 import { showToast, hideToasts } from '@/utils/toast'
 
 import AreaBottomSheet from './AreaBottomSheet'
@@ -74,13 +73,8 @@ export function LinkAreaSheetProvider({
 				preset: 'error',
 			})
 		},
-		onSuccess: async (data) => {
+		onSuccess: async () => {
 			showToast({ title: t('areas.linkedSuccess'), preset: 'done' })
-			// Drop the placeholder kept after an unlink; the area is linked again.
-			const placeholder = useDiscoveryStore.getState().devices.get(data.key)
-			if (placeholder?.unlinked) {
-				useDiscoveryStore.getState().removeDevice(data.key)
-			}
 			await queryClient.invalidateQueries({ queryKey: tanstackKeys.AREAS })
 			reconnect()
 			bottomSheetRef.current?.close()

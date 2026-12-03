@@ -5,9 +5,6 @@ interface DiscoveredDevice {
 	port: number
 	deviceKey: string
 	lastSeen?: number
-	/** Added after an unlink, not by the mDNS scan. Keep it visible until the
-	 *  device is linked again or the app restarts. */
-	unlinked?: boolean
 }
 
 interface DiscoveryState {
