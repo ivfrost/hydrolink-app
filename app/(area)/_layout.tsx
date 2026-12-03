@@ -34,33 +34,20 @@ import { deviceBaseUrl } from '@/utils/deviceBaseUrl'
 import { showToast } from '@/utils/toast'
 
 /**
- * After an account unlink the device can still be on the same LAN. Probe it so
- * it stays visible as a discovered device and can be linked again without a
- * rescan. A device that does not answer is dropped.
+ * After an account unlink the device is still on the network in the common
+ * case. Keep it visible as a discovered device so it can be linked again
+ * without waiting for an mDNS scan. It stays until the device is linked or the
+ * app restarts.
  */
-async function keepLocalDeviceVisible(
-	areaKey: string,
-	ipAddress: string | null,
-) {
-	const controller = new AbortController()
-	const timer = setTimeout(() => controller.abort(), 2500)
-	try {
-		const base = deviceBaseUrl(areaKey, ipAddress)
-		const response = await fetch(`${base}/api/device`, {
-			signal: controller.signal,
-		})
-		if (!response.ok) return
-		useDiscoveryStore.getState().addDevice({
-			host: base.replace(/^https?:\/\//, ''),
-			port: 80,
-			deviceKey: areaKey,
-			lastSeen: Date.now(),
-		})
-	} catch {
-		// Not reachable on this network: nothing to show.
-	} finally {
-		clearTimeout(timer)
-	}
+function keepUnlinkedDeviceVisible(areaKey: string, ipAddress: string | null) {
+	const base = deviceBaseUrl(areaKey, ipAddress)
+	useDiscoveryStore.getState().addDevice({
+		host: base.replace(/^https?:\/\//, ''),
+		port: 80,
+		deviceKey: areaKey,
+		lastSeen: Date.now(),
+		unlinked: true,
+	})
 }
 
 export default function AreaLayout() {
@@ -112,7 +99,7 @@ export default function AreaLayout() {
 			removeArea(areaKey)
 			queryClient.invalidateQueries({ queryKey: tanstackKeys.AREAS })
 			reconnectMqtt()
-			void keepLocalDeviceVisible(areaKey, ipAddress)
+			keepUnlinkedDeviceVisible(areaKey, ipAddress)
 			showToast({ title: t('ui.unlinkSuccess'), preset: 'done' })
 		},
 	})

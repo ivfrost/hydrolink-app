@@ -61,6 +61,8 @@ export function useLocalDiscovery() {
 			const now = Date.now()
 			const devices = useDiscoveryStore.getState().devices
 			for (const [deviceKey, device] of devices.entries()) {
+				// An unlinked device stays visible until it is linked again.
+				if (device.unlinked) continue
 				if (device.lastSeen && now - device.lastSeen > STALE_MS) {
 					useDiscoveryStore.getState().removeDevice(deviceKey)
 					nameToKeyRef.current.forEach((key, name) => {
