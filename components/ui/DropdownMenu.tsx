@@ -20,6 +20,7 @@ import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 
 const MENU_LABELS: Record<AreaMenuOptionValue, string> = {
 	[AreaMenuOptionValue.Info]: 'areas.menuInfo',
+	[AreaMenuOptionValue.Firmware]: 'areas.menuFirmware',
 	[AreaMenuOptionValue.Edit]: 'areas.menuEdit',
 	[AreaMenuOptionValue.Unlink]: 'areas.menuUnlink',
 	[AreaMenuOptionValue.Reboot]: 'areas.menuReboot',

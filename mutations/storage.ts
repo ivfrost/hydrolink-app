@@ -1,6 +1,8 @@
 import { File } from 'expo-file-system'
 
 import { AppError } from '@/types/api'
+import type { OtaRelease } from '@/types/ota'
+import { otaReleaseSchema } from '@/types/ota'
 import type { FileUploadPayload } from '@/types/storage'
 import apiFetch from '@/utils/apiFetch'
 import { isKnownErrorCode } from '@/utils/isKnownErrorCode'
@@ -39,18 +41,16 @@ export const firmwareUploadFn = async (
 	payload: FileUploadPayload,
 	sku: string,
 	version: string,
-): Promise<{ fileUrl: string }> => {
+): Promise<OtaRelease> => {
 	const file = new File(payload.uri)
 
 	const formData = new FormData()
 	formData.append('file', file)
 
-	const forceInstall = payload.forceInstall ? '&forceInstall=true' : ''
-
-	const data = await apiFetch<{ fileUrl: string }>(
+	const data = await apiFetch<OtaRelease>(
 		`/storage/firmware/upload?sku=${encodeURIComponent(
 			sku,
-		)}&version=${encodeURIComponent(version)}${forceInstall}`,
+		)}&version=${encodeURIComponent(version)}`,
 		{
 			method: 'POST',
 			body: formData,
@@ -60,12 +60,11 @@ export const firmwareUploadFn = async (
 	if (data.code !== null) {
 		if (isKnownErrorCode(data.code)) {
 			throw new AppError(data.code, data.message)
-		} else {
-			throw new AppError('UNKNOWN_ERROR', data.message)
 		}
+		throw new AppError('UNKNOWN_ERROR', data.message)
 	}
 
-	return data.details as { fileUrl: string }
+	return otaReleaseSchema.parse(data.details)
 }
 
 // /storage/areas/{areaId}/upload

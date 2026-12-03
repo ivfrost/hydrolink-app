@@ -7,6 +7,7 @@ import React, {
 } from 'react'
 
 import { fetchAuthSession } from 'aws-amplify/auth'
+import { router } from 'expo-router'
 import { Hub } from 'aws-amplify/utils'
 import { AppState } from 'react-native'
 
@@ -20,8 +21,7 @@ import {
 	setMqttMessageHandler,
 } from '@/services/mqtt'
 import {
-	notifyOtaUpdateIfCommand,
-	publishOtaCommand,
+	notifyOtaUpdateIfAvailable,
 	requestNotificationPermission,
 	setOtaNotificationTapHandler,
 } from '@/services/otaNotifications'
@@ -64,22 +64,25 @@ export const MqttProvider: React.FC<{ children: React.ReactNode }> = ({
 		let disposed = false
 
 		const initializeForAuthenticatedUser = async () => {
-			const { tokens } = await fetchAuthSession()
-			if (disposed || !tokens?.idToken) {
+			// fetchAuthSession rejects when there is no user. Signed-out screens
+			// must stay quiet instead of surfacing an unhandled rejection.
+			const session = await fetchAuthSession().catch(() => null)
+			if (disposed || !session?.tokens?.idToken) {
 				setStatus('DISCONNECTED')
 				return
 			}
 
 			setStatus('CONNECTING')
 			requestNotificationPermission()
-			setOtaNotificationTapHandler(publishOtaCommand)
+			setOtaNotificationTapHandler((deviceKey) =>
+				router.push(`/areas/${deviceKey}/firmware`),
+			)
 			setMqttMessageHandler((topic, rawMessage) => {
 				useAreaStore.getState().handleIncomingMqtt(topic, rawMessage)
-				notifyOtaUpdateIfCommand({
+				notifyOtaUpdateIfAvailable({
 					topic,
 					rawMessage,
 					deviceKey: topic.split('/')[1] ?? '',
-					version: '',
 				})
 			})
 			setMqttConnectionStateHandler(setStatus)
@@ -114,6 +117,10 @@ export const MqttProvider: React.FC<{ children: React.ReactNode }> = ({
 				void initializeForAuthenticatedUser()
 			}
 			if (payload.event === 'signedOut') {
+				// Tear the client down so its close handler stops scheduling the
+				// 2 s reconnect, which would otherwise keep calling the API signed
+				// out and throw "IoT credentials are unavailable" on onboarding.
+				void endMqtt()
 				setStatus('DISCONNECTED')
 			}
 		})

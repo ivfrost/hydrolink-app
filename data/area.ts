@@ -30,6 +30,7 @@ export const groupStations = (stations: Station[]) => ({
 
 export enum AreaMenuOptionValue {
 	Info = 'info',
+	Firmware = 'firmware',
 	Edit = 'edit',
 	Unlink = 'unlink',
 	Reboot = 'reboot',
@@ -43,6 +44,7 @@ export const getAreaMenuOptions = (
 ): AreaMenuOptionValue[] => {
 	const options: AreaMenuOptionValue[] = [
 		AreaMenuOptionValue.Info,
+		AreaMenuOptionValue.Firmware,
 		AreaMenuOptionValue.Edit,
 	]
 

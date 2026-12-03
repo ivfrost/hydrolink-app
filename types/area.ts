@@ -96,6 +96,22 @@ export interface AreaMqttData {
 	online?: boolean
 	/** Set when the ESP starts an OTA firmware update. */
 	updating?: boolean
+	/** Running firmware version reported in the status snapshot. */
+	firmware?: string
+	/** OTA state reported by the device. */
+	ota?: {
+		state:
+			| 'idle'
+			| 'available'
+			| 'downloading'
+			| 'verifying'
+			| 'applied'
+			| 'failed'
+		pct?: number
+		from?: string
+		to?: string
+		reason?: string
+	}
 	/** Random per boot. Changes when the device restarts. */
 	boot?: number
 	/** Snapshot counter within one boot. */

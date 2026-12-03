@@ -295,6 +295,17 @@ export const useAreaStore = create<AreaState>()(
 							}
 						}
 
+						const firmware =
+							typeof data?.firmware === 'string'
+								? data.firmware
+								: undefined
+						const ota = data?.ota as AreaMqttData['ota'] | undefined
+						const updating = ota
+							? ota.state === 'downloading' ||
+								ota.state === 'verifying' ||
+								ota.state === 'available'
+							: false
+
 						const targetArray =
 							data && typeof data === 'object' ? data.stations : null
 
@@ -356,8 +367,10 @@ export const useAreaStore = create<AreaState>()(
 								[areaKey]: {
 									...prev,
 									sku: typeof data?.sku === 'string' ? data.sku : prev.sku,
+									firmware,
+									ota,
 									online: true,
-									updating: false,
+									updating,
 									boot: boot ?? prev.boot,
 									seq: seq ?? prev.seq,
 									stations: mergedStations,

@@ -82,6 +82,9 @@ export default function AreaLayout() {
 			case 'info':
 				setInfoKey(areaKey)
 				break
+			case 'firmware':
+				router.push(`/areas/${areaKey}/firmware`)
+				break
 			case 'edit':
 				if (!areaKey) return
 				router.push(`/areas/edit/${areaKey}`)

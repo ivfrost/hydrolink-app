@@ -111,7 +111,8 @@ export default function AreaInfoScreen() {
 	)
 
 	// Live relay state merged with the API station labels
-	const { allStations, isAreaOnline, isUpdating } = useAreaStations(key)
+	const { allStations, isAreaOnline, isUpdating, mqttAreaData } =
+		useAreaStations(key)
 	const sensors = useAreaSensors(key)
 
 	const {
@@ -177,10 +178,11 @@ export default function AreaInfoScreen() {
 					online={isAreaOnline}
 					stationCount={allStations.length}
 					updating={isUpdating}
+					ota={mqttAreaData?.ota}
 				/>
 			</View>
 		)
-	}, [allStations.length, dbArea, isAreaOnline, isUpdating])
+	}, [allStations.length, dbArea, isAreaOnline, isUpdating, mqttAreaData?.ota])
 
 	// Station render item (display only, drag to reorder on edit screen)
 	const renderStation = useCallback(
@@ -269,6 +271,7 @@ export default function AreaInfoScreen() {
 						online={isAreaOnline}
 						stationCount={allStations.length}
 						updating={isUpdating}
+						ota={mqttAreaData?.ota}
 					/>
 				</View>
 				<SectionTitle text={t('stations.sectionTitle')} />

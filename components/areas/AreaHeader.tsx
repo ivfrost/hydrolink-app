@@ -15,7 +15,7 @@ import { UpdatingLabel } from '@/components/areas/AreaCardItem'
 import AuthenticatedImage from '@/components/ui/AuthenticatedImage'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
-import { AreaDbData } from '@/types/area'
+import { AreaDbData, AreaMqttData } from '@/types/area'
 import resolveImageUrl from '@/utils/resolveImageUrl'
 
 import Badge from '../ui/Badge'
@@ -25,6 +25,7 @@ export interface AreaHeaderProps {
 	online: boolean
 	stationCount: number
 	updating?: boolean
+	ota?: AreaMqttData['ota']
 }
 
 export default function AreaHeader({
@@ -32,6 +33,7 @@ export default function AreaHeader({
 	online,
 	stationCount,
 	updating = false,
+	ota,
 }: AreaHeaderProps) {
 	const { colors, semantic } = useMaterialTheme()
 	const { width: windowWidth } = useWindowDimensions()
@@ -71,7 +73,7 @@ export default function AreaHeader({
 
 			{updating ? (
 				<View className="mt-2">
-					<UpdatingLabel />
+					<UpdatingLabel ota={ota} />
 				</View>
 			) : (
 				<View className="gap-2">
@@ -125,7 +127,9 @@ export default function AreaHeader({
 										className="mt-1 self-start"
 									>
 										<Text className="text-body-small font-medium text-primary">
-											{descriptionExpanded ? t('ui.showLess') : t('ui.readMore')}
+											{descriptionExpanded
+												? t('ui.showLess')
+												: t('ui.readMore')}
 										</Text>
 									</Pressable>
 								)}

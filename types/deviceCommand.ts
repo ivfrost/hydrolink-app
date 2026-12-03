@@ -6,7 +6,6 @@ export type DeviceAction =
 	| 'Reboot'
 	| 'GetStatus'
 	| 'SetSecret'
-	| 'OtaUpdate'
 	| 'SetSchedule'
 
 export type DeviceCause = 'Manual' | 'Sensor' | 'Schedule' | 'Done'
@@ -20,7 +19,6 @@ export type DeviceCommand = {
 	description?: string
 	secret?: string
 	imageUrl?: string
-	binUrl?: string
 	date?: string
 	windows?: TimeWindowRequest[]
 }

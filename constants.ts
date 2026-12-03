@@ -38,6 +38,18 @@ export const errorCodes = {
 	// STORAGE
 	FILE_UPLOAD_FAILED: 'FILE_UPLOAD_FAILED',
 
+	// OTA
+	OTA_RELEASE_NOT_FOUND: 'OTA_RELEASE_NOT_FOUND',
+	OTA_RELEASE_EXISTS: 'OTA_RELEASE_EXISTS',
+	OTA_UNKNOWN_SKU: 'OTA_UNKNOWN_SKU',
+	OTA_VERSION_MISMATCH: 'OTA_VERSION_MISMATCH',
+	OTA_IMAGE_INVALID: 'OTA_IMAGE_INVALID',
+	OTA_PUSH_NOT_FOUND: 'OTA_PUSH_NOT_FOUND',
+	OTA_PUSH_TARGET_EMPTY: 'OTA_PUSH_TARGET_EMPTY',
+	OTA_SKU_MISMATCH: 'OTA_SKU_MISMATCH',
+	OTA_NOT_AVAILABLE: 'OTA_NOT_AVAILABLE',
+	DEVICE_OFFLINE: 'DEVICE_OFFLINE',
+
 	// Others
 	NETWORK_ERROR: 'NETWORK_ERROR',
 	UNKNOWN_ERROR: 'UNKNOWN_ERROR',
@@ -71,6 +83,12 @@ export const tanstackKeys = {
 	FILE_UPLOAD: ['fileUpload'] as const,
 	AREA_IMAGE_UPLOAD: ['areaImageUpload'] as const,
 	PROFILE_IMAGE_UPLOAD: ['profileImageUpload'] as const,
+	OTA_SKUS: ['otaSkus'] as const,
+	OTA_RELEASES: (sku?: string) => ['otaReleases', sku ?? 'all'] as const,
+	OTA_PUSHES: ['otaPushes'] as const,
+	OTA_PUSH: (pushId: number) => ['otaPush', pushId] as const,
+	DEVICE_OTA: (deviceKey: string) => ['deviceOta', deviceKey] as const,
+	ADMIN_USERS: ['adminUsers'] as const,
 } as const
 
 export type TanstackKey = (typeof tanstackKeys)[keyof typeof tanstackKeys]

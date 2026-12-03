@@ -46,6 +46,14 @@ const RESET_KEYS: Record<string, string> = {
 	'deep sleep': 'areaInfo.resetDeepSleep',
 	brownout: 'areaInfo.resetBrownout',
 	sdio: 'areaInfo.resetSdio',
+	update: 'areaInfo.resetUpdate',
+	command: 'areaInfo.resetCommand',
+	external: 'areaInfo.resetExternal',
+	usb: 'areaInfo.resetUsb',
+	jtag: 'areaInfo.resetJtag',
+	efuse: 'areaInfo.resetEfuse',
+	'power glitch': 'areaInfo.resetPowerGlitch',
+	'cpu lockup': 'areaInfo.resetCpuLockup',
 	unknown: 'areaInfo.resetUnknown',
 }
 
