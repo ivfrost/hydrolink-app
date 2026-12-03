@@ -28,6 +28,7 @@ import { sendDeviceCommand } from '@/services/deviceCommands'
 import { useAreaStore } from '@/stores/areaStore'
 import { useHeaderStore } from '@/stores/headerStore'
 import { AppError } from '@/types/api'
+import { deviceBaseUrl } from '@/utils/deviceBaseUrl'
 import { showToast } from '@/utils/toast'
 
 export default function AreaLayout() {
@@ -144,11 +145,8 @@ export default function AreaLayout() {
 				break
 			case 'connectivity': {
 				// On the device access point the phone gets 192.168.4.x. On the
-				// home network the device answers at hydrolink.local.
-				const onDeviceAp = ipAddress?.startsWith('192.168.4.') ?? false
-				void Linking.openURL(
-					onDeviceAp ? 'http://192.168.4.1' : 'http://hydrolink.local',
-				)
+				// home network the device answers at its own mDNS name.
+				void Linking.openURL(deviceBaseUrl(areaKey, ipAddress))
 				break
 			}
 			default:

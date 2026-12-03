@@ -14,6 +14,7 @@ import { useNetwork } from '@/context/NetworkContext'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 import { deviceStateQueryFn } from '@/queries/deviceState'
+import { deviceBaseUrl } from '@/utils/deviceBaseUrl'
 
 interface DeviceInfo {
 	id?: string
@@ -79,9 +80,9 @@ export default function AreaInfoModal({
 }) {
 	const { colors, semantic } = useMaterialTheme()
 	const { ipAddress } = useNetwork()
-	const base = ipAddress?.startsWith('192.168.4.')
-		? 'http://192.168.4.1'
-		: 'http://hydrolink.local'
+	const base = areaKey
+		? deviceBaseUrl(areaKey, ipAddress)
+		: 'http://192.168.4.1'
 
 	const { data: info, isPending: infoPending } = useQuery<DeviceInfo>({
 		queryKey: ['device-info', base],
