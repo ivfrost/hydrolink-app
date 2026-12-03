@@ -22,33 +22,27 @@ export default function OnboardingStep3() {
 		: []
 
 	const handleConfirmation = () => {
-		Alert.alert(
-			t('ui.recoveryPromptTitle'),
-			t('ui.recoveryPromptBody'),
-			[
-				{
-					text: t('ui.recoverySavedYes'),
-					onPress: () => {
-						// Handle the case when the user confirms they have saved their recovery codes
-						router.push('/onboarding/onboarding4')
-					},
+		Alert.alert(t('ui.recoveryPromptTitle'), t('ui.recoveryPromptBody'), [
+			{
+				text: t('ui.recoverySavedYes'),
+				onPress: () => {
+					// Handle the case when the user confirms they have saved their recovery codes
+					router.push('/onboarding/onboarding4')
 				},
-				{
-					text: t('ui.recoverySavedNo'),
-					onPress: () => {
-						// Handle the case when the user indicates they haven't saved their recovery codes
-						console.log(
-							"User indicated they haven't saved their recovery codes.",
-						)
-						hideToasts()
-						showToast({
-							title: t('ui.recoveryRequired'),
-							preset: 'error',
-						})
-					},
+			},
+			{
+				text: t('ui.recoverySavedNo'),
+				onPress: () => {
+					// Handle the case when the user indicates they haven't saved their recovery codes
+					console.log("User indicated they haven't saved their recovery codes.")
+					hideToasts()
+					showToast({
+						title: t('ui.recoveryRequired'),
+						preset: 'error',
+					})
 				},
-			],
-		)
+			},
+		])
 	}
 
 	const downloadCodes = async () => {
@@ -93,17 +87,7 @@ export default function OnboardingStep3() {
 			<View className="w-full flex-1 items-center justify-evenly gap-4 py-8">
 				<OnboardTextWrapper>
 					<Title text={t('onboarding.saveRecoveryCodesTitle')} />
-					<Subtitle>
-						These{' '}
-						<Text
-							className="font-medium text-on-background"
-							style={{ fontVariant: ['small-caps'] }}
-						>
-							Recovery Codes
-						</Text>{' '}
-						will allow you to regain access to your account in case you forget
-						your password. Please save them in a secure location.
-					</Subtitle>
+					<Subtitle text={t('onboarding.recoveryCodesBody')} />
 				</OnboardTextWrapper>
 				<View
 					className="w-full gap-3 rounded-md3-lg p-4"

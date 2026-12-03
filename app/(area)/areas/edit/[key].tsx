@@ -510,7 +510,7 @@ export default function EditAreaScreen() {
 		if (!dbArea) return null
 
 		return (
-			<View style={{ flex: 1, paddingTop: 16 }}>
+			<View style={{ flex: 1 }}>
 				<View className="flex-row items-center gap-3">
 					<CircleMedia
 						size={72}

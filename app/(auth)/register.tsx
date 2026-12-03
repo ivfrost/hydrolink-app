@@ -263,7 +263,10 @@ export default function Register() {
 
 	const errorText = (field: Field) =>
 		errorState[field] ? (
-			<Text className="mt-1 text-body-medium text-status-fault">
+			<Text
+				className="mt-1 text-body-medium text-status-fault"
+				accessibilityLiveRegion="polite"
+			>
 				{errorState[field]}
 			</Text>
 		) : null
@@ -291,7 +294,7 @@ export default function Register() {
 					</Text>
 					{step === 'confirm' && (
 						<Text className="mt-1 text-center text-body-medium text-on-surface-variant">
-							Enter the code we sent to {form.email}
+							{t('auth.codeSentTo').replace('{email}', form.email)}
 						</Text>
 					)}
 				</View>
@@ -371,7 +374,10 @@ export default function Register() {
 								resendPending
 									? t('auth.sending')
 									: resendCooldown > 0
-										? `Resend in ${resendCooldown}s`
+										? t('auth.resendIn').replace(
+												'{seconds}',
+												String(resendCooldown),
+											)
 										: t('auth.resendCode')
 							}
 							variant="tertiary"

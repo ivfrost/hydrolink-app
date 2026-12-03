@@ -31,7 +31,7 @@ export default function KeyboardAwareScrollView({
 						flexGrow: 1,
 						marginHorizontal: spacing.xl,
 						paddingBottom: spacing.xl + Math.max(90, insets.bottom),
-						paddingTop: headerTransparent ? headerHeight + spacing.xxxl : 0,
+						paddingTop: headerTransparent ? headerHeight + spacing.xxxl : spacing.lg,
 						gap: spacing.lg,
 						justifyContent: 'center',
 					},

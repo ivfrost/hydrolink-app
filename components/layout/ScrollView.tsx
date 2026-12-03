@@ -49,7 +49,7 @@ export default function ScrollView({
 						gap: spacing.xxl,
 						marginHorizontal: spacing.lg,
 						paddingBottom: bottomClearance,
-						paddingTop: headerTransparent ? headerHeight + spacing.xxxl : 0,
+						paddingTop: headerTransparent ? headerHeight + spacing.xxxl : spacing.lg,
 						flexGrow: 1,
 						flexDirection,
 					},

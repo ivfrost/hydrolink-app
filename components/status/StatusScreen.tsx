@@ -82,7 +82,7 @@ export default function StatusScreen({
 					{subtitle && <Subtitle text={subtitle} />}
 
 					{!customContent && hint && (
-						<Text className="mb-3 text-center text-body-medium font-normal text-outline">
+						<Text className="mb-3 text-center text-body-medium font-normal text-on-surface-variant">
 							{hint}
 						</Text>
 					)}

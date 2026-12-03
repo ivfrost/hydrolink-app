@@ -133,7 +133,10 @@ export default function SignIn() {
 
 	const errorText = (field: keyof ErrorState) =>
 		errorState[field] ? (
-			<Text className="mt-1 text-body-medium text-status-fault">
+			<Text
+				className="mt-1 text-body-medium text-status-fault"
+				accessibilityLiveRegion="polite"
+			>
 				{errorState[field]}
 			</Text>
 		) : null

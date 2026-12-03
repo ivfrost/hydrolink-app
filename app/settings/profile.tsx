@@ -448,11 +448,7 @@ export default function ProfileScreen() {
 
 	return (
 		<>
-			<KeyboardAwareScrollView
-				extraStyles={{
-					paddingTop: 16,
-				}}
-			>
+			<KeyboardAwareScrollView>
 				<ProfileHeader
 					fullName={profile.fullName}
 					email={profile.email}

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Animated, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 
 import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons'
 
@@ -7,7 +7,7 @@ import Badge from '@/components/ui/Badge'
 import CardItem from '@/components/ui/CardItem'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
-import { Station, StationSchedule } from '@/types/area'
+import { AreaMqttData, Station, StationSchedule } from '@/types/area'
 import { formatRelativeFromEpochStr } from '@/utils/formatRelativeTime'
 
 export interface AreaCardItemProps {
@@ -15,6 +15,7 @@ export interface AreaCardItemProps {
 	subtitle: string | ReactNode
 	online: boolean
 	updating?: boolean
+	ota?: AreaMqttData['ota']
 	activeSolenoid?: Station | undefined
 	activeFertilizers?: Station[] | undefined
 	sensors?: Station[] | undefined
@@ -27,19 +28,31 @@ export interface AreaCardItemProps {
 const RELATIVE_TIME_REFRESH_MS = 30_000
 
 const STATION_NAME = (station: Station) =>
-	station.name?.trim() ? station.name : `Station ${station.id + 1}`
+	station.name?.trim()
+		? station.name
+		: t('stations.stationFallback').replace('{value}', String(station.id + 1))
 
-// Formats an elapsed duration (ms) as a compact relative label ("12m",
-// "1h 5m", "less than a minute").
 function formatElapsedDuration(ms: number): string {
 	const totalMinutes = Math.floor(Math.max(0, ms) / 60000)
-	if (totalMinutes < 1) return 'less than a minute'
+	if (totalMinutes < 1) return t('duration.lessThanMinute')
 	const days = Math.floor(totalMinutes / 1440)
 	const hours = Math.floor((totalMinutes % 1440) / 60)
 	const minutes = totalMinutes % 60
-	if (days > 0) return hours > 0 ? `${days}d ${hours}h` : `${days}d`
-	if (hours > 0) return minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`
-	return `${minutes}m`
+	if (days > 0) {
+		return hours > 0
+			? t('duration.daysHours')
+					.replace('{days}', String(days))
+					.replace('{hours}', String(hours))
+			: t('duration.days').replace('{days}', String(days))
+	}
+	if (hours > 0) {
+		return minutes > 0
+			? t('duration.hoursMinutes')
+					.replace('{hours}', String(hours))
+					.replace('{minutes}', String(minutes))
+			: t('duration.hours').replace('{hours}', String(hours))
+	}
+	return t('duration.minutes').replace('{minutes}', String(minutes))
 }
 
 // How long the station has been running. Manual runs carry their own start
@@ -69,7 +82,7 @@ function causeLabel(station: Station): string {
 }
 
 function formatScheduleRange(schedule: StationSchedule): string {
-	if (!schedule.start || !schedule.end) return 'Unknown'
+	if (!schedule.start || !schedule.end) return t('common.unknown')
 	return `${formatRelativeFromEpochStr(schedule.start)} - ${formatRelativeFromEpochStr(
 		schedule.end,
 	)}`
@@ -116,7 +129,7 @@ function ScheduleRow({
 	)
 }
 
-// Pulsing "Running" pill shown next to the active solenoid name.
+// Static pill shown next to the active solenoid name.
 function RunningPill({
 	color,
 	borderColor,
@@ -125,33 +138,12 @@ function RunningPill({
 	borderColor: string
 }) {
 	const { colors } = useMaterialTheme()
-	const [opacity] = useState(() => new Animated.Value(1))
 	const raisedBackground = colors.surfaceContainer
 
-	useEffect(() => {
-		const loop = Animated.loop(
-			Animated.sequence([
-				Animated.timing(opacity, {
-					toValue: 0.6,
-					duration: 1000,
-					useNativeDriver: true,
-				}),
-				Animated.timing(opacity, {
-					toValue: 1,
-					duration: 1600,
-					useNativeDriver: true,
-				}),
-			]),
-		)
-		loop.start()
-		return () => loop.stop()
-	}, [opacity])
-
 	return (
-		<Animated.View
+		<View
 			className="flex-row items-center gap-1 rounded-md3-full border px-2 py-1"
 			style={{
-				opacity,
 				backgroundColor: raisedBackground,
 				borderColor,
 			}}
@@ -159,18 +151,37 @@ function RunningPill({
 			<MaterialCommunityIcons name="play" size={11} color={color} />
 			<Text
 				className="text-label-medium font-medium"
-				style={{ color, paddingEnd: 4 }}
+				style={{ color: colors.onSurface, paddingEnd: 4 }}
 			>
-				Running
+				{t('status.running')}
 			</Text>
-		</Animated.View>
+		</View>
 	)
 }
 
-export function UpdatingLabel() {
+export function UpdatingLabel({ ota }: { ota?: AreaMqttData['ota'] }) {
+	const label = (() => {
+		switch (ota?.state) {
+			case 'available':
+				return t('firmware.stateAvailable')
+			case 'downloading':
+				return ota.pct != null
+					? `${t('firmware.stateDownloading')} ${Math.round(ota.pct)}%`
+					: t('firmware.stateDownloading')
+			case 'verifying':
+				return t('firmware.stateVerifying')
+			case 'applied':
+				return t('firmware.stateApplied')
+			case 'failed':
+				return t('firmware.stateFailed')
+			default:
+				return t('status.updating')
+		}
+	})()
+
 	return (
-		<Text className="text-body-medium font-medium text-status-online">
-			{t('status.updating')}
+		<Text className="text-body-medium font-medium text-on-surface-variant">
+			{label}
 		</Text>
 	)
 }
@@ -180,6 +191,7 @@ export default function AreaCardItem({
 	subtitle,
 	online,
 	updating = false,
+	ota,
 	activeSolenoid,
 	activeFertilizers,
 	sensors,
@@ -251,7 +263,7 @@ export default function AreaCardItem({
 	return (
 		<CardItem
 			title={title}
-			subtitle={updating ? <UpdatingLabel /> : subtitle}
+			subtitle={updating ? <UpdatingLabel ota={ota} /> : subtitle}
 			icon={
 				updating ? 'update' : online ? 'map-marker-check' : 'map-marker-off'
 			}
@@ -262,7 +274,7 @@ export default function AreaCardItem({
 				onPress && (
 					<View className="flex-row items-center gap-1">
 						{local && (
-							<Text className="text-body-small font-medium text-outline">
+							<Text className="text-body-small font-medium text-on-surface-variant">
 								{t('areas.local')}
 							</Text>
 						)}
@@ -300,7 +312,9 @@ export default function AreaCardItem({
 									</View>
 									<Text className="mt-1 text-body-medium text-on-surface-variant">
 										{causeLabel(activeSolenoid)}
-										{runningFor ? ` • Running for ${runningFor}` : ''}
+										{runningFor
+											? ` • ${t('status.runningFor').replace('{duration}', runningFor)}`
+											: ''}
 									</Text>
 
 									{manualOverride?.start &&
@@ -325,7 +339,10 @@ export default function AreaCardItem({
 													/>
 												</View>
 												<Text className="mt-1 text-body-small text-on-surface-variant">
-													Ends in {formatElapsedDuration(remainingMs)}
+													{t('status.endsIn').replace(
+														'{duration}',
+														formatElapsedDuration(remainingMs),
+													)}
 												</Text>
 											</View>
 										)}

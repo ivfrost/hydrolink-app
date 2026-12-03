@@ -70,7 +70,7 @@ export default function Input({
 		outputRange: [16, 12],
 	})
 
-	const labelColor = focused ? colors.primary : colors.outline
+	const labelColor = focused ? colors.primary : colors.onSurfaceVariant
 
 	// Only render the hint/placeholder once the label has floated up, so the
 	// two never overlap while the label sits inside the field.
@@ -84,7 +84,7 @@ export default function Input({
 					borderColor: focused ? colors.primary : semantic.fieldBorder,
 					borderRadius: 4,
 					paddingHorizontal: 16,
-					height: isTall ? 62 : 56,
+					minHeight: isTall ? 62 : 56,
 					justifyContent: 'center',
 				}}
 			>
@@ -125,6 +125,7 @@ export default function Input({
 						style,
 					]}
 					{...props}
+					accessibilityLabel={props.accessibilityLabel ?? label}
 					placeholder={showPlaceholder ? props.placeholder : undefined}
 					secureTextEntry={isPassword ? !showPassword : props.secureTextEntry}
 				/>
@@ -144,7 +145,9 @@ export default function Input({
 							<InputTrailingButton
 								icon={showPassword ? 'eye-off-outline' : 'eye-outline'}
 								label={
-									showPassword ? t('common.hidePassword') : t('common.showPassword')
+									showPassword
+										? t('common.hidePassword')
+										: t('common.showPassword')
 								}
 								onPress={() => setShowPassword((prev) => !prev)}
 							/>

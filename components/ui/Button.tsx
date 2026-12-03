@@ -75,6 +75,8 @@ export default function Button({
 	isSubmenuOpen = false,
 	hapticFeedback = true,
 	allowDisabledPress = false,
+	accessibilityLabel,
+	accessibilityHint,
 }: ButtonProps) {
 	const { colors, semantic } = useMaterialTheme()
 
@@ -298,11 +300,18 @@ export default function Button({
 			onPressOut={() => setPressed(false)}
 			disabled={disabled && !allowDisabledPress}
 			hitSlop={variant === 'confirm' ? 30 : 20}
+			accessibilityRole="button"
+			accessibilityLabel={accessibilityLabel ?? label}
+			accessibilityHint={accessibilityHint}
+			accessibilityState={{
+				disabled: disabled && !allowDisabledPress,
+				busy: loading,
+			}}
 			style={[
 				baseStyles.button,
 				{
 					width: sizeConfig.width,
-					height: sizeConfig.height,
+					minHeight: sizeConfig.height,
 					paddingVertical: sizeConfig.paddingVertical,
 					paddingHorizontal: sizeConfig.paddingHorizontal,
 					transform: [{ scale: isPressed ? 0.97 : 1 }],

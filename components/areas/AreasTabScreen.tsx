@@ -96,7 +96,7 @@ export default function AreasTabScreen({
 	hasServerError,
 	canUseRemoteLinking,
 }: AreasTabScreenProps) {
-	const { colors, semantic } = useMaterialTheme()
+	const { semantic } = useMaterialTheme()
 	const serverUnavailable = isOffline || hasServerError
 	const canOpenLinkSheet = canUseRemoteLinking && !serverUnavailable
 	const rawDiscoveredDevices = useDiscoveryStore((s) => s.devices) as unknown
@@ -120,6 +120,41 @@ export default function AreasTabScreen({
 		(d) => !linkedKeys.has(d.deviceKey),
 	)
 
+	const renderDiscoveredDevice = (device: { deviceKey: string }) => (
+		<Card
+			key={device.deviceKey}
+			flexDirection="column"
+			elevation={0}
+			padded={false}
+			overflow="hidden"
+			extraStyles={{
+				borderWidth: 1,
+				borderStyle: 'dashed',
+				borderColor: semantic.fieldBorder,
+			}}
+		>
+			<CardItem
+				title={device.deviceKey}
+				subtitle={
+					<Text className="text-body-medium text-on-surface-variant">
+						{t('areas.foundOnNetwork')}
+					</Text>
+				}
+				icon="access-point"
+				statusColor={semantic.running}
+				statusBg={semantic.iconTint}
+				onPress={onAddPress}
+				rightElement={
+					<MaterialCommunityIcons
+						name="link-plus"
+						size={22}
+						color={semantic.running}
+					/>
+				}
+			/>
+		</Card>
+	)
+
 	if (areas.length === 0) {
 		return (
 			<>
@@ -131,6 +166,7 @@ export default function AreasTabScreen({
 								<Button
 									modifier={['fab']}
 									icon="add"
+									accessibilityLabel={t('areas.linkArea')}
 									extraStyles={{
 										position: 'absolute',
 										right: 0,
@@ -141,41 +177,7 @@ export default function AreasTabScreen({
 								/>
 							}
 						>
-							{unlinkedLocalDevices.map((device) => (
-								<Card
-									key={device.deviceKey}
-									flexDirection="column"
-									elevation={0}
-									padded={false}
-									overflow="hidden"
-									extraStyles={{
-										borderWidth: 1,
-										borderStyle: 'dashed',
-										borderColor: colors.primary,
-										backgroundColor: colors.primaryContainer,
-									}}
-								>
-									<CardItem
-										title={device.deviceKey}
-										subtitle={
-											<Text className="text-body-medium text-on-surface-variant">
-												{t('areas.foundOnNetwork')}
-											</Text>
-										}
-										icon="access-point"
-										statusColor={semantic.running}
-										statusBg={semantic.iconTint}
-										onPress={onAddPress}
-										rightElement={
-											<MaterialCommunityIcons
-												name="plus"
-												size={22}
-												color={semantic.running}
-											/>
-										}
-									/>
-								</Card>
-							))}
+							{unlinkedLocalDevices.map(renderDiscoveredDevice)}
 						</ScrollView>
 					</>
 				) : (
@@ -222,6 +224,7 @@ export default function AreasTabScreen({
 				<Button
 					modifier={['fab']}
 					icon="add"
+					accessibilityLabel={t('areas.linkArea')}
 					extraStyles={{
 						position: 'absolute',
 						right: 0,
@@ -250,7 +253,7 @@ export default function AreasTabScreen({
 					const isUpdating = mqttAreas[area.key]?.updating ?? false
 
 					subtitle = isUpdating ? (
-						<UpdatingLabel />
+						<UpdatingLabel ota={mqttAreas[area.key]?.ota} />
 					) : (
 						<View>
 							{locationText}
@@ -281,7 +284,7 @@ export default function AreasTabScreen({
 								rightElement={
 									<View className="flex-row items-center gap-1">
 										{isLocal && (
-											<Text className="text-body-small text-outline">
+											<Text className="text-body-small text-on-surface-variant">
 												{t('areas.local')}
 											</Text>
 										)}
@@ -336,6 +339,7 @@ export default function AreasTabScreen({
 							subtitle={subtitle}
 							online={isOnline}
 							updating={isUpdating}
+							ota={areaData.ota}
 							activeSolenoid={activeSolenoid}
 							activeFertilizers={activeFertilizers}
 							sensors={sensors}
@@ -345,40 +349,7 @@ export default function AreasTabScreen({
 					</UpdatingAwareCard>
 				)
 			})}
-			{unlinkedLocalDevices.map((device) => (
-				<Card
-					key={device.deviceKey}
-					flexDirection="column"
-					elevation={0}
-					padded={false}
-					overflow="hidden"
-					extraStyles={{
-						borderWidth: 1,
-						borderStyle: 'dashed',
-						borderColor: semantic.running,
-					}}
-				>
-					<CardItem
-						title={device.deviceKey}
-						subtitle={
-							<Text className="text-body-medium text-on-surface-variant">
-								{t('areas.foundOnNetwork')}
-							</Text>
-						}
-						icon="access-point"
-						statusColor={semantic.running}
-						statusBg={semantic.iconTint}
-						onPress={onAddPress}
-						rightElement={
-							<MaterialCommunityIcons
-								name="plus"
-								size={22}
-								color={semantic.running}
-							/>
-						}
-					/>
-				</Card>
-			))}
+			{unlinkedLocalDevices.map(renderDiscoveredDevice)}
 		</ScrollView>
 	)
 }

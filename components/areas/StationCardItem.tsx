@@ -126,6 +126,9 @@ export default function StationCardItem({
 							<Button
 								modifier={['iconOnly']}
 								variant={buttonVariant}
+								accessibilityLabel={
+									isRunning ? t('ui.stopAction') : t('ui.startAction')
+								}
 								disabled={isLoading || isReadOnly || isBlockedSolenoid}
 								allowDisabledPress={isBlockedSolenoid}
 								loading={isLoading}

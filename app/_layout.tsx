@@ -26,6 +26,7 @@ import { MqttProvider } from '@/context/MqttContext'
 import { NetworkProvider } from '@/context/NetworkContext'
 import '@/global.css'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
+import { t } from '@/i18n'
 import { asyncStoragePersister, queryClient } from '@/queries/queryClient'
 import '@/services/amplify'
 
@@ -188,6 +189,8 @@ function AppContent() {
 														headerRight: () => (
 															<TouchableOpacity
 																hitSlop={40}
+																accessibilityRole="button"
+																accessibilityLabel={t('ui.close')}
 																onPress={() => router.back()}
 															>
 																<Ionicons
@@ -213,6 +216,8 @@ function AppContent() {
 														headerRight: () => (
 															<TouchableOpacity
 																hitSlop={40}
+																accessibilityRole="button"
+																accessibilityLabel={t('ui.close')}
 																onPress={() => router.back()}
 															>
 																<Ionicons

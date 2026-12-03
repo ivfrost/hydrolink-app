@@ -3,6 +3,7 @@ import { ActivityIndicator, Text, View } from 'react-native'
 
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useRouter } from 'expo-router'
 
 import { useLinkAreaSheet } from '@/components/areas/LinkAreaSheetProvider'
 import AreaCard, { AreaCardProps } from '@/components/dashboard/AreaCard'
@@ -71,9 +72,10 @@ function resolveWindowStart(
 
 export default function DashboardTabScreen() {
 	const queryClient = useQueryClient()
+	const router = useRouter()
 	const { colors, semantic } = useMaterialTheme()
 	const { open: openLinkArea } = useLinkAreaSheet()
-	const [currentTime, setCurrentTime] = useState<number | null>(null)
+	const [currentTime, setCurrentTime] = useState(() => Date.now())
 	const { isRefreshing, refresh } = usePullToRefresh()
 
 	useEffect(() => {
@@ -118,7 +120,13 @@ export default function DashboardTabScreen() {
 			return Object.values(liveArea?.stations ?? {})
 				.filter((station) => station.status.state === 'Running')
 				.map((station) => ({
-					name: station.name?.trim() || `Station ${station.id + 1}`,
+					name:
+						station.name?.trim() ||
+						t('stations.stationFallback').replace(
+							'{value}',
+							String(station.id + 1),
+						),
+					areaKey: area.key,
 					activeStation: {
 						name: area.friendlyName || area.key,
 						time: liveArea?.lastUpdated ?? area.lastSeen,
@@ -144,7 +152,11 @@ export default function DashboardTabScreen() {
 					{
 						date,
 						item: {
-							name: `Station ${window.pin + 1}`,
+							name: t('stations.stationFallback').replace(
+								'{value}',
+								String(window.pin + 1),
+							),
+							areaKey: area.key,
 							activeStation: {
 								name: area.friendlyName || area.key,
 								time: date.toISOString(),
@@ -164,16 +176,10 @@ export default function DashboardTabScreen() {
 		if (Number.isNaN(secondTime)) return -1
 		return firstTime - secondTime
 	})
-	const upcomingEntries =
-		currentTime === null
-			? sortedIncomingEntries
-			: sortedIncomingEntries.filter(
-					({ date }) =>
-						!Number.isNaN(date.getTime()) && date.getTime() > currentTime,
-				)
-	const incomingAreaData: AreaCardProps['areaData'] = (
-		upcomingEntries.length > 0 ? upcomingEntries : sortedIncomingEntries
+	const upcomingEntries = sortedIncomingEntries.filter(
+		({ date }) => !Number.isNaN(date.getTime()) && date.getTime() > currentTime,
 	)
+	const incomingAreaData: AreaCardProps['areaData'] = upcomingEntries
 		.slice(0, 6)
 		.map(({ item }) => item)
 
@@ -274,7 +280,7 @@ export default function DashboardTabScreen() {
 						icon: 'map-marker-radius-outline' as const,
 					},
 					{
-						label: t('dashboard.activeNow'),
+						label: t('dashboard.activeStations'),
 						value: activeAreaData.length,
 						icon: 'water-pump' as const,
 					},
@@ -307,7 +313,10 @@ export default function DashboardTabScreen() {
 					<SectionTitle text={t('dashboard.activeNow')} />
 				</View>
 				{activeAreaData.length > 0 ? (
-					<AreaCard areaData={activeAreaData} />
+					<AreaCard
+						areaData={activeAreaData}
+						onPress={(areaKey) => router.push(`/areas/${areaKey}`)}
+					/>
 				) : (
 					<Text className="py-3 text-body-medium text-on-surface-variant">
 						{t('dashboard.noRunningStations')}
@@ -319,7 +328,10 @@ export default function DashboardTabScreen() {
 					<SectionTitle text={t('dashboard.incoming')} />
 				</View>
 				{incomingAreaData.length > 0 ? (
-					<AreaCard areaData={incomingAreaData} />
+					<AreaCard
+						areaData={incomingAreaData}
+						onPress={(areaKey) => router.push(`/areas/${areaKey}`)}
+					/>
 				) : (
 					<Text className="py-3 text-body-medium text-on-surface-variant">
 						{t('dashboard.noUpcomingStations')}

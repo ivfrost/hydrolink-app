@@ -19,20 +19,27 @@ export interface ActiveStation {
 
 export interface AreaItem {
 	name: string
+	areaKey?: string
 	activeStation: ActiveStation
 }
 export interface AreaCardProps {
 	areaData: AreaItem[]
 	actions?: AreaAction[]
+	onPress?: (areaKey: string) => void
 }
 
-export default function AreaCard({ areaData, actions }: AreaCardProps) {
+export default function AreaCard({
+	areaData,
+	actions,
+	onPress,
+}: AreaCardProps) {
 	const { semantic } = useMaterialTheme()
 
 	return (
 		<Card flexDirection="column" elevation={0} padded={false} overflow="hidden">
 			{areaData.map((area: AreaItem, idx: number) => {
 				const station = area.activeStation
+				const areaKey = area.areaKey
 				const incoming = isRelativeTimeInFuture(station.time)
 				const accentColor = incoming ? semantic.warning : semantic.online
 				const badgeBg = incoming ? semantic.warningBg : semantic.onlineBg
@@ -53,9 +60,11 @@ export default function AreaCard({ areaData, actions }: AreaCardProps) {
 						statusColor={accentColor}
 						statusBg={badgeBg}
 						onPress={
-							actions && actions.length > 0
-								? () => actions[0].onPress(idx)
-								: undefined
+							onPress && areaKey
+								? () => onPress(areaKey)
+								: actions && actions.length > 0
+									? () => actions[0].onPress(idx)
+									: undefined
 						}
 						rightElement={
 							<View
@@ -80,7 +89,7 @@ export default function AreaCard({ areaData, actions }: AreaCardProps) {
 								)}
 								<Text
 									className="text-label-medium font-medium"
-									style={{ color: accentColor }}
+									style={{ color: semantic.textSecondary }}
 								>
 									{formatRelativeFromEpochStr(station.time)}
 								</Text>

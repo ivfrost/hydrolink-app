@@ -1,4 +1,5 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons'
+import { Platform } from 'react-native'
+
 import { NativeTabs } from 'expo-router/unstable-native-tabs'
 
 import { useLocalDiscovery } from '@/hooks/useLocalDiscovery'
@@ -9,21 +10,26 @@ import { withAlpha } from '@/lib/color'
 export default function TabsLayout() {
 	useLocalDiscovery()
 	const { colors, mode } = useMaterialTheme()
+	const isAndroid = Platform.OS === 'android'
 	const tabBarBackground =
 		mode === 'dark' ? colors.surfaceContainer : colors.surfaceContainerLowest
 
 	return (
 		<NativeTabs
 			backgroundColor={tabBarBackground}
-			indicatorColor={colors.primaryContainer}
+			indicatorColor={
+				isAndroid ? colors.secondaryContainer : colors.primaryContainer
+			}
 			iconColor={{
 				default: colors.onSurfaceVariant,
-				selected: colors.primary,
+				selected: isAndroid ? colors.onSecondaryContainer : colors.primary,
 			}}
-			tintColor={colors.primary}
+			tintColor={isAndroid ? colors.onSecondaryContainer : colors.primary}
 			labelStyle={{
 				default: { color: colors.onSurfaceVariant },
-				selected: { color: colors.primary },
+				selected: {
+					color: isAndroid ? colors.onSurface : colors.primary,
+				},
 			}}
 			labelVisibilityMode="labeled"
 			rippleColor={withAlpha(colors.onSurface, 0.2)}
@@ -51,20 +57,8 @@ export default function TabsLayout() {
 					{t('tabs.schedules')}
 				</NativeTabs.Trigger.Label>
 				<NativeTabs.Trigger.Icon
-					src={{
-						default: (
-							<NativeTabs.Trigger.VectorIcon
-								family={MaterialCommunityIcons}
-								name="calendar-blank-outline"
-							/>
-						),
-						selected: (
-							<NativeTabs.Trigger.VectorIcon
-								family={MaterialCommunityIcons}
-								name="calendar-blank"
-							/>
-						),
-					}}
+					sf={{ default: 'calendar', selected: 'calendar' }}
+					md={{ default: 'calendar_month', selected: 'calendar_month' }}
 				/>
 			</NativeTabs.Trigger>
 
@@ -75,20 +69,8 @@ export default function TabsLayout() {
 			>
 				<NativeTabs.Trigger.Label>{t('tabs.areas')}</NativeTabs.Trigger.Label>
 				<NativeTabs.Trigger.Icon
-					src={{
-						default: (
-							<NativeTabs.Trigger.VectorIcon
-								family={MaterialCommunityIcons}
-								name="map-marker-radius-outline"
-							/>
-						),
-						selected: (
-							<NativeTabs.Trigger.VectorIcon
-								family={MaterialCommunityIcons}
-								name="map-marker-radius"
-							/>
-						),
-					}}
+					sf={{ default: 'mappin.and.ellipse', selected: 'mappin.and.ellipse' }}
+					md={{ default: 'location_on', selected: 'location_on' }}
 				/>
 			</NativeTabs.Trigger>
 
