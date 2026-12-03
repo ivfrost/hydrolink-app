@@ -246,6 +246,7 @@ const es = {
 		sensors: 'Sensores',
 		unknown: 'Desconocido',
 		replaceImage: 'Reemplazar imagen',
+		addImage: 'Añadir imagen',
 		removeImage: 'Eliminar imagen',
 		unavailable: 'No disponible',
 		showPassword: 'Mostrar contraseña',

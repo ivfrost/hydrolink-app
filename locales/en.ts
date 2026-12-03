@@ -243,6 +243,7 @@ const en = {
 		sensors: 'Sensors',
 		unknown: 'Unknown',
 		replaceImage: 'Replace image',
+		addImage: 'Add image',
 		removeImage: 'Remove image',
 		unavailable: 'Unavailable',
 		showPassword: 'Show password',

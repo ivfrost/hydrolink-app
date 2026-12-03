@@ -30,8 +30,8 @@ export default function ImageOptionsSheet({
 				extraStyles={{ paddingBottom: insets.bottom + 32 }}
 			>
 				<Button
-					label={t('common.replaceImage')}
-					icon="image-edit-outline"
+					label={hasImage ? t('common.replaceImage') : t('common.addImage')}
+					icon={hasImage ? 'image-edit-outline' : 'image-plus'}
 					modifier={['full', 'tall']}
 					onPress={() => {
 						onReplace()
