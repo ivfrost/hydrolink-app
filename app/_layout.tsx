@@ -165,6 +165,8 @@ function AppContent() {
 													},
 													headerTintColor: colors.onBackground,
 													headerShown: false,
+													statusBarStyle:
+														mode === 'dark' ? 'light' : 'dark',
 												}}
 											>
 												<Stack.Screen

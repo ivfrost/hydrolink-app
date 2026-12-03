@@ -18,7 +18,7 @@ export default function Input({
 	style,
 	...props
 }: InputProps) {
-	const { colors, mode, semantic } = useMaterialTheme()
+	const { colors, semantic } = useMaterialTheme()
 	const isTall = modifier?.includes('tall') ?? false
 	const [focused, setFocused] = useState(false)
 	const [showPassword, setShowPassword] = useState(false)
@@ -77,7 +77,9 @@ export default function Input({
 	const showPlaceholder = focused || !!props.value
 
 	return (
-		<View className="w-full">
+		// The floated label rises 10 px above the field; reserve that space so it
+		// never touches a label or text placed above the input.
+		<View className="w-full" style={{ marginTop: 10 }}>
 			<View
 				style={{
 					borderWidth: 1,
@@ -96,11 +98,7 @@ export default function Input({
 						fontSize: labelSize,
 						letterSpacing: 0.4,
 						color: labelColor,
-						backgroundColor:
-							labelBackground ??
-							(mode === 'dark'
-								? colors.surfaceContainer
-								: colors.surfaceContainerLowest),
+						backgroundColor: labelBackground ?? colors.background,
 						paddingHorizontal: 4,
 					}}
 				>

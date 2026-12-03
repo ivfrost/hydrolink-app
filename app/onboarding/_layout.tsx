@@ -4,13 +4,14 @@ import { useMaterialTheme } from '@/hooks/useMaterialTheme'
 import { t } from '@/i18n'
 
 export default function Layout() {
-	const { colors } = useMaterialTheme()
+	const { colors, mode } = useMaterialTheme()
 
 	return (
 		<Stack
 			screenOptions={{
 				headerShown: true,
 				headerTintColor: colors.onBackground,
+				statusBarStyle: mode === 'dark' ? 'light' : 'dark',
 				animation: 'slide_from_right',
 				headerTransparent: true,
 				headerShadowVisible: false,

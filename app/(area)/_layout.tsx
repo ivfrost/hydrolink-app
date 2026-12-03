@@ -166,6 +166,7 @@ export default function AreaLayout() {
 			<Stack
 				screenOptions={{
 					headerTintColor: colors.onBackground,
+					statusBarStyle: mode === 'dark' ? 'light' : 'dark',
 				}}
 			>
 				<Stack.Screen
