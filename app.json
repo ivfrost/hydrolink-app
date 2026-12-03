@@ -9,9 +9,13 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.ivfrost.hydrolink"
+      "bundleIdentifier": "com.ivfrost.hydrolink",
+      "infoPlist": {
+        "NSBonjourServices": ["_expo._tcp", "_hydro._tcp"]
+      }
     },
     "android": {
+      "permissions": ["CHANGE_WIFI_MULTICAST_STATE"],
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
