@@ -27,10 +27,41 @@ import { areasQueryFn } from '@/queries/areas'
 import { profileQueryFn } from '@/queries/profile'
 import { sendDeviceCommand } from '@/services/deviceCommands'
 import { useAreaStore } from '@/stores/areaStore'
+import { useDiscoveryStore } from '@/stores/discoveryStore'
 import { useHeaderStore } from '@/stores/headerStore'
 import { AppError } from '@/types/api'
 import { deviceBaseUrl } from '@/utils/deviceBaseUrl'
 import { showToast } from '@/utils/toast'
+
+/**
+ * After an account unlink the device can still be on the same LAN. Probe it so
+ * it stays visible as a discovered device and can be linked again without a
+ * rescan. A device that does not answer is dropped.
+ */
+async function keepLocalDeviceVisible(
+	areaKey: string,
+	ipAddress: string | null,
+) {
+	const controller = new AbortController()
+	const timer = setTimeout(() => controller.abort(), 2500)
+	try {
+		const base = deviceBaseUrl(areaKey, ipAddress)
+		const response = await fetch(`${base}/api/device`, {
+			signal: controller.signal,
+		})
+		if (!response.ok) return
+		useDiscoveryStore.getState().addDevice({
+			host: base.replace(/^https?:\/\//, ''),
+			port: 80,
+			deviceKey: areaKey,
+			lastSeen: Date.now(),
+		})
+	} catch {
+		// Not reachable on this network: nothing to show.
+	} finally {
+		clearTimeout(timer)
+	}
+}
 
 export default function AreaLayout() {
 	const { colors, semantic, rippleColor, mode } = useMaterialTheme()
@@ -81,6 +112,7 @@ export default function AreaLayout() {
 			removeArea(areaKey)
 			queryClient.invalidateQueries({ queryKey: tanstackKeys.AREAS })
 			reconnectMqtt()
+			void keepLocalDeviceVisible(areaKey, ipAddress)
 			showToast({ title: t('ui.unlinkSuccess'), preset: 'done' })
 		},
 	})
