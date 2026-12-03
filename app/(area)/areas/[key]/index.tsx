@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo } from 'react'
-import { Dimensions, View } from 'react-native'
+import { Dimensions, RefreshControl, View } from 'react-native'
 
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMachine } from '@xstate/react'
@@ -19,17 +19,21 @@ import { useMqtt } from '@/context/MqttContext'
 import { useAreaSensors } from '@/hooks/useAreaSensors'
 import { useAreaStations } from '@/hooks/useAreaStations'
 import { useMaterialTheme } from '@/hooks/useMaterialTheme'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 import useStationAction from '@/hooks/useStationAction'
 import useStationActionTimeout from '@/hooks/useStationActionTimeout'
 import { t } from '@/i18n'
 import { currentScreenMachine } from '@/machines/currentScreenMachine'
 import { areasQueryFn } from '@/queries/areas'
+import { hydrateAreasFromApi } from '@/queries/deviceState'
 import { useHeaderStore } from '@/stores/headerStore'
 import { Station, StationAction } from '@/types/area'
 
 export default function AreaInfoScreen() {
-	const { semantic, mode } = useMaterialTheme()
+	const { colors, semantic, mode } = useMaterialTheme()
 	const queryClient = useQueryClient()
+	const { requestStatusSnapshot } = useMqtt()
+	const { isRefreshing, refresh } = usePullToRefresh()
 	const { key } = useLocalSearchParams() as { key: string }
 	const setAreaHeaderOpacity = useHeaderStore(
 		(state) => state.setAreaHeaderOpacity,
@@ -50,6 +54,25 @@ export default function AreaInfoScreen() {
 			setAreaHeaderScrollY(y)
 		},
 		[setAreaHeaderOpacity, setAreaHeaderScrollY, heroHeight],
+	)
+
+	const onRefresh = useCallback(
+		() =>
+			refresh(async () => {
+				await queryClient.invalidateQueries({ queryKey: tanstackKeys.AREAS })
+				await hydrateAreasFromApi()
+				requestStatusSnapshot()
+			}).catch((error) => console.error('Area refresh failed:', error)),
+		[refresh, queryClient, requestStatusSnapshot],
+	)
+
+	const refreshControl = (
+		<RefreshControl
+			refreshing={isRefreshing}
+			onRefresh={onRefresh}
+			tintColor={colors.primary}
+			colors={[colors.primary]}
+		/>
 	)
 
 	// Start transparent on every focus. The store is shared, so without this the
@@ -220,7 +243,10 @@ export default function AreaInfoScreen() {
 		// On MQTT error, show API data as fallback if available
 		if (error?.code === 'MQTT_ERROR') {
 			return (
-				<ScrollView extraStyles={{ paddingTop: 0 }}>
+				<ScrollView
+					extraStyles={{ paddingTop: 0 }}
+					refreshControl={refreshControl}
+				>
 					{renderApiData()}
 				</ScrollView>
 			)
@@ -302,7 +328,10 @@ export default function AreaInfoScreen() {
 		// Area is offline, show API data only
 		if (!isAreaOnline) {
 			return (
-				<ScrollView extraStyles={{ paddingTop: 0 }}>
+				<ScrollView
+					extraStyles={{ paddingTop: 0 }}
+					refreshControl={refreshControl}
+				>
 					<View style={{ gap: 8 }}>{renderApiData()}</View>
 				</ScrollView>
 			)
@@ -314,6 +343,7 @@ export default function AreaInfoScreen() {
 				onScroll={handleScroll}
 				scrollEventThrottle={16}
 				extraStyles={{ paddingTop: 0 }}
+				refreshControl={refreshControl}
 			>
 				{renderApiData()}
 				{sensors.length > 0 ? (
