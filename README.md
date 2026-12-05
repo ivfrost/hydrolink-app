@@ -213,9 +213,6 @@ endpoint are all public identifiers, but they are kept in env so the same build 
 or production stack. `EXPO_PUBLIC_API_BASE_URL` must include the API version prefix the backend
 expects (for example `.../v1`); the app appends only the resource path to it.
 
-The backend is a private repository. To run the app against a local stack you need access to it, or
-a configured dev stack; the app itself only needs the API base URL and the Cognito / IoT identifiers.
-
 ## License
 
 Copyright (c) 2026 ivfrost. All rights reserved.
